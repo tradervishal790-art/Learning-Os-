@@ -1,10 +1,11 @@
-import { ArrowUpRight, BrainCircuit, CheckCircle2, Compass, Flame, GraduationCap, NotebookPen, RotateCcw, Target, Users, Video, Zap, MoreHorizontal, Search, BookOpen, Newspaper, MessageCircle, ChevronDown } from 'lucide-react';
+import { Settings as SettingsIcon, LogIn, ArrowUpRight, BrainCircuit, CheckCircle2, Compass, Flame, GraduationCap, NotebookPen, RotateCcw, Target, Users, Video, Zap, MoreHorizontal, Search, BookOpen, Newspaper, MessageCircle, ChevronDown } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { DashboardPageId } from './types';
 import { pullFromCloud, pushToCloud } from './cloudSync';
 import { getNextBestStepAction } from './missionControlLogic';
 import { useTranslation } from './i18n/LanguageContext';
+import { useAuthPrompt } from './AuthPrompt';
 import { format } from './i18n/format';
 import { formatClock } from './resumeStore';
 import { GlassButton, GlassPanel, Heatmap, HeatmapLegend, ProgressRing, readActiveDays } from './ui/kit';
@@ -25,6 +26,7 @@ interface MissionControlProps {
   topicsTotal: number;
   onNavigate: (page: DashboardPageId) => void;
   onOpenProfile: () => void;
+  onOpenSettings: () => void;
   /** Where the learner stopped, if anything is half-finished (drives the Continue card text). */
   resume: { kind: 'video'; title: string; seconds: number } | { kind: 'revision'; title: string } | { kind: 'test'; title: string } | { kind: 'note'; title: string } | null;
   onContinueLearning: () => void;
@@ -71,9 +73,11 @@ const cleanNodeIds = (ids: unknown): string[] | null =>
 
 export default function MissionControl({
   name, goalTitle, nextTopic, nextTopicDetail, hasLearningProfile,
-  revisionDue, revisionOverdue, streak, activeGoals, progressPercent, onNavigate, onOpenProfile, onContinueLearning, resume,
+  revisionDue, revisionOverdue, streak, activeGoals, progressPercent, onNavigate, onOpenProfile, onOpenSettings, onContinueLearning, resume,
 }: MissionControlProps) {
-  const hub = useTranslation().dashboard.home.hub;
+  const t = useTranslation();
+  const hub = t.dashboard.home.hub;
+  const { isGuest, authReady, openSignIn } = useAuthPrompt();
   const [selectedEngine, setSelectedEngine] = useState<string | null>(null);
   const [moreOpen, setMoreOpen] = useState(false);
   const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -118,14 +122,14 @@ export default function MissionControl({
   const filteredMoreItems = moreItems.filter((item) => item.label.toLowerCase().includes(functionSearch.toLowerCase()));
 
   return (
-    <main className="mission-map relative flex h-[calc(100dvh-128px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-0 md:h-[calc(100dvh-64px-env(safe-area-inset-top))] w-full flex-col overflow-hidden bg-[#080d19] text-slate-100">
+    <main className="mission-map relative flex h-[calc(100dvh-64px-env(safe-area-inset-top)-env(safe-area-inset-bottom))] min-h-0 md:h-[calc(100dvh-env(safe-area-inset-top))] w-full flex-col overflow-hidden bg-[#080d19] text-slate-100">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="absolute -left-40 top-[-220px] h-[520px] w-[520px] rounded-full bg-violet-600/[0.10] blur-[130px]" />
         <div className="absolute right-[-120px] top-[10%] h-[480px] w-[480px] rounded-full bg-cyan-500/[0.08] blur-[130px]" />
         <div className="absolute bottom-[-260px] left-[35%] h-[500px] w-[500px] rounded-full bg-blue-600/[0.06] blur-[130px]" />
       </div>
 
-      <header className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-3 md:px-8">
+      <header className="relative z-10 flex shrink-0 flex-wrap items-center justify-between gap-3 px-5 pb-1 pt-4 md:px-8">
         <div className="min-w-0">
           <h1 className="mt-1 text-lg font-semibold tracking-tight text-white md:text-xl">{hub.mapTitle}</h1>
         </div>
@@ -134,6 +138,23 @@ export default function MissionControl({
             <Flame className={`h-3.5 w-3.5 ${streak > 0 ? 'text-amber-300' : 'text-slate-500'}`} />
             {format(hub.streakChip, streak)}
           </span>
+          {authReady && isGuest && (
+            <button type="button" onClick={() => openSignIn(undefined, 'signin')} className="inline-flex items-center gap-1.5 rounded-full border border-indigo-300/30 bg-indigo-500/90 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-400/90">
+              <LogIn className="h-3.5 w-3.5" strokeWidth={2} />
+              {t.authPrompt.signInButton}
+            </button>
+          )}
+          <button
+            id="onborda-settings-button"
+            type="button"
+            onClick={onOpenSettings}
+            aria-label={t.settingsModal.title}
+            title={t.settingsModal.title}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.05] px-3 py-2 text-xs text-slate-200 transition hover:bg-white/10"
+          >
+            <SettingsIcon className="h-4 w-4" strokeWidth={1.75} />
+            <span className="hidden sm:inline">{t.settingsModal.title}</span>
+          </button>
         </div>
       </header>
 

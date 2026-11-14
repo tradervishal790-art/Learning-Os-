@@ -526,14 +526,10 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   return (
     <div className="min-h-dvh bg-[#080d19] text-white">
       {/* One shared, safe-area-aware top bar for every screen. */}
-      <TopControls
-        showBack={activePage !== 'dashboard'}
-        onBack={goBack}
-        onOpenSettings={() => { setShowSettings(true); setShowFullProfileReport(false); }}
-        hidden={immersive || barScrollHidden}
-      />
+      {/* Mission Control has no floating bar: its Settings button lives inside the page. */}
+      {!isMissionControl && <TopControls showBack onBack={goBack} hidden={immersive || barScrollHidden} />}
 
-      <div ref={pageScrollRef} className={`min-h-dvh min-w-0 ${isMissionControl ? "h-dvh overflow-hidden" : "overflow-auto"} ${isMissionControl ? "pt-[calc(4rem+env(safe-area-inset-top))]" : noteOpen && immersive ? "pt-[env(safe-area-inset-top)]" : "pt-[calc(4.5rem+env(safe-area-inset-top))]"} ${isMissionControl || immersive ? "" : "pb-[calc(4rem+env(safe-area-inset-bottom))]"}`}>
+      <div ref={pageScrollRef} className={`min-h-dvh min-w-0 ${isMissionControl ? "h-dvh overflow-hidden" : "overflow-auto"} ${isMissionControl ? "pt-[env(safe-area-inset-top)]" : noteOpen && immersive ? "pt-[env(safe-area-inset-top)]" : "pt-[calc(4.5rem+env(safe-area-inset-top))]"} ${isMissionControl || immersive ? "" : "pb-[calc(4rem+env(safe-area-inset-bottom))]"}`}>
 
         <Suspense fallback={<PageLoading />}>
           <motion.div
@@ -545,6 +541,7 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
           >
                 {activePage === 'dashboard' && (
           <MissionControl
+            onOpenSettings={() => { setShowSettings(true); setShowFullProfileReport(false); }}
             name={displayName}
             goalTitle={goals.find((goal) => goal.id === activeGoalId)?.title ?? userData?.goal ?? ''}
             nextTopic={currentTopic?.title ?? null}

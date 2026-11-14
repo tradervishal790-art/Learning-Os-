@@ -1,5 +1,5 @@
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { ArrowLeft, LogIn, Settings as SettingsIcon } from 'lucide-react';
+import { ArrowLeft, LogIn } from 'lucide-react';
 import { useAuthPrompt } from './AuthPrompt';
 import { useTranslation } from './i18n/LanguageContext';
 
@@ -7,7 +7,6 @@ import { useTranslation } from './i18n/LanguageContext';
  * The floating top controls for every in-app screen.
  *  - Back arrow (left): slides in/out as you leave/return to Home.
  *  - Sign in (right): guests only, so login is always one tap away.
- *  - Settings (right): icon-only on phones, icon + label from `sm` up.
  * Sits below the notch/status bar, hides while the user is scrolling down or in a
  * full-attention flow (timed test, typing to the Mentor), and stays UNDER the
  * More sheet backdrop (z-30) so the overlay dims it like everything else.
@@ -16,7 +15,6 @@ import { useTranslation } from './i18n/LanguageContext';
 interface Props {
   showBack: boolean;
   onBack: () => void;
-  onOpenSettings: () => void;
   /** Slide the bar away (scrolling down, or an immersive flow). */
   hidden: boolean;
 }
@@ -24,7 +22,7 @@ interface Props {
 const GLASS =
   'pointer-events-auto flex h-11 items-center justify-center rounded-full border border-white/10 bg-[#111827]/85 text-white shadow-lg backdrop-blur-md transition-[background-color,transform] hover:bg-white/10 active:scale-95 motion-reduce:active:scale-100';
 
-export default function TopControls({ showBack, onBack, onOpenSettings, hidden }: Props) {
+export default function TopControls({ showBack, onBack, hidden }: Props) {
   const t = useTranslation();
   const reduce = useReducedMotion();
   const { isGuest, authReady, openSignIn } = useAuthPrompt();
@@ -80,16 +78,6 @@ export default function TopControls({ showBack, onBack, onOpenSettings, hidden }
           )}
         </AnimatePresence>
 
-        <button
-          id="onborda-settings-button"
-          onClick={onOpenSettings}
-          aria-label={t.settingsModal.title}
-          title={t.settingsModal.title}
-          className={`${GLASS} w-11 gap-2 sm:w-auto sm:px-4`}
-        >
-          <SettingsIcon className="h-[18px] w-[18px]" strokeWidth={1.75} />
-          <span className="hidden text-sm sm:inline">{t.settingsModal.title}</span>
-        </button>
       </div>
     </motion.div>
   );
