@@ -58,8 +58,16 @@ const functionNodes: EngineDef[] = [
   { id: 'currentAffairs', number: '08', color: '#e879f9', icon: Newspaper, children: [{ id: 'currentAffairs', icon: Newspaper, action: 'current-affairs' }] },
 ];
 const allFunctionNodes = [...rows, ...functionNodes];
-const MAP_NODES_STORAGE_KEY = 'learning_os_mission_map_nodes';
+// v2 stores the COMPLETE list of nodes on the map (nothing is forced). The legacy key only stored
+// extras on top of five always-on core stages, so it is migrated by adding those five back once.
+const MAP_NODES_STORAGE_KEY = 'learning_os_mission_map_nodes_v2';
+const LEGACY_MAP_NODES_STORAGE_KEY = 'learning_os_mission_map_nodes';
+const MAP_NODES_CLOUD_KEY = 'missionMapNodesV2';
+const LEGACY_MAP_NODES_CLOUD_KEY = 'missionMapNodes';
 const defaultNodeIds: string[] = ['know', 'plan', 'learn', 'retain', 'prove'];
+
+const cleanNodeIds = (ids: unknown): string[] | null =>
+  Array.isArray(ids) ? ids.filter((id): id is string => typeof id === 'string' && allFunctionNodes.some((node) => node.id === id)) : null;
 
 export default function MissionControl({
   name, goalTitle, nextTopic, nextTopicDetail, hasLearningProfile,
@@ -74,31 +82,32 @@ export default function MissionControl({
   const mapPrefsEdited = useRef(false);
   const [visibleNodeIds, setVisibleNodeIds] = useState<string[]>(() => {
     try {
-      const saved = localStorage.getItem(MAP_NODES_STORAGE_KEY);
-      const parsed = saved ? JSON.parse(saved) : null;
-      if (!Array.isArray(parsed)) return defaultNodeIds;
-      const valid = parsed.filter((id) => typeof id === 'string' && allFunctionNodes.some((node) => node.id === id));
-      return valid.length > 0 || parsed.length === 0 ? valid : defaultNodeIds;
+      const current = cleanNodeIds(JSON.parse(localStorage.getItem(MAP_NODES_STORAGE_KEY) ?? 'null'));
+      if (current) return current; // may be empty: the learner removed everything
+      const legacy = cleanNodeIds(JSON.parse(localStorage.getItem(LEGACY_MAP_NODES_STORAGE_KEY) ?? 'null'));
+      return legacy ? Array.from(new Set([...defaultNodeIds, ...legacy])) : defaultNodeIds;
     } catch { return defaultNodeIds; }
   });
   useEffect(() => {
     let active = true;
-    void pullFromCloud<string[]>('missionMapNodes').then((cloudNodes) => {
+    void (async () => {
+      const current = cleanNodeIds(await pullFromCloud<string[]>(MAP_NODES_CLOUD_KEY));
+      const legacy = current ? null : cleanNodeIds(await pullFromCloud<string[]>(LEGACY_MAP_NODES_CLOUD_KEY));
       if (!active) return;
-      if (Array.isArray(cloudNodes) && !mapPrefsEdited.current) {
-        const valid = cloudNodes.filter((id) => typeof id === 'string' && allFunctionNodes.some((node) => node.id === id));
-        setVisibleNodeIds(valid.length > 0 || cloudNodes.length === 0 ? valid : defaultNodeIds);
+      if (!mapPrefsEdited.current) {
+        if (current) setVisibleNodeIds(current);
+        else if (legacy) setVisibleNodeIds(Array.from(new Set([...defaultNodeIds, ...legacy])));
       }
       setMapPrefsHydrated(true);
-    }).catch(() => { if (active) setMapPrefsHydrated(true); });
+    })().catch(() => { if (active) setMapPrefsHydrated(true); });
     return () => { active = false; };
   }, []);
   useEffect(() => {
     if (!mapPrefsHydrated) return;
     try { localStorage.setItem(MAP_NODES_STORAGE_KEY, JSON.stringify(visibleNodeIds)); } catch { /* Best effort */ }
-    void pushToCloud('missionMapNodes', visibleNodeIds);
+    void pushToCloud(MAP_NODES_CLOUD_KEY, visibleNodeIds);
   }, [visibleNodeIds, mapPrefsHydrated]);
-  const visibleRows = useMemo(() => allFunctionNodes.filter((node) => defaultNodeIds.includes(node.id) || visibleNodeIds.includes(node.id)), [visibleNodeIds]);
+  const visibleRows = useMemo(() => allFunctionNodes.filter((node) => visibleNodeIds.includes(node.id)), [visibleNodeIds]);
   const mapHeight = Math.max(660, visibleRows.length <= 1 ? 660 : 132 + (visibleRows.length - 1) * 132);
   const nextBestStepAction = getNextBestStepAction({ hasLearningProfile, revisionDue, revisionOverdue });
   const nextStepStageId = nextBestStepAction === 'profile' ? 'know' : nextBestStepAction === 'revision' ? 'retain' : 'plan';
@@ -326,13 +335,12 @@ export default function MissionControl({
               {allFunctionNodes.map((node) => {
                 const NodeIcon = node.icon;
                 const copy = hub.engines[node.id];
-                const isCoreStage = defaultNodeIds.includes(node.id);
-                const checked = isCoreStage || visibleNodeIds.includes(node.id);
-                return <label key={node.id} className={`flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.05] ${isCoreStage ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
-                  <input type="checkbox" checked={checked} disabled={isCoreStage} onChange={() => { mapPrefsEdited.current = true; setVisibleNodeIds((current) => checked ? current.filter((id) => id !== node.id) : [...current, node.id]); if (checked && selectedEngine === node.id) setSelectedEngine(null); }} className="h-4 w-4 accent-cyan-400 disabled:opacity-50" />
+                const checked = visibleNodeIds.includes(node.id);
+                return <label key={node.id} className={`flex items-center gap-3 rounded-xl px-3 py-3 transition hover:bg-white/[0.05] cursor-pointer`}>
+                  <input type="checkbox" checked={checked} onChange={() => { mapPrefsEdited.current = true; setVisibleNodeIds((current) => checked ? current.filter((id) => id !== node.id) : [...current, node.id]); if (checked && selectedEngine === node.id) setSelectedEngine(null); }} className="h-4 w-4 accent-cyan-400" />
                   <span className="flex h-9 w-9 items-center justify-center rounded-lg" style={{ color: node.color, backgroundColor: `${node.color}20` }}><NodeIcon className="h-4 w-4" /></span>
                   <span className="min-w-0 flex-1"><span className="block text-sm font-medium text-slate-100">{copy.title}</span><span className="block text-xs text-slate-500">{copy.subtitle}</span></span>
-                  <span className="text-[10px] text-slate-500">{isCoreStage ? hub.space.coreStage : checked ? hub.customize.onMap : hub.customize.add}</span>
+                  <span className="text-[10px] text-slate-500">{checked ? hub.customize.onMap : hub.customize.add}</span>
                 </label>;
               })}
             </div>
