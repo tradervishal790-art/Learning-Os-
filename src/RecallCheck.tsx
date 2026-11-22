@@ -43,6 +43,7 @@ export default function RecallCheck({ videoId, onDone }: { videoId: string; onDo
         {t.hint}
       </p>
       <textarea
+        aria-label="What I remember"
         value={text}
         onChange={(e) => setText(e.target.value)}
         rows={3}
