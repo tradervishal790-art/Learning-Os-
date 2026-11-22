@@ -46,7 +46,7 @@ export default function WelcomeBack({ goals, revisionTasks, onOpen }: Props) {
           ? format(t.nextTopic, next.topic)
           : t.noTopic}
       </p>
-      <div className="flex gap-2">
+      <div className="flex flex-wrap gap-2">
         <button
           onClick={() => onOpen(next ? 'revision' : 'roadmap')}
           className="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white"
