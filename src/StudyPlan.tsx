@@ -289,6 +289,7 @@ export default function StudyPlan() {
               <button
                 key={sub}
                 onClick={() => setActiveSubject(sub)}
+                aria-pressed={sub === activeSubject}
                 className={`px-3 py-1 rounded-full text-xs font-medium border ${
                   sub === activeSubject
                     ? 'bg-violet-500 text-white border-transparent shadow-[0_0_14px_rgba(139,92,246,.4)]'
