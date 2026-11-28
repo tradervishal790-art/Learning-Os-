@@ -12,15 +12,10 @@ test('global hover feedback composes with motion transforms and respects reduced
   assert.doesNotMatch(css, /transform:\s*translateY\(-2px\)/);
 });
 
-test('mobile More navigation remains viewport-bounded and exposes readable labels', async () => {
-  const [css, nav] = await Promise.all([read('../src/index.css'), read('../src/BottomNav.tsx')]);
-  assert.match(css, /\.mobile-more-menu\s*\{[^}]*max-height:\s*calc\(100dvh/);
-  assert.match(css, /overflow-y:\s*auto/);
-  assert.match(nav, /mobile-more-menu/);
-  assert.match(nav, /\{item\.label\}/);
-  assert.match(nav, /aria-current=\{active \? 'page' : undefined\}/);
-  assert.match(nav, /closeOnEscape/);
-  assert.match(nav, /aria-controls="mobile-more-menu"/);
+test('mobile bottom navigation is icon-only, labelled for screen readers, and shows lock badges', async () => {
+  const nav = await read('../src/BottomNav.tsx');
+  assert.match(nav, /aria-label=\{item\.label\}/);
+  assert.match(nav, /LockBadge/);
 });
 
 test('dashboard page changes use a short, low-displacement transition', async () => {
