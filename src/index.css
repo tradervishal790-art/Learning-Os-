@@ -209,3 +209,93 @@ button[class~="dark:bg-indigo-500"]:hover { background-color: #5956d1; }
 @media (prefers-reduced-motion: reduce) {
   .page-content-transition { animation: none !important; transition: none !important; }
 }
+
+
+/* Learning OS light interface — recovered from the original dashboard design.
+   Keep this scoped to the authenticated app so the public landing page is unchanged. */
+.learning-light-ui {
+  color-scheme: light;
+  color: #0b132b !important;
+  background: #f4f6ff !important;
+}
+.learning-light-ui .dark {
+  color-scheme: light;
+  color: #0b132b;
+}
+
+/* Convert the dark page shells used by the individual learning tools into
+   the same soft white/lavender surfaces as the original Home screen. */
+.learning-light-ui [class*="bg-[#080d19]"],
+.learning-light-ui [class*="bg-[#0b1221]"],
+.learning-light-ui [class*="bg-[#101a2b]"],
+.learning-light-ui [class*="bg-[#111827]"],
+.learning-light-ui [class*="bg-[#171c2a]"],
+.learning-light-ui [class*="bg-[#0a0a0a]"] {
+  background-color: #ffffff !important;
+}
+.learning-light-ui [class*="bg-[#080d19]"] {
+  background-color: #f4f6ff !important;
+}
+.learning-light-ui [class*="bg-white/[0.035]"],
+.learning-light-ui [class*="bg-white/[0.04]"],
+.learning-light-ui [class*="bg-white/[0.045]"],
+.learning-light-ui [class*="bg-white/[0.05]"],
+.learning-light-ui [class*="bg-white/[0.06]"],
+.learning-light-ui [class*="bg-white/5"],
+.learning-light-ui [class*="bg-white/10"] {
+  background-color: #ffffff !important;
+}
+.learning-light-ui [class*="border-white"] {
+  border-color: #e6edf7 !important;
+}
+.learning-light-ui [class*="text-slate-100"],
+.learning-light-ui [class*="text-slate-200"],
+.learning-light-ui [class*="text-slate-300"],
+.learning-light-ui [class*="text-slate-400"] {
+  color: #334155 !important;
+}
+.learning-light-ui [class*="text-slate-500"],
+.learning-light-ui [class*="text-slate-600"] {
+  color: #64748b !important;
+}
+.learning-light-ui [class*="text-white"] {
+  color: #0b132b !important;
+}
+
+/* The original indigo action colour is retained across all learning tools. */
+.learning-light-ui [class*="bg-violet-600"],
+.learning-light-ui [class*="bg-violet-500"],
+.learning-light-ui [class*="bg-indigo-600"],
+.learning-light-ui [class*="bg-indigo-500"],
+.learning-light-ui [class*="bg-cyan-300"] {
+  background-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+.learning-light-ui [class*="text-violet-"],
+.learning-light-ui [class*="text-indigo-"],
+.learning-light-ui [class*="text-cyan-"] {
+  color: #4f46e5 !important;
+}
+.learning-light-ui [class*="from-violet-"],
+.learning-light-ui [class*="via-violet-"],
+.learning-light-ui [class*="to-violet-"],
+.learning-light-ui [class*="from-indigo-"],
+.learning-light-ui [class*="to-indigo-"] {
+  --tw-gradient-from: #eef2ff var(--tw-gradient-from-position) !important;
+  --tw-gradient-to: rgb(238 242 255 / 0) var(--tw-gradient-to-position) !important;
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
+}
+.learning-light-ui input,
+.learning-light-ui textarea,
+.learning-light-ui select {
+  color: #0b132b;
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+}
+.learning-light-ui input::placeholder,
+.learning-light-ui textarea::placeholder {
+  color: #94a3b8;
+}
+.learning-light-ui button:disabled {
+  opacity: .55;
+}
