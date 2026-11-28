@@ -4,16 +4,16 @@ import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import TopControls from './TopControls';
 import { preloadAllPagesWhenIdle } from './pagePreload';
 import PagePlaceholder from './PagePlaceholder';
-import MissionControl from './MissionControl';
-import { getContinueLearningTarget } from './missionControlLogic';
+import BottomNav from './BottomNav';
+import WelcomeBack from './WelcomeBack';
+import DailyHabit from './DailyHabit';
+import { getEngagementSessions } from './engagementStore';
+import { Check, Flame, ChevronRight, ClipboardCheck, Film, Lock, RotateCcw, Settings as SettingsIcon, Target } from 'lucide-react';
 import { useImmersive, useNoteOpen } from './immersive';
 import PlayerHost from './PlayerHost';
 import { useDockAlive, getDockSlot } from './miniPlayer';
-import { getRoadmapData, getCurrentTopic, getRoadmapProgress } from './roadmapData';
-import { getRevisionStats, getRevisionDataForGoals, getDueRevisionItems } from './revisionData';
-import { getResume, pickContinueTarget } from './resumeStore';
-import { loadDraft } from './testDraft';
-import { getIndex as getNotebookIndex } from './notebookStore';
+import { getRoadmapData, getCurrentTopic } from './roadmapData';
+import { getRevisionStats, getRevisionDataForGoals } from './revisionData';
 import { getPersonalityProfile, savePersonalityProfile, clearPersonalityProfile } from './personalityProfileStore';
 import type { PersonalityProfile } from './personalityScoring';
 import GrowthEdgesCard from './GrowthEdgesCard';
@@ -30,7 +30,7 @@ import { selectPlaylistForConcept, analyzedVideoToVideo } from './PlaylistBuilde
 import { expandSearchQuery } from './queryExpander';
 import { useTheme } from './ThemeContext';
 import { signOutOfApp, getCurrentUser } from './authStore';
-import { useAuthPrompt } from './AuthPrompt';
+import { useAuthPrompt, SignInButton } from './AuthPrompt';
 import type { DashboardPageId, PageConfig, UserOnboardingData, LearningProfile, Video, Topic, Goal, TopicBridge } from './types';
 import { useTranslation } from './i18n/LanguageContext';
 import { format } from './i18n/format';
@@ -299,15 +299,6 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
     setLearningProfile(profile);
   };
 
-  const handleOpenLearningProfile = () => {
-    if (learningProfile) {
-      setShowSettings(true);
-      setShowFullProfileReport(true);
-      return;
-    }
-    setShowLearningQuiz(true);
-  };
-
   const handleLaunchPlaylist = (payload: { primary: Video; fallbacks: Video[]; bridge?: TopicBridge; previousVideoId?: string | null; topicId: string }) => {
     setPreloadedPlaylist(payload);
     setViewingTopicId(payload.topicId);
@@ -507,29 +498,85 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   const onHome = activePage === 'dashboard';
   const homeRoadmap = getRoadmapData(onHome ? activeGoalId : null); // null = built-in fallback, no storage read
   const currentTopic = getCurrentTopic(homeRoadmap);
-  const roadmapProgress = getRoadmapProgress(homeRoadmap);
   const revisionItems = onHome ? getRevisionDataForGoals(t.revisionTasks, goals) : [];
   const revisionStats = getRevisionStats(revisionItems);
-  // Where the learner really stopped (video second / revision card / unfinished test); only needed on Home.
-  const continueTarget = activePage === 'dashboard'
-    ? pickContinueTarget({
-        resume: getResume(),
-        hasTestDraft: loadDraft() !== null,
-        currentTopicId: currentTopic?.id ?? null,
-        openRevisionIds: getDueRevisionItems(revisionItems).map((i) => i.id),
-        liveNoteIds: getNotebookIndex().notes.filter((n) => !n.trashedAt).map((n) => n.id),
-      })
-    : null;
+
+  // ---------- Old Home helpers (restored from f093b36) ----------
+  const sidebarItems: { id: DashboardPageId; label: string }[] = [
+    { id: 'dashboard', label: t.dashboard.sidebar.home },
+    { id: 'roadmap', label: t.dashboard.sidebar.roadmap },
+    { id: 'revision', label: t.dashboard.sidebar.revision },
+    { id: 'notes', label: t.dashboard.sidebar.notes },
+    { id: 'test', label: t.dashboard.sidebar.test },
+    { id: 'videos', label: t.dashboard.sidebar.videos },
+    { id: 'mentor', label: t.dashboard.sidebar.mentor },
+    { id: 'progress', label: t.dashboard.sidebar.progress },
+    { id: 'research', label: t.dashboard.sidebar.research },
+    { id: 'dictionary', label: t.dashboard.sidebar.dictionary },
+    { id: 'current-affairs', label: t.dashboard.sidebar.currentAffairs },
+  ];
+  const hasLearningProfile = learningProfile !== null;
+  const hasRoadmap = goals.length > 0;
+  const hasWatchedVideo = getEngagementSessions().length > 0;
+  const onboardingSteps = [
+    { done: hasLearningProfile, title: t.dashboard.checklist.steps[0].title, subtitle: t.dashboard.checklist.steps[0].subtitle, action: () => setShowLearningQuiz(true), cta: t.dashboard.checklist.steps[0].cta },
+    { done: hasRoadmap, title: t.dashboard.checklist.steps[1].title, subtitle: t.dashboard.checklist.steps[1].subtitle, action: () => setActivePage('roadmap'), cta: t.dashboard.checklist.steps[1].cta },
+    { done: hasWatchedVideo, title: t.dashboard.checklist.steps[2].title, subtitle: t.dashboard.checklist.steps[2].subtitle, action: () => setActivePage('videos'), cta: t.dashboard.checklist.steps[2].cta },
+  ];
+  const showOnboardingChecklist = onboardingSteps.some((st) => !st.done);
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 5) return t.dashboard.greeting.night;
+    if (hour < 12) return t.dashboard.greeting.morning;
+    if (hour < 17) return t.dashboard.greeting.afternoon;
+    if (hour < 21) return t.dashboard.greeting.evening;
+    return t.dashboard.greeting.night;
+  };
+  const statsCards = [
+    {
+      title: t.dashboard.home.statsCards.goal,
+      value: currentTopic ? currentTopic.title : t.dashboard.home.statsCards.pickTopic,
+      subtitle: currentTopic ? `${currentTopic.estimatedTime} - ${currentTopic.difficulty}` : t.dashboard.home.statsCards.openRoadmap,
+      icon: 'target',
+      onClick: () => setActivePage('roadmap'),
+    },
+    {
+      title: t.dashboard.home.statsCards.revision,
+      value: format(t.dashboard.home.statsCards.dueSuffix, revisionStats.dueToday + revisionStats.overdue),
+      subtitle: revisionStats.overdue > 0 ? format(t.dashboard.home.statsCards.overdueSuffix, revisionStats.overdue) : t.dashboard.home.statsCards.caughtUp,
+      icon: 'refresh',
+      onClick: () => setActivePage('revision'),
+    },
+    {
+      title: t.dashboard.home.statsCards.streak,
+      value: `${streak} ${streak === 1 ? t.dashboard.home.statsCards.day : t.dashboard.home.statsCards.days}`,
+      subtitle: streak > 0 ? t.dashboard.home.statsCards.keepGoing : t.dashboard.home.statsCards.startToday,
+      icon: 'streak',
+      onClick: () => setActivePage('progress'),
+    },
+  ];
+  const STAT_ICONS = { target: Target, refresh: RotateCcw, streak: Flame } as const;
+  const LOGIN_ONLY: DashboardPageId[] = ['roadmap', 'revision', 'notes', 'test', 'mentor', 'progress', 'research', 'current-affairs'];
+  const navState = (id: DashboardPageId) => {
+    const authLocked = isGuest && LOGIN_ONLY.includes(id);
+    const roadmapLocked = ['revision', 'notes', 'videos', 'progress'].includes(id) && !hasRoadmap && !(isGuest && id === 'videos');
+    return { authLocked, roadmapLocked, isLocked: authLocked || roadmapLocked };
+  };
+  const selectNav = (id: DashboardPageId, label: string) => {
+    const { authLocked, roadmapLocked } = navState(id);
+    if (authLocked) { openSignIn(label); return; }
+    setActivePage(roadmapLocked ? 'roadmap' : id);
+  };
 
   const config = pageConfigs[activePage];
-  const isMissionControl = activePage === 'dashboard';
+  const isHome = activePage === 'dashboard';
   return (
     <div className={`learning-light-ui min-h-dvh ${theme === "light" ? "bg-[#f4f6ff] text-[#0b132b]" : "bg-[#080d19] text-white"}`}>
       {/* One shared, safe-area-aware top bar for every screen. */}
-      {/* Mission Control has no floating bar: its Settings button lives inside the page. */}
-      {!isMissionControl && <TopControls showBack onBack={goBack} hidden={immersive || barScrollHidden} />}
+      {/* Home has its own header (greeting, Sign in, Settings). */}
+      {!isHome && <TopControls showBack onBack={goBack} hidden={immersive || barScrollHidden} />}
 
-      <div ref={pageScrollRef} className={`min-h-dvh min-w-0 ${isMissionControl ? "h-dvh overflow-hidden" : "overflow-auto"} ${isMissionControl ? "pt-[env(safe-area-inset-top)]" : noteOpen && immersive ? "pt-[env(safe-area-inset-top)]" : "pt-[calc(4.5rem+env(safe-area-inset-top))]"} ${isMissionControl || immersive ? "" : "pb-[calc(4rem+env(safe-area-inset-bottom))]"}`}>
+      <div ref={pageScrollRef} className={`min-h-dvh min-w-0 overflow-auto ${isHome ? "pt-[env(safe-area-inset-top)]" : noteOpen && immersive ? "pt-[env(safe-area-inset-top)]" : "pt-[calc(4.5rem+env(safe-area-inset-top))]"} ${immersive ? "" : "pb-[calc(4rem+env(safe-area-inset-bottom))]"}`}>
 
         <Suspense fallback={<PageLoading />}>
           <motion.div
@@ -539,40 +586,211 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
             transition={{ duration: prefersReducedMotion ? 0 : 0.16, ease: 'easeOut' }}
             className="page-content-transition min-w-0"
           >
-                {activePage === 'dashboard' && (
-          <MissionControl
-            onOpenSettings={() => { setShowSettings(true); setShowFullProfileReport(false); }}
-            name={displayName}
-            goalTitle={goals.find((goal) => goal.id === activeGoalId)?.title ?? userData?.goal ?? ''}
-            nextTopic={currentTopic?.title ?? null}
-            nextTopicDetail={currentTopic ? `${currentTopic.estimatedTime} · ${currentTopic.difficulty}` : ''}
-            hasLearningProfile={Boolean(learningProfile)}
-            revisionDue={revisionStats.dueToday}
-            revisionOverdue={revisionStats.overdue}
-            streak={streak}
-            activeGoals={goals.filter((goal) => goal.status === 'active').length}
-            progressPercent={roadmapProgress.percent}
-            topicsDone={roadmapProgress.completed}
-            topicsTotal={roadmapProgress.total}
-            onNavigate={setActivePage}
-            onOpenProfile={handleOpenLearningProfile}
-            resume={continueTarget?.type === 'video' ? { kind: 'video', title: continueTarget.point.title, seconds: continueTarget.point.seconds }
-              : continueTarget?.type === 'revision' ? { kind: 'revision', title: continueTarget.point?.title ?? '' }
-              : continueTarget?.type === 'note' ? { kind: 'note', title: continueTarget.point.title }
-              : continueTarget?.type === 'test' ? { kind: 'test', title: loadDraft()?.paper.title ?? '' }
-              : null}
-            onContinueLearning={() => {
-              switch (continueTarget?.type) {
-                case 'video': handleOpenSavedVideo(continueTarget.point.topicId); break;   // video reopens at the saved second
-                case 'revision': setActivePage('revision'); break;                        // Revision reopens the same card
-                case 'note': setActivePage('notes'); break;                               // Notes reopens the same note
-                case 'test': setActivePage('test'); break;                                // Test resumes its saved draft
-                default:
-                  if (getContinueLearningTarget(Boolean(currentTopic)) === 'videos' && currentTopic) handleOpenSavedVideo(currentTopic.id);
-                  else setActivePage('roadmap');
-              }
-            }}
-          />
+        {activePage === 'dashboard' && (
+          <>
+            <motion.div
+              initial={{ y: -12, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              transition={{ duration: 0.4 }}
+              className="border-b border-gray-200 dark:border-white/10 px-4 md:px-8 py-2 md:py-6 flex justify-between items-center gap-3"
+            >
+              <h2 className="text-lg md:text-2xl font-bold truncate">
+                {getGreeting()},{' '}
+                <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">
+                  {displayName}
+                </span>
+              </h2>
+              <div className="flex items-center gap-2 flex-shrink-0">
+                <SignInButton className="px-3 md:px-4 py-2 rounded-full bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white text-sm font-semibold hover:opacity-90 transition" />
+                <button
+                  onClick={() => { setShowSettings(true); setShowFullProfileReport(false); }}
+                  aria-label={t.settingsModal.title}
+                  className="w-10 h-10 md:w-auto md:h-auto md:px-4 md:py-2 rounded-full flex items-center justify-center gap-2 hover:bg-gray-100 dark:hover:bg-white/10 transition"
+                >
+                  <SettingsIcon className="w-[21px] h-[21px] md:w-4 md:h-4" strokeWidth={1.75} />
+                  <span className="hidden md:inline">{t.settingsModal.title}</span>
+                </button>
+              </div>
+            </motion.div>
+          <div className="p-4 md:p-8 flex flex-col gap-4 md:gap-6">
+            <button
+              type="button"
+              onClick={() => setActivePage('revision')}
+              className="flex w-full items-center gap-3 rounded-2xl border border-amber-200/70 bg-amber-50/80 px-4 py-3 text-left transition hover:border-amber-300 hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 dark:border-amber-300/15 dark:bg-amber-400/[0.06] dark:hover:bg-amber-400/[0.1]"
+              aria-label={`Open revision: ${revisionStats.dueToday} due today, ${revisionStats.overdue} overdue`}
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-300/10 dark:text-amber-300">
+                <RotateCcw className="h-[18px] w-[18px]" strokeWidth={1.9} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-semibold text-gray-900 dark:text-white">Revision</span>
+                <span className="mt-0.5 block text-xs text-gray-600 dark:text-white/55">
+                  {revisionStats.overdue > 0 ? `${revisionStats.overdue} overdue` : 'Stay consistent with your reviews'}
+                  {revisionStats.dueToday > 0 ? ` · ${revisionStats.dueToday} due today` : ''}
+                </span>
+              </span>
+              <span className="shrink-0 rounded-full bg-amber-200/70 px-3 py-1.5 text-xs font-semibold text-amber-900 dark:bg-amber-300/10 dark:text-amber-200">
+                Review <ChevronRight className="ml-1 inline h-3.5 w-3.5" />
+              </span>
+            </button>
+            <section className="relative isolate overflow-hidden rounded-[28px] border border-indigo-200/60 bg-gradient-to-br from-white via-indigo-50 to-violet-100 p-5 shadow-[0_18px_55px_rgba(79,70,229,0.10)] dark:border-white/[0.09] dark:from-[#17171f] dark:via-[#11111a] dark:to-[#211735] dark:shadow-[0_20px_60px_rgba(0,0,0,0.22)] md:p-7">
+              <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-20 -z-10 h-56 w-56 rounded-full bg-violet-400/20 blur-3xl dark:bg-violet-500/20" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 left-1/3 -z-10 h-48 w-48 rounded-full bg-blue-400/15 blur-3xl dark:bg-blue-500/10" />
+              <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                <div className="min-w-0 flex-1">
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-indigo-200/70 bg-white/75 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-indigo-700 dark:border-white/10 dark:bg-white/[0.06] dark:text-indigo-200">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 shadow-[0_0_0_3px_rgba(16,185,129,0.12)]" />
+                    {statsCards[0].title}
+                  </div>
+                  <h3 className="max-w-2xl text-xl font-semibold leading-tight tracking-tight text-gray-950 dark:text-white sm:text-2xl md:text-3xl">
+                    {statsCards[0].value}
+                  </h3>
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-gray-600 dark:text-white/55">
+                    {currentTopic ? statsCards[0].subtitle : t.dashboard.home.learningStyleCard.subtitleNotReady}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActivePage(currentTopic ? 'videos' : 'roadmap')}
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(79,70,229,0.25)] transition hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:scale-[0.98] dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:ring-offset-[#17171f] sm:w-auto"
+                >
+                  {t.dashboard.home.suggestion.watchCta}
+                  <ChevronRight className="h-4 w-4" strokeWidth={2.2} />
+                </button>
+              </div>
+              <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                {[
+                  { id: 'roadmap' as DashboardPageId, icon: Target, hint: statsCards[0].subtitle },
+                  { id: 'mentor' as DashboardPageId, icon: Film, hint: t.dashboard.sidebar.mentor },
+                  { id: 'test' as DashboardPageId, icon: ClipboardCheck, hint: t.dashboard.sidebar.test },
+                ].map((shortcut) => {
+                  const item = sidebarItems.find((entry) => entry.id === shortcut.id);
+                  const locked = navState(shortcut.id).isLocked;
+                  const ShortcutIcon = shortcut.icon;
+                  return (
+                    <button
+                      key={shortcut.id}
+                      type="button"
+                      onClick={() => item && selectNav(item.id, item.label)}
+                      className="group flex min-w-0 items-center gap-3 rounded-2xl border border-gray-200/80 bg-white/75 p-3 text-left transition hover:-translate-y-0.5 hover:border-indigo-200 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 active:scale-[0.99] dark:border-white/[0.07] dark:bg-white/[0.035] dark:hover:border-indigo-400/30 dark:hover:bg-white/[0.07]"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:ring-indigo-300/10">
+                        <ShortcutIcon className="h-[18px] w-[18px]" strokeWidth={1.8} />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white/90">{item?.label ?? shortcut.id}</span>
+                        <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-white/45">{shortcut.hint}</span>
+                      </span>
+                      {locked ? <Lock className="h-3.5 w-3.5 shrink-0 text-gray-400" /> : <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition group-hover:translate-x-0.5 group-hover:text-indigo-500" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+            {/* Secondary destinations remain available from the navigation menu. */}
+
+            <WelcomeBack goals={goals} revisionTasks={t.revisionTasks} onOpen={setActivePage} />
+            <DailyHabit />
+            
+            {showOnboardingChecklist && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="p-4 md:p-5 rounded-2xl card"
+              >
+                <h3 className="font-semibold mb-0.5">{t.dashboard.checklist.heading}</h3>
+                <p className="text-xs text-gray-400 dark:text-white/40 mb-2">
+                  {t.dashboard.checklist.subheading}
+                </p>
+                <div className="divide-y divide-gray-100 dark:divide-white/10">
+                  {onboardingSteps.map((step, i) => (
+                    <div
+                      key={step.title}
+                      className={`flex items-center gap-3 py-3 ${step.done ? 'opacity-50' : ''}`}
+                    >
+                      <div
+                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0 ${
+                          step.done
+                            ? 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white'
+                            : 'border border-gray-300 dark:border-white/30 text-gray-400 dark:text-white/40'
+                        }`}
+                      >
+                        {step.done ? <Check className="w-3.5 h-3.5" strokeWidth={2.5} /> : i + 1}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="text-sm font-medium truncate">{step.title}</div>
+                        <div className="text-xs text-gray-400 dark:text-white/40 truncate">{step.subtitle}</div>
+                      </div>
+                      {!step.done && (
+                        <button
+                          onClick={step.action}
+                          className="px-3 py-1.5 rounded-full bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white text-xs font-medium hover:opacity-80 transition flex-shrink-0"
+                        >
+                          {step.cta}
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            <div className="hidden md:grid rounded-2xl card overflow-hidden grid-cols-3 divide-x divide-gray-100 dark:divide-white/10">
+              {statsCards.map((card) => {
+                const StatIcon = STAT_ICONS[card.icon as keyof typeof STAT_ICONS];
+                return (
+                <button
+                  key={card.title}
+                  onClick={card.onClick}
+                  aria-label={card.title}
+                  className="text-center md:text-left px-2 md:px-5 py-4 md:py-5 hover:bg-gray-50 dark:hover:bg-white/5 active:bg-gray-100 dark:active:bg-white/10 transition-colors"
+                >
+                  <StatIcon className="md:hidden w-5 h-5 mx-auto mb-1.5 text-gray-500 dark:text-white/50" strokeWidth={1.75} />
+                  <div className="hidden md:block text-xs text-gray-500 dark:text-white/50 mb-1">{card.title}</div>
+                  <div className="text-sm md:text-xl font-semibold tabular-nums line-clamp-2 md:line-clamp-1">{card.value}</div>
+                  <div className="hidden md:block text-sm text-gray-500 dark:text-white/50">{card.subtitle}</div>
+                </button>
+                );
+              })}
+            </div>
+
+            <button
+              onClick={() => setActivePage('videos')}
+              className="hidden md:block px-5 py-2.5 rounded-full bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white text-sm font-medium hover:opacity-85 active:opacity-70 transition-opacity"
+            >
+              {t.dashboard.home.suggestion.watchCta}
+            </button>
+
+            <section className="pt-6 border-t border-gray-200 dark:border-white/10">
+              <h3 className="font-semibold mb-1">{learningProfile ? t.dashboard.home.learningStyleCard.titleReady : t.dashboard.home.learningStyleCard.titleNotReady}</h3>
+              <p className="text-sm text-gray-500 dark:text-white/50 mb-2">
+                {learningProfile
+                  ? t.dashboard.home.learningStyleCard.subtitleReady
+                  : t.dashboard.home.learningStyleCard.subtitleNotReady}
+              </p>
+              {learningProfile && (
+                <p className="text-sm text-gray-500 dark:text-white/50 mb-2">
+                  {t.dashboard.home.learningStyleCard.detailReady}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4">
+                <button
+                  onClick={() => setShowLearningQuiz(true)}
+                  className="px-4 py-2 rounded-full border border-gray-300 dark:border-white/20 text-sm font-medium hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
+                >
+                  {learningProfile ? t.dashboard.home.learningStyleCard.retakeCta : t.dashboard.home.learningStyleCard.startCta}
+                </button>
+                <button
+                  onClick={() => setShowTasteOnboarding(true)}
+                  className="flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
+                >
+                  <Film className="w-4 h-4" strokeWidth={1.75} />
+                  {t.dashboard.home.learningStyleCard.analyzeVideosCta}
+                </button>
+              </div>
+            </section>
+          </div>
+          </>
         )}
 
         {activePage === 'roadmap' && (
@@ -627,6 +845,14 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
         )}
       </div>
 
+      <BottomNav
+        items={sidebarItems.map((i) => ({ id: i.id, label: i.label, locked: navState(i.id).isLocked }))}
+        activeId={activePage}
+        onSelect={(id) => {
+          const item = sidebarItems.find((i) => i.id === id);
+          if (item) selectNav(item.id, item.label);
+        }}
+      />
       <PlayerHost
         onBack={goBack}
         onExpand={() => {

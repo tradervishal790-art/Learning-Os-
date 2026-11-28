@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence, useDragControls, useReducedMotion } from 'framer-motion';
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { LayoutGrid, Lock } from 'lucide-react';
 import { NAV_ICONS, NAV_TONES } from './navIcons';
 import { useImmersive } from './immersive';
-import { preloadPage } from './pagePreload';
 
 /**
- * Mobile bottom navigation: four primary destinations plus a labelled More
- * destination. Visible labels make the app discoverable without relying on
- * icon recognition; the desktop sidebar remains unchanged.
+ * Mobile-only bottom navigation, Instagram-style: icons only, no visible
+ * text. Labels exist as aria-label/title for screen readers + long-press.
+ * Five slots: four primary pages + a "More" slot that opens a sheet with the
+ * remaining pages as an icon grid. Desktop (md+) keeps the sidebar.
  */
 
 export interface NavEntry {
@@ -31,28 +31,11 @@ interface Props {
   items: NavEntry[];
   activeId: string;
   onSelect: (id: string) => void;
-  darkMode?: boolean;
 }
 
-export default function BottomNav({ items, activeId, onSelect, darkMode = false }: Props) {
+export default function BottomNav({ items, activeId, onSelect }: Props) {
   const [moreOpen, setMoreOpen] = useState(false);
   const immersive = useImmersive();
-  const reduce = useReducedMotion();
-  const dragControls = useDragControls();
-  const indicatorSpring = reduce ? { duration: 0 } : { type: 'spring' as const, stiffness: 500, damping: 38 };
-
-  useEffect(() => {
-    if (!moreOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMoreOpen(false);
-    };
-    window.addEventListener('keydown', closeOnEscape);
-    return () => window.removeEventListener('keydown', closeOnEscape);
-  }, [moreOpen]);
-
-  useEffect(() => {
-    setMoreOpen(false);
-  }, [activeId]);
 
   const primary = PRIMARY_IDS.map((id) => items.find((i) => i.id === id)).filter(
     (i): i is NavEntry => Boolean(i),
@@ -67,9 +50,12 @@ export default function BottomNav({ items, activeId, onSelect, darkMode = false 
 
   if (immersive) return null;
 
-  const tone = (active: boolean, locked: boolean) => darkMode
-    ? active ? 'text-cyan-300' : locked ? 'text-white/20' : 'text-white/55'
-    : active ? 'text-indigo-600 dark:text-indigo-400' : locked ? 'text-gray-300 dark:text-white/25' : 'text-gray-500 dark:text-white/50';
+  const tone = (active: boolean, locked: boolean) =>
+    active
+      ? 'text-indigo-600 dark:text-indigo-400'
+      : locked
+      ? 'text-gray-300 dark:text-white/25'
+      : 'text-gray-500 dark:text-white/50';
 
   return (
     <div className="md:hidden">
@@ -85,30 +71,14 @@ export default function BottomNav({ items, activeId, onSelect, darkMode = false 
             onClick={() => setMoreOpen(false)}
           >
             <motion.div
-              initial={reduce ? false : { y: 32, opacity: 0 }}
+              initial={{ y: 24, opacity: 0 }}
               animate={{ y: 0, opacity: 1 }}
-              exit={reduce ? { opacity: 0 } : { y: 32, opacity: 0 }}
-              transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 36 }}
-              drag="y"
-              dragControls={dragControls}
-              dragListener={false}
-              dragConstraints={{ top: 0, bottom: 0 }}
-              dragElastic={{ top: 0, bottom: 0.5 }}
-              onDragEnd={(_, info) => { if (info.offset.y > 60 || info.velocity.y > 500) setMoreOpen(false); }}
+              exit={{ y: 24, opacity: 0 }}
+              transition={{ duration: 0.2, ease: 'easeOut' }}
               onClick={(e) => e.stopPropagation()}
-              id="mobile-more-menu"
-              role="group"
-              aria-label="More navigation"
-              className={`mobile-more-menu absolute inset-x-3 rounded-3xl border p-3 grid grid-cols-4 gap-1 ${darkMode ? "bg-[#101a2b] border-white/10" : "bg-white dark:bg-neutral-900 border-gray-200 dark:border-white/10"}`}
-              style={{ bottom: 'calc(4rem + env(safe-area-inset-bottom) + 0.5rem)' }}
+              className="absolute inset-x-3 rounded-3xl bg-white dark:bg-neutral-900 border border-gray-200 dark:border-white/10 p-3 grid grid-cols-4 gap-1"
+              style={{ bottom: 'calc(3.5rem + env(safe-area-inset-bottom) + 0.5rem)' }}
             >
-              <div
-                aria-hidden="true"
-                onPointerDown={(e) => dragControls.start(e)}
-                className="col-span-4 flex h-5 touch-none items-center justify-center"
-              >
-                <span className="h-1 w-9 rounded-full bg-gray-300 dark:bg-white/20" />
-              </div>
               {more.map((item) => {
                 const Icon = NAV_ICONS[item.id] ?? LayoutGrid;
                 const active = item.id === activeId;
@@ -117,17 +87,14 @@ export default function BottomNav({ items, activeId, onSelect, darkMode = false 
                     key={item.id}
                     id={`onborda-bnav-${item.id}`}
                     onClick={() => pick(item.id)}
-                    onPointerDown={() => preloadPage(item.id)}
                     aria-label={item.label}
                     title={item.label}
-                    className={`relative min-h-16 touch-manipulation rounded-2xl flex flex-col items-center justify-center gap-1 py-2 transition active:scale-95 ${item.locked ? 'opacity-50' : ''}`}
-                    aria-current={active ? 'page' : undefined}
+                    className={`relative h-16 rounded-2xl flex items-center justify-center transition active:scale-95 ${item.locked ? 'opacity-50' : ''}`}
                   >
-                    <span className={`relative w-10 h-10 rounded-xl flex items-center justify-center ${NAV_TONES[item.id] ?? NAV_TONES.revision} ${active ? 'ring-2 ring-indigo-500 dark:ring-indigo-400' : ''}`}>
-                      <Icon className="w-5 h-5" strokeWidth={active ? 2.2 : 1.75} />
+                    <span className={`relative w-12 h-12 rounded-2xl flex items-center justify-center ${NAV_TONES[item.id] ?? NAV_TONES.revision} ${active ? 'ring-2 ring-indigo-500 dark:ring-indigo-400' : ''}`}>
+                      <Icon className="w-6 h-6" strokeWidth={active ? 2.2 : 1.75} />
                       {item.locked && <LockBadge />}
                     </span>
-                    <span className="max-w-full px-1 text-center text-[11px] font-medium leading-tight text-gray-600 dark:text-white/65 break-words">{item.label}</span>
                   </button>
                 );
               })}
@@ -138,10 +105,10 @@ export default function BottomNav({ items, activeId, onSelect, darkMode = false 
 
       <nav
         aria-label="Main"
-        className={`fixed bottom-0 inset-x-0 z-40 backdrop-blur border-t ${darkMode ? "bg-[#080d19]/95 border-white/10" : "bg-white/95 dark:bg-black/95 border-gray-200 dark:border-white/10"}`}
+        className="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-black/95 backdrop-blur border-t border-gray-200 dark:border-white/10"
         style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       >
-        <div className="grid min-h-16 grid-cols-5 items-stretch">
+        <div className="h-14 flex items-center justify-around">
           {primary.map((item) => {
             const Icon = NAV_ICONS[item.id] ?? LayoutGrid;
             const active = item.id === activeId && !moreOpen;
@@ -150,22 +117,19 @@ export default function BottomNav({ items, activeId, onSelect, darkMode = false 
                 key={item.id}
                 id={`onborda-bnav-${item.id}`}
                 onClick={() => pick(item.id)}
-                onPointerDown={() => preloadPage(item.id)}
                 aria-label={item.label}
                 aria-current={active ? 'page' : undefined}
                 title={item.label}
-                className={`relative flex min-w-0 min-h-16 touch-manipulation flex-col items-center justify-center gap-1 px-0.5 transition-[color,transform] active:scale-90 motion-reduce:active:scale-100 ${tone(active, item.locked)} ${item.locked ? 'opacity-60' : ''}`}
+                className={`relative w-14 h-14 flex items-center justify-center transition-colors ${tone(active, item.locked)}`}
               >
-                {active && <motion.span layoutId="bnav-indicator" transition={indicatorSpring} aria-hidden="true" className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-current" />}
                 <span className="relative">
                   <Icon
-                    className="h-[21px] w-[21px] shrink-0"
+                    className="w-[26px] h-[26px]"
                     strokeWidth={active ? 2.4 : 1.75}
                     fill={active && item.id === 'dashboard' ? 'currentColor' : 'none'}
                   />
                   {item.locked && <LockBadge />}
                 </span>
-                <span className="max-w-full truncate text-[11px] font-medium leading-none">{item.id === 'dashboard' ? 'Home' : item.label}</span>
               </button>
             );
           })}
@@ -174,13 +138,10 @@ export default function BottomNav({ items, activeId, onSelect, darkMode = false 
             onClick={() => setMoreOpen((v) => !v)}
             aria-label="More"
             aria-expanded={moreOpen}
-            aria-controls="mobile-more-menu"
             title="More"
-            className={`relative flex min-w-0 min-h-16 touch-manipulation flex-col items-center justify-center gap-1 px-0.5 transition-[color,transform] active:scale-90 motion-reduce:active:scale-100 ${tone(moreOpen || moreActive, false)}`}
+            className={`relative w-14 h-14 flex items-center justify-center transition-colors ${tone(moreOpen || moreActive, false)}`}
           >
-            {(moreOpen || moreActive) && <motion.span layoutId="bnav-indicator" transition={indicatorSpring} aria-hidden="true" className="absolute inset-x-5 top-0 h-0.5 rounded-full bg-current" />}
-            <LayoutGrid className="h-[21px] w-[21px] shrink-0" strokeWidth={moreOpen || moreActive ? 2.4 : 1.75} />
-            <span className="text-[11px] font-medium leading-none">More</span>
+            <LayoutGrid className="w-[26px] h-[26px]" strokeWidth={moreOpen || moreActive ? 2.4 : 1.75} />
           </button>
         </div>
       </nav>
