@@ -187,14 +187,6 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
     [navigate]
   );
 
-  // Tool routes are valid only when reached through Mission Control.
-  // This also prevents bookmarked/direct URLs from becoming a second entry point.
-  useEffect(() => {
-    if (activePage !== 'dashboard' && location.state?.missionControlNavigation !== true) {
-      navigate('/dashboard', { replace: true });
-    }
-  }, [activePage, location.state, navigate]);
-
   const [streak, setStreak] = useState(0);
   const videoAlive = useDockAlive(); // a video is playing/paused in the background -> keep the Videos screen mounted
   const immersive = useImmersive(); // true while a full-attention flow (e.g. a timed test) hides the bottom bar

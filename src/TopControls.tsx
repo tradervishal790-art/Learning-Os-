@@ -20,7 +20,7 @@ interface Props {
 }
 
 const GLASS =
-  'pointer-events-auto flex h-11 items-center justify-center rounded-full border border-white/10 bg-[#111827]/85 text-white shadow-lg backdrop-blur-md transition-[background-color,transform] hover:bg-white/10 active:scale-95 motion-reduce:active:scale-100';
+  'pointer-events-auto flex h-11 items-center justify-center rounded-full border border-gray-200 bg-white/90 text-gray-900 shadow-sm backdrop-blur-md dark:border-white/10 dark:bg-[#111827]/85 dark:text-white transition-[background-color,transform] hover:bg-gray-100 dark:hover:bg-white/10 active:scale-95 motion-reduce:active:scale-100';
 
 export default function TopControls({ showBack, onBack, hidden }: Props) {
   const t = useTranslation();
@@ -70,7 +70,7 @@ export default function TopControls({ showBack, onBack, hidden }: Props) {
               animate={{ opacity: 1, scale: 1 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
               transition={spring}
-              className={`${GLASS} gap-1.5 border-indigo-300/30 bg-indigo-500/90 px-4 text-sm font-semibold hover:bg-indigo-400/90`}
+              className={`${GLASS} gap-1.5 border-indigo-300/30 bg-indigo-500/90 px-4 text-sm font-semibold text-white hover:bg-indigo-400/90`}
             >
               <LogIn className="h-4 w-4" strokeWidth={2} />
               {t.authPrompt.signInButton}

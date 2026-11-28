@@ -261,31 +261,26 @@ export default function Mentor() {
   };
 
   return (
-    <div className="dark">
-      <div className="relative isolate flex h-[calc(100dvh-4rem)] min-h-[520px] w-full overflow-hidden bg-[#080d19] text-slate-100">
-        <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
-          <div className="absolute -left-40 -top-40 h-[460px] w-[460px] rounded-full bg-violet-600/[0.15] blur-[130px]" />
-          <div className="absolute right-[-10%] top-[35%] h-[420px] w-[420px] rounded-full bg-cyan-500/[0.09] blur-[130px]" />
-          <div className="absolute bottom-[-35%] left-[30%] h-[460px] w-[460px] rounded-full bg-fuchsia-600/[0.08] blur-[130px]" />
-        </div>
+    <div>
+      <div className="relative isolate flex h-[calc(100dvh-4rem)] min-h-[520px] w-full overflow-hidden bg-transparent text-gray-900 dark:text-white">
 
         <main className="relative z-10 flex min-w-0 flex-1 flex-col">
-          <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-white/[0.06] px-4 md:px-7">
+          <header className="flex h-[60px] shrink-0 items-center justify-between border-b border-gray-200 dark:border-white/10 px-4 md:px-7">
             <div className="flex min-w-0 items-center gap-3">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
                 <BrainCircuit className="h-4 w-4" />
               </div>
               <div className="min-w-0">
-                <h1 className="truncate text-sm font-semibold text-white md:text-base">AI Mentor</h1>
-                <p className="hidden truncate text-[11px] text-slate-500 sm:block">Your personal learning assistant</p>
+                <h1 className="truncate text-sm font-semibold text-gray-900 dark:text-white md:text-base">AI Mentor</h1>
+                <p className="hidden truncate text-[11px] text-gray-400 dark:text-white/40 sm:block">Your personal learning assistant</p>
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <button onClick={openHistory} aria-label={t.mentor.history} title={t.mentor.history} className="flex h-9 items-center gap-2 rounded-full border border-white/10 px-3 text-xs text-slate-300 transition hover:bg-white/5">
+              <button onClick={openHistory} aria-label={t.mentor.history} title={t.mentor.history} className="flex h-9 items-center gap-2 rounded-full border border-gray-200 dark:border-white/10 px-3 text-xs text-gray-600 dark:text-white/70 transition hover:bg-white/5">
                 <History className="h-4 w-4" />
                 <span className="hidden sm:inline">{t.mentor.history}</span>
               </button>
-              <button onClick={startNewChat} aria-label={t.mentor.newChat} title={t.mentor.newChat} className="flex h-9 items-center gap-2 rounded-full bg-violet-600 px-3 text-xs font-semibold text-white shadow-[0_0_18px_rgba(139,92,246,.3)] transition hover:bg-violet-500">
+              <button onClick={startNewChat} aria-label={t.mentor.newChat} title={t.mentor.newChat} className="flex h-9 items-center gap-2 rounded-full bg-indigo-600 px-3 text-xs font-semibold text-white  transition hover:bg-indigo-500">
                 <span>+</span>{t.mentor.newChat}
               </button>
             </div>
@@ -294,13 +289,13 @@ export default function Mentor() {
           <div className="flex min-h-0 flex-1 flex-col">
             {showWelcome ? (
               <div className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-4 pb-5 pt-8 text-center md:px-8">
-                <motion.div initial={{ opacity: 0, scale: 0.8, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.55, ease: 'easeOut' }} className="mb-6 flex h-[76px] w-[76px] items-center justify-center rounded-full border border-violet-200/20 bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,.95),rgba(196,181,253,.9)_12%,rgba(139,92,246,.8)_34%,rgba(49,46,129,.9)_68%,rgba(8,13,25,1)_100%)] shadow-[0_0_35px_rgba(139,92,246,.4),inset_0_0_18px_rgba(255,255,255,.18)]">
-                  <Sparkles className="h-7 w-7 text-white drop-shadow-[0_0_8px_rgba(255,255,255,.8)]" />
+                <motion.div initial={{ opacity: 0, scale: 0.8, y: 12 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 0.55, ease: 'easeOut' }} className="mb-6 flex h-[76px] w-[76px] items-center justify-center rounded-full border border-indigo-200/20 bg-[radial-gradient(circle_at_35%_30%,rgba(255,255,255,.95),rgba(196,181,253,.9)_12%,rgba(139,92,246,.8)_34%,rgba(49,46,129,.9)_68%,rgba(8,13,25,1)_100%)] ">
+                  <Sparkles className="h-7 w-7 text-white drop-" />
                 </motion.div>
                 <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12, duration: 0.45 }} className="max-w-2xl">
-                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-violet-300/80">LEARNING OS · AI MENTOR</p>
-                  <h2 className="text-balance text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-[38px]">What would you like to learn today?</h2>
-                  <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-400 md:text-[15px]">{t.mentor.header.subtitle}</p>
+                  <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-indigo-600 dark:text-indigo-300/80">LEARNING OS · AI MENTOR</p>
+                  <h2 className="text-balance text-2xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-3xl md:text-[38px]">What would you like to learn today?</h2>
+                  <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-gray-500 dark:text-white/55 md:text-[15px]">{t.mentor.header.subtitle}</p>
                 </motion.div>
 
                 <div className="mt-8 grid w-full max-w-[850px] grid-cols-1 gap-3 sm:grid-cols-3">
@@ -314,14 +309,14 @@ export default function Mentor() {
                         transition={{ delay: 0.18 + i * 0.08, duration: 0.35 }}
                         onClick={() => sendMessage(p.prompt, PROMPT_UI[i] === true)}
                         disabled={loading}
-                        className="group min-h-[112px] rounded-2xl border border-white/[0.09] bg-white/[0.045] p-4 text-left transition hover:-translate-y-1 hover:border-violet-300/30 hover:bg-violet-500/[0.09] hover:shadow-[0_16px_38px_rgba(0,0,0,.2)] disabled:opacity-40"
+                        className="group min-h-[112px] rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 p-4 text-left transition hover:-translate-y-1 hover:border-indigo-300/30 hover:bg-indigo-500/[0.09] hover: disabled:opacity-40"
                       >
                         <div className="mb-3 flex items-center justify-between">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300"><PromptIcon className="h-4 w-4" /></span>
-                          <ChevronRight className="h-4 w-4 text-slate-600 transition group-hover:translate-x-1 group-hover:text-violet-200" />
+                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300"><PromptIcon className="h-4 w-4" /></span>
+                          <ChevronRight className="h-4 w-4 text-gray-400 dark:text-white/30 transition group-hover:translate-x-1 group-hover:text-indigo-200" />
                         </div>
-                        <span className="block text-sm font-semibold text-slate-100">{p.label}</span>
-                        <span className="mt-1 block line-clamp-2 text-xs leading-relaxed text-slate-400">{p.prompt}</span>
+                        <span className="block text-sm font-semibold text-gray-900 dark:text-white">{p.label}</span>
+                        <span className="mt-1 block line-clamp-2 text-xs leading-relaxed text-gray-500 dark:text-white/55">{p.prompt}</span>
                       </motion.button>
                     );
                   })}
@@ -333,7 +328,7 @@ export default function Mentor() {
                   <AnimatePresence>
                     {messages.filter((msg) => msg.id !== WELCOME_ID).map((msg) => (
                       <motion.div key={msg.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[92%] rounded-2xl px-4 py-3 md:max-w-[78%] md:px-5 md:py-4 ${msg.role === 'user' ? 'bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-[0_10px_30px_rgba(91,33,182,.2)]' : 'border border-white/[0.08] bg-[#111827]/90 text-slate-100'}`}>
+                        <div className={`max-w-[92%] rounded-2xl px-4 py-3 md:max-w-[78%] md:px-5 md:py-4 ${msg.role === 'user' ? 'bg-gradient-to-br from-indigo-600 to-indigo-600 text-white ' : 'border border-gray-200 dark:border-white/10 bg-[#111827]/90 text-gray-900 dark:text-white'}`}>
                           <div className="mb-1 text-[10px] font-medium uppercase tracking-wider opacity-55">{stripEmoji(msg.role === 'user' ? t.mentor.youLabel : t.mentor.mentorLabel)}</div>
                           {msg.role === 'mentor' && msg.ui ? <Renderer response={msg.content} library={mentorUiLibrary} isStreaming={false} /> : msg.role === 'mentor' ? <MentorText text={msg.content} /> : <div className="whitespace-pre-wrap text-sm leading-relaxed">{msg.content}</div>}
                         </div>
@@ -341,11 +336,11 @@ export default function Mentor() {
                     ))}
                     {loading && (
                       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex justify-start">
-                        <div className="rounded-2xl border border-white/10 bg-white/[0.05] p-4">
+                        <div className="rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-white/5 p-4">
                           <div className="flex gap-1">
-                            <span className="h-2 w-2 animate-bounce rounded-full bg-violet-300/80 motion-reduce:animate-none" />
-                            <span className="h-2 w-2 animate-bounce rounded-full bg-violet-300/80 motion-reduce:animate-none" style={{ animationDelay: '150ms' }} />
-                            <span className="h-2 w-2 animate-bounce rounded-full bg-violet-300/80 motion-reduce:animate-none" style={{ animationDelay: '300ms' }} />
+                            <span className="h-2 w-2 animate-bounce rounded-full bg-indigo-400 motion-reduce:animate-none" />
+                            <span className="h-2 w-2 animate-bounce rounded-full bg-indigo-400 motion-reduce:animate-none" style={{ animationDelay: '150ms' }} />
+                            <span className="h-2 w-2 animate-bounce rounded-full bg-indigo-400 motion-reduce:animate-none" style={{ animationDelay: '300ms' }} />
                           </div>
                         </div>
                       </motion.div>
@@ -356,20 +351,20 @@ export default function Mentor() {
               </div>
             )}
 
-            <div className="shrink-0 border-t border-white/[0.06] bg-[#080d19]/80 px-4 pb-[calc(14px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl md:px-8 md:pb-5">
+            <div className="shrink-0 border-t border-gray-200 dark:border-white/10 bg-white/90 dark:bg-black/80 px-4 pb-[calc(14px+env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl md:px-8 md:pb-5">
               {showWelcome && (
                 <div className="mx-auto mb-3 flex max-w-4xl flex-wrap justify-center gap-2">
                   {t.mentor.suggestedPrompts.slice(3).map((p, i) => {
                     const PromptIcon = PROMPT_ICONS[i + 3] ?? CircleHelp;
                     return (
-                      <button key={p.label} onClick={() => sendMessage(p.prompt, PROMPT_UI[i + 3] === true)} disabled={loading} className="inline-flex h-8 items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.035] px-3 text-[11px] text-slate-400 transition hover:border-violet-300/30 hover:text-violet-200 disabled:opacity-40">
+                      <button key={p.label} onClick={() => sendMessage(p.prompt, PROMPT_UI[i + 3] === true)} disabled={loading} className="inline-flex h-8 items-center gap-2 rounded-full border border-gray-200 dark:border-white/10 bg-white/[0.035] px-3 text-[11px] text-gray-500 dark:text-white/55 transition hover:border-indigo-300/30 hover:text-indigo-200 disabled:opacity-40">
                         <PromptIcon className="h-3.5 w-3.5" />{p.label}
                       </button>
                     );
                   })}
                 </div>
               )}
-              <div className="mx-auto flex max-w-4xl items-end gap-2 rounded-2xl border border-white/[0.11] bg-[#171c2a] p-2 shadow-[0_14px_45px_rgba(0,0,0,.28)] transition focus-within:border-violet-400/40 focus-within:shadow-[0_0_0_3px_rgba(139,92,246,.08),0_14px_45px_rgba(0,0,0,.28)]">
+              <div className="mx-auto flex max-w-4xl items-end gap-2 rounded-2xl border border-gray-200 dark:border-white/10 bg-white dark:bg-[#171c2a] p-2  transition focus-within:border-indigo-400/40 focus-within:">
                 <textarea
                   rows={2}
                   maxLength={4000}
@@ -380,13 +375,13 @@ export default function Mentor() {
                   onBlur={() => setImmersive(false)}
                   placeholder={t.mentor.inputPlaceholder}
                   disabled={loading}
-                  className="max-h-36 min-h-[48px] flex-1 resize-none bg-transparent px-3 py-3 text-sm text-slate-100 outline-none placeholder:text-slate-500 disabled:opacity-50"
+                  className="max-h-36 min-h-[48px] flex-1 resize-none bg-transparent px-3 py-3 text-sm text-gray-900 dark:text-white outline-none placeholder:text-gray-400 dark:text-white/40 disabled:opacity-50"
                 />
-                <button onMouseDown={(e) => e.preventDefault()} onClick={() => sendMessage(input)} disabled={loading || !input.trim()} aria-label={t.mentor.sendCta} title={t.mentor.sendCta} className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white shadow-[0_0_18px_rgba(139,92,246,.32)] transition hover:brightness-110 disabled:opacity-35 disabled:shadow-none">
+                <button onMouseDown={(e) => e.preventDefault()} onClick={() => sendMessage(input)} disabled={loading || !input.trim()} aria-label={t.mentor.sendCta} title={t.mentor.sendCta} className="mb-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-600 text-white  transition hover:brightness-110 disabled:opacity-35 disabled:shadow-none">
                   <SendHorizontal className="h-4 w-4" />
                 </button>
               </div>
-              <p className="mx-auto mt-2 max-w-4xl text-center text-[10px] text-slate-600">Your mentor uses your learning context to make explanations more relevant.</p>
+              <p className="mx-auto mt-2 max-w-4xl text-center text-[10px] text-gray-400 dark:text-white/30">Your mentor uses your learning context to make explanations more relevant.</p>
             </div>
           </div>
         </main>
@@ -394,19 +389,19 @@ export default function Mentor() {
         <AnimatePresence>
           {historyOpen && (
             <motion.div key="mentor-history" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[45] flex items-end bg-black/55 backdrop-blur-sm md:items-stretch md:justify-end" onClick={() => setHistoryOpen(false)}>
-              <motion.div initial={{ y: 40 }} animate={{ y: 0 }} exit={{ y: 40 }} role="dialog" aria-label={t.mentor.history} onClick={(e) => e.stopPropagation()} className="flex max-h-[82dvh] w-full flex-col rounded-t-2xl border-t border-white/10 bg-[#0b1221] md:max-h-none md:w-96 md:rounded-none md:border-l md:border-t-0">
-                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-                  <h2 className="font-semibold text-white">{t.mentor.history}</h2>
-                  <button onClick={() => setHistoryOpen(false)} aria-label={t.mentor.closeCta} title={t.mentor.closeCta} className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 hover:bg-white/10 hover:text-white"><X className="h-5 w-5" /></button>
+              <motion.div initial={{ y: 40 }} animate={{ y: 0 }} exit={{ y: 40 }} role="dialog" aria-label={t.mentor.history} onClick={(e) => e.stopPropagation()} className="flex max-h-[82dvh] w-full flex-col rounded-t-2xl border-t border-gray-200 dark:border-white/10 bg-white dark:bg-[#0b1221] md:max-h-none md:w-96 md:rounded-none md:border-l md:border-t-0">
+                <div className="flex items-center justify-between border-b border-gray-200 dark:border-white/10 px-4 py-3">
+                  <h2 className="font-semibold text-gray-900 dark:text-white">{t.mentor.history}</h2>
+                  <button onClick={() => setHistoryOpen(false)} aria-label={t.mentor.closeCta} title={t.mentor.closeCta} className="flex h-9 w-9 items-center justify-center rounded-full text-gray-500 dark:text-white/55 hover:bg-white/10 hover:text-white"><X className="h-5 w-5" /></button>
                 </div>
                 <div className="flex-1 overflow-y-auto p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
-                  {chats.length === 0 ? <p className="p-4 text-sm text-slate-500">{t.mentor.historyEmpty}</p> : chats.map((chat) => (
-                    <div key={chat.id} className={`flex items-center gap-1 rounded-xl ${chat.id === chatId ? 'bg-violet-500/15' : 'hover:bg-white/5'}`}>
+                  {chats.length === 0 ? <p className="p-4 text-sm text-gray-400 dark:text-white/40">{t.mentor.historyEmpty}</p> : chats.map((chat) => (
+                    <div key={chat.id} className={`flex items-center gap-1 rounded-xl ${chat.id === chatId ? 'bg-indigo-50 dark:bg-indigo-500/15' : 'hover:bg-white/5'}`}>
                       <button onClick={() => chat.id !== chatId ? switchTo(chat.id, false) : setHistoryOpen(false)} className="min-w-0 flex-1 px-3 py-3 text-left">
-                        <div className="truncate text-sm text-slate-100">{chat.title || t.mentor.newChat}</div>
-                        <div className="text-xs text-slate-500">{formatWhen(chat.updatedAt)}</div>
+                        <div className="truncate text-sm text-gray-900 dark:text-white">{chat.title || t.mentor.newChat}</div>
+                        <div className="text-xs text-gray-400 dark:text-white/40">{formatWhen(chat.updatedAt)}</div>
                       </button>
-                      <button onClick={() => setPendingDelete(chat.id)} aria-label={t.mentor.deleteChat} title={t.mentor.deleteChat} className="mr-1 flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-white/10 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>
+                      <button onClick={() => setPendingDelete(chat.id)} aria-label={t.mentor.deleteChat} title={t.mentor.deleteChat} className="mr-1 flex h-9 w-9 items-center justify-center rounded-full text-gray-400 dark:text-white/40 hover:bg-white/10 hover:text-red-300"><Trash2 className="h-4 w-4" /></button>
                     </div>
                   ))}
                 </div>
