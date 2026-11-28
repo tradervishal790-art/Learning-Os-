@@ -524,7 +524,7 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   const config = pageConfigs[activePage];
   const isMissionControl = activePage === 'dashboard';
   return (
-    <div className="min-h-dvh bg-[#080d19] text-white">
+    <div className="learning-light-ui min-h-dvh bg-[#f4f6ff] text-[#0b132b]">
       {/* One shared, safe-area-aware top bar for every screen. */}
       {/* Mission Control has no floating bar: its Settings button lives inside the page. */}
       {!isMissionControl && <TopControls showBack onBack={goBack} hidden={immersive || barScrollHidden} />}
