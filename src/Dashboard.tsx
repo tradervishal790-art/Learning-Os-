@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, lazy, Suspense } from 'react';
+import type { ComponentType } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import TopControls from './TopControls';
+import { Search, BookOpen, ClipboardCheck, Newspaper, Settings as SettingsIcon, ArrowLeft } from 'lucide-react';
+import BottomNav from './BottomNav';
+import LegacyHome from './LegacyHome';
+import { getEngagementSessions } from './engagementStore';
 import { preloadAllPagesWhenIdle } from './pagePreload';
 import PagePlaceholder from './PagePlaceholder';
-import MissionControl from './MissionControl';
 import { getContinueLearningTarget } from './missionControlLogic';
 import { useImmersive, useNoteOpen } from './immersive';
 import PlayerHost from './PlayerHost';
 import { useDockAlive, getDockSlot } from './miniPlayer';
-import { getRoadmapData, getCurrentTopic, getRoadmapProgress } from './roadmapData';
+import { getRoadmapData, getCurrentTopic } from './roadmapData';
 import { getRevisionStats, getRevisionDataForGoals, getDueRevisionItems } from './revisionData';
 import { getResume, pickContinueTarget } from './resumeStore';
 import { loadDraft } from './testDraft';
@@ -22,7 +25,7 @@ import { computeGrowthEdges } from './growthEdges';
 import { getBehaviourStats } from './behaviourStats';
 import { analyzeAttempt, analyzeHistory } from './testAnalytics';
 import { getTestAttempts } from './testStore';
-import { getLearningProfile, saveLearningProfile } from './learningProfileStore';
+import { getLearningProfile, saveLearningProfile, clearLearningProfile } from './learningProfileStore';
 import { pushToCloud, pullFromCloud } from './cloudSync';
 import { ACTIVE_DAYS_STORAGE_KEY, STUDY_DAY_EVENT, readStudyDays, readStudyStreak } from './studyDay';
 import { buildCandidatePoolForConcept } from './conceptVideoPool';
@@ -30,7 +33,7 @@ import { selectPlaylistForConcept, analyzedVideoToVideo } from './PlaylistBuilde
 import { expandSearchQuery } from './queryExpander';
 import { useTheme } from './ThemeContext';
 import { signOutOfApp, getCurrentUser } from './authStore';
-import { useAuthPrompt } from './AuthPrompt';
+import { useAuthPrompt, SignInButton } from './AuthPrompt';
 import type { DashboardPageId, PageConfig, UserOnboardingData, LearningProfile, Video, Topic, Goal, TopicBridge } from './types';
 import { useTranslation } from './i18n/LanguageContext';
 import { format } from './i18n/format';
@@ -159,6 +162,22 @@ export async function hydrateActiveDaysFromCloud(): Promise<void> {
   }
 }
 
+function getSidebarItems(t: ReturnType<typeof useTranslation>): { id: DashboardPageId; label: string; icon?: ComponentType<{ className?: string }> }[] {
+  return [
+    { id: 'dashboard', label: t.dashboard.sidebar.home },
+    { id: 'roadmap', label: t.dashboard.sidebar.roadmap },
+    { id: 'revision', label: t.dashboard.sidebar.revision },
+    { id: 'notes', label: t.dashboard.sidebar.notes },
+    { id: 'test', label: t.dashboard.sidebar.test, icon: ClipboardCheck },
+    { id: 'videos', label: t.dashboard.sidebar.videos },
+    { id: 'mentor', label: t.dashboard.sidebar.mentor },
+    { id: 'progress', label: t.dashboard.sidebar.progress },
+    { id: 'research', label: t.dashboard.sidebar.research, icon: Search },
+    { id: 'dictionary', label: t.dashboard.sidebar.dictionary, icon: BookOpen },
+    { id: 'current-affairs', label: t.dashboard.sidebar.currentAffairs, icon: Newspaper },
+  ];
+}
+
 function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGenerateForSubject, roadmapVersion, lastRoadmapError, goals, activeGoalId, onAddGoal, onEndGoal, onSwitchGoal }: DashboardProps) {
   const t = useTranslation();
   const prefersReducedMotion = useReducedMotion();
@@ -199,24 +218,7 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   const videoAlive = useDockAlive(); // a video is playing/paused in the background -> keep the Videos screen mounted
   const immersive = useImmersive(); // true while a full-attention flow (e.g. a timed test) hides the bottom bar
   const noteOpen = useNoteOpen();
-  // Top controls slide away while reading down a page and return on scroll up (or on any page change).
   const pageScrollRef = useRef<HTMLDivElement>(null);
-  const [barScrollHidden, setBarScrollHidden] = useState(false);
-  useEffect(() => {
-    setBarScrollHidden(false);
-    if (activePage === 'dashboard') return;
-    let last = window.scrollY;
-    const onScroll = (event: Event) => {
-      const target = event.target;
-      const y = target === document ? window.scrollY : target === pageScrollRef.current ? pageScrollRef.current!.scrollTop : null;
-      if (y === null || y < 0) return; // ignore inner scrollers (chat lists etc.) and iOS rubber-band
-      if (y <= 8 || y < last - 6) setBarScrollHidden(false);
-      else if (y > 80 && y > last + 6) setBarScrollHidden(true);
-      last = y;
-    };
-    window.addEventListener('scroll', onScroll, { passive: true, capture: true });
-    return () => window.removeEventListener('scroll', onScroll, true);
-  }, [activePage]);
   // A new screen always opens at its top (the old screen's scroll position used to carry over).
   useLayoutEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -299,13 +301,9 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
     setLearningProfile(profile);
   };
 
-  const handleOpenLearningProfile = () => {
-    if (learningProfile) {
-      setShowSettings(true);
-      setShowFullProfileReport(true);
-      return;
-    }
-    setShowLearningQuiz(true);
+  const handleClearProfile = () => {
+    clearLearningProfile();
+    setLearningProfile(null);
   };
 
   const handleLaunchPlaylist = (payload: { primary: Video; fallbacks: Video[]; bridge?: TopicBridge; previousVideoId?: string | null; topicId: string }) => {
@@ -507,7 +505,6 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   const onHome = activePage === 'dashboard';
   const homeRoadmap = getRoadmapData(onHome ? activeGoalId : null); // null = built-in fallback, no storage read
   const currentTopic = getCurrentTopic(homeRoadmap);
-  const roadmapProgress = getRoadmapProgress(homeRoadmap);
   const revisionItems = onHome ? getRevisionDataForGoals(t.revisionTasks, goals) : [];
   const revisionStats = getRevisionStats(revisionItems);
   // Where the learner really stopped (video second / revision card / unfinished test); only needed on Home.
@@ -522,14 +519,114 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
     : null;
 
   const config = pageConfigs[activePage];
-  const isMissionControl = activePage === 'dashboard';
-  return (
-    <div className={`learning-light-ui min-h-dvh ${theme === "light" ? "bg-[#f4f6ff] text-[#0b132b]" : "bg-[#080d19] text-white"}`}>
-      {/* One shared, safe-area-aware top bar for every screen. */}
-      {/* Mission Control has no floating bar: its Settings button lives inside the page. */}
-      {!isMissionControl && <TopControls showBack onBack={goBack} hidden={immersive || barScrollHidden} />}
+  const sidebarItems = getSidebarItems(t);
+  const hasRoadmap = goals.length > 0;
+  const hasWatchedVideo = getEngagementSessions().length > 0;
+  const selectNav = (id: DashboardPageId) => setActivePage(id);
 
-      <div ref={pageScrollRef} className={`min-h-dvh min-w-0 ${isMissionControl ? "h-dvh overflow-hidden" : "overflow-auto"} ${isMissionControl ? "pt-[env(safe-area-inset-top)]" : noteOpen && immersive ? "pt-[env(safe-area-inset-top)]" : "pt-[calc(4.5rem+env(safe-area-inset-top))]"} ${isMissionControl || immersive ? "" : "pb-[calc(4rem+env(safe-area-inset-bottom))]"}`}>
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour < 5) return t.dashboard.greeting.night;
+    if (hour < 12) return t.dashboard.greeting.morning;
+    if (hour < 17) return t.dashboard.greeting.afternoon;
+    if (hour < 21) return t.dashboard.greeting.evening;
+    return t.dashboard.greeting.night;
+  };
+
+  const SidebarContent = (
+    <>
+      <div className="mb-10 flex items-center justify-between">
+        <div>
+          <h1 className="text-xl font-bold bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">Learning OS</h1>
+          <p className="text-xs text-gray-400 dark:text-white/40 mt-1">v1.0 - Beta</p>
+        </div>
+      </div>
+      <nav className="space-y-1 flex-1">
+        {sidebarItems.map((item, i) => (
+          <motion.button
+            key={item.id}
+            id={`onborda-nav-${item.id}`}
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ delay: 0.1 + i * 0.05, duration: 0.4 }}
+            onClick={() => selectNav(item.id)}
+            className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+              activePage === item.id
+                ? 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white'
+                : 'text-gray-500 dark:text-white/50 hover:text-black dark:hover:text-white hover:bg-gray-100 dark:hover:bg-white/5'
+            }`}
+          >
+            {item.icon && <item.icon className="w-4 h-4" />}
+            <span className="flex-1 text-left">{item.label}</span>
+          </motion.button>
+        ))}
+      </nav>
+      <div className="mt-auto pt-6 border-t border-gray-200 dark:border-white/10">
+        <div className="flex items-center gap-3 px-2">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 flex items-center justify-center text-sm font-bold text-white flex-shrink-0">
+            {displayName.charAt(0).toUpperCase()}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-sm font-medium bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent truncate">{displayName}</div>
+            <div className="text-xs text-gray-400 dark:text-white/40 truncate">{userData?.role ? (t.onboarding.roles[userData.role] ?? userData.role) : t.dashboard.home.learnerFallback}</div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="learning-light-ui min-h-dvh bg-[#f4f6ff] dark:bg-black flex text-black dark:text-white">
+      <aside className="hidden md:flex w-64 border-r border-gray-200 dark:border-white/10 p-6 flex-col flex-shrink-0">
+        {SidebarContent}
+      </aside>
+
+      <div ref={pageScrollRef} className={`flex-1 overflow-auto min-w-0 md:pb-0 ${immersive ? '' : 'pb-[calc(3.5rem+env(safe-area-inset-bottom))]'}`}>
+        {!(activePage === 'notes' && noteOpen) && (
+        <motion.div
+          initial={{ y: -20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ duration: 0.6 }}
+          className="border-b border-gray-200 dark:border-white/10 px-4 md:px-8 py-2 md:py-6 pt-[calc(0.5rem+env(safe-area-inset-top))] md:pt-6 flex justify-between items-center gap-3"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            {activePage !== 'dashboard' && (
+              <>
+                <button
+                  onClick={goBack}
+                  aria-label="Back"
+                  className="w-10 h-10 -ml-2 rounded-full flex items-center justify-center flex-shrink-0 hover:bg-gray-100 dark:hover:bg-white/10 active:bg-gray-200 dark:active:bg-white/15 transition-colors"
+                >
+                  <ArrowLeft className="w-5 h-5" strokeWidth={1.9} />
+                </button>
+                <h2 className="text-lg md:text-2xl font-bold truncate">
+                  {sidebarItems.find((i) => i.id === activePage)?.label ?? ''}
+                </h2>
+              </>
+            )}
+            {activePage === 'dashboard' && (
+            <h2 className="text-lg md:text-2xl font-bold truncate">
+              {getGreeting()},{' '}
+              <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">
+                {displayName}
+              </span>
+            </h2>
+            )}
+          </div>
+          <div className="flex items-center gap-2 flex-shrink-0">
+            <SignInButton className="px-3 md:px-4 py-2 rounded-full bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white text-sm font-semibold hover:opacity-90 transition" />
+            <button
+              id="onborda-settings-button"
+              onClick={() => { setShowSettings(true); setShowFullProfileReport(false); }}
+              aria-label={t.settingsModal.title}
+              className="w-10 h-10 md:w-auto md:h-auto md:px-4 md:py-2 rounded-full flex items-center justify-center gap-2 text-sm font-medium hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
+            >
+              <SettingsIcon className="w-[21px] h-[21px] md:w-4 md:h-4" strokeWidth={1.75} />
+              <span className="hidden md:inline">{t.settingsModal.title}</span>
+            </button>
+          </div>
+        </motion.div>
+        )}
 
         <Suspense fallback={<PageLoading />}>
           <motion.div
@@ -540,22 +637,19 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
             className="page-content-transition min-w-0"
           >
                 {activePage === 'dashboard' && (
-          <MissionControl
-            onOpenSettings={() => { setShowSettings(true); setShowFullProfileReport(false); }}
-            name={displayName}
-            goalTitle={goals.find((goal) => goal.id === activeGoalId)?.title ?? userData?.goal ?? ''}
-            nextTopic={currentTopic?.title ?? null}
-            nextTopicDetail={currentTopic ? `${currentTopic.estimatedTime} · ${currentTopic.difficulty}` : ''}
-            hasLearningProfile={Boolean(learningProfile)}
-            revisionDue={revisionStats.dueToday}
-            revisionOverdue={revisionStats.overdue}
+          <LegacyHome
+            goals={goals}
+            currentTopic={currentTopic ?? null}
+            revisionStats={revisionStats}
             streak={streak}
-            activeGoals={goals.filter((goal) => goal.status === 'active').length}
-            progressPercent={roadmapProgress.percent}
-            topicsDone={roadmapProgress.completed}
-            topicsTotal={roadmapProgress.total}
+            hasLearningProfile={learningProfile !== null}
+            hasRoadmap={hasRoadmap}
+            hasWatchedVideo={hasWatchedVideo}
+            navItems={sidebarItems}
             onNavigate={setActivePage}
-            onOpenProfile={handleOpenLearningProfile}
+            onOpenLearningQuiz={() => setShowLearningQuiz(true)}
+            onOpenTasteOnboarding={() => setShowTasteOnboarding(true)}
+            onClearProfile={handleClearProfile}
             resume={continueTarget?.type === 'video' ? { kind: 'video', title: continueTarget.point.title, seconds: continueTarget.point.seconds }
               : continueTarget?.type === 'revision' ? { kind: 'revision', title: continueTarget.point?.title ?? '' }
               : continueTarget?.type === 'note' ? { kind: 'note', title: continueTarget.point.title }
@@ -563,10 +657,10 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
               : null}
             onContinueLearning={() => {
               switch (continueTarget?.type) {
-                case 'video': handleOpenSavedVideo(continueTarget.point.topicId); break;   // video reopens at the saved second
-                case 'revision': setActivePage('revision'); break;                        // Revision reopens the same card
-                case 'note': setActivePage('notes'); break;                               // Notes reopens the same note
-                case 'test': setActivePage('test'); break;                                // Test resumes its saved draft
+                case 'video': handleOpenSavedVideo(continueTarget.point.topicId); break;
+                case 'revision': setActivePage('revision'); break;
+                case 'note': setActivePage('notes'); break;
+                case 'test': setActivePage('test'); break;
                 default:
                   if (getContinueLearningTarget(Boolean(currentTopic)) === 'videos' && currentTopic) handleOpenSavedVideo(currentTopic.id);
                   else setActivePage('roadmap');
@@ -633,6 +727,12 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
           if (activePage === 'videos') getDockSlot()?.scrollIntoView({ behavior: 'smooth', block: 'center' });
           else setActivePage('videos');
         }}
+      />
+
+      <BottomNav
+        items={sidebarItems.map((i) => ({ id: i.id, label: i.label, locked: false }))}
+        activeId={activePage}
+        onSelect={(id) => selectNav(id as DashboardPageId)}
       />
 
       {/* === Settings Modal === */}
