@@ -1,11 +1,12 @@
 import type { RevisionItem, RevisionStatus, RevisionDifficulty, Topic, Difficulty, Goal } from './types';
 import { getRoadmapData } from './roadmapData';
 import { getReviewedDays } from './revisionstore';
+import { getItemsDueOn, type RevisionItemKind } from './revisionItemsStore';
 import type { TranslationShape } from './i18n/translations';
 
 // Standard spaced-repetition checkpoints, referenced across the app copy
-// (App.tsx demo modal) as "Day 1, 3, 7, 15, 30, 60".
-const SCHEDULE_DAYS = [1, 3, 7, 15, 30, 60];
+// (App.tsx demo modal) as "Day 1, 3, 5, 7, 15".
+const SCHEDULE_DAYS = [1, 3, 5, 7, 15];
 
 function daysBetween(fromISO: string, to: Date = new Date()): number {
   const from = new Date(fromISO).getTime();
@@ -39,10 +40,9 @@ function fallbackDayTasks(revisionTasks: TranslationShape['revisionTasks']): Rec
   return {
     1: revisionTasks.day1,
     3: revisionTasks.day3,
+    5: revisionTasks.day5,
     7: revisionTasks.day7,
     15: revisionTasks.day15,
-    30: revisionTasks.day30,
-    60: revisionTasks.day60,
   };
 }
 
@@ -184,12 +184,26 @@ export function getRevisionDataForGoals(
 }
 
 
-export interface TodaysRevision { id: string; topic: string; day: number; task: string; goalTitle?: string }
+export interface TodaysRevision {
+  id: string;
+  /** 'topic' = a roadmap topic; the rest are things the learner added by hand. */
+  kind: 'topic' | RevisionItemKind;
+  /** Title shown in the box (topic title / video title / note title). */
+  topic: string;
+  day: number;
+  /** topic only: what to do on this checkpoint. */
+  task?: string;
+  /** video id / note id / deep-notes cache key (hand-added items). */
+  refId?: string;
+  channel?: string;
+  goalTitle?: string;
+}
 
 /**
  * Pure date-based daily revision content — no "mark done" and no tracking.
- * A topic shows up on the days its learning clock hits a checkpoint
- * (SCHEDULE_DAYS); the content is that day's task for the topic.
+ * A roadmap topic shows up on the days its learning clock hits a checkpoint
+ * (SCHEDULE_DAYS = 1, 3, 5, 7, 15); videos / notes the learner added by hand
+ * follow the same days counted from the day they were added.
  */
 export function getTodaysRevision(
   revisionTasks: TranslationShape['revisionTasks'],
@@ -206,8 +220,11 @@ export function getTodaysRevision(
       if (topic.status === 'locked' || !topic.learningStartedAt) continue;
       const elapsed = daysBetween(topic.learningStartedAt, now);
       if (!SCHEDULE_DAYS.includes(elapsed)) continue;
-      out.push({ id: `${topic.id}-day${elapsed}`, topic: topic.title, day: elapsed, task: getTaskForTopic(topic.title, elapsed, revisionTasks), goalTitle });
+      out.push({ id: `${topic.id}-day${elapsed}`, kind: 'topic', topic: topic.title, day: elapsed, task: getTaskForTopic(topic.title, elapsed, revisionTasks), goalTitle });
     }
+  }
+  for (const it of getItemsDueOn()) {
+    out.push({ id: `${it.id}-day${it.day}`, kind: it.kind, topic: it.title, day: it.day, refId: it.refId, channel: it.channel });
   }
   return out;
 }

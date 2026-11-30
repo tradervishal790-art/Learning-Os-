@@ -35,6 +35,7 @@ import type { NoteTabId } from './noteTabs';
 import { Btn } from './toolbarParts';
 import NoteAiPanel from './NoteAiPanel';
 import NoteMenu, { type MenuItem } from './NoteMenu';
+import { useInRevision, addToRevision, removeFromRevision } from './revisionItemsStore';
 import { ExportDialog, ShortcutsDialog, VersionsDialog } from './NoteTools';
 import { listVersions, saveVersion, type VersionData } from './noteVersions';
 import PdfPageSheet from './PdfPageSheet';
@@ -65,6 +66,8 @@ const MAX_PDF_PAGES = 150; // one PDF becomes at most this many note pages
 /** `onBack(true)` = the note was never written in (no title, text, handwriting, photo, recording, PDF or video). */
 export default function NoteEditor({ id, onBack }: { id: string; onBack: (untouched?: boolean) => void }) {
   const t = useTranslation().notebook;
+  const ra = useTranslation().revisionAdd;
+  const inRevision = useInRevision('note', id);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [title, setTitle] = useState('');
@@ -1182,6 +1185,15 @@ export default function NoteEditor({ id, onBack }: { id: string; onBack: (untouc
   if (!ready) return null;
 
   const menuItems: MenuItem[] = [
+    {
+      key: 'revise',
+      label: inRevision ? ra.added : ra.add,
+      icon: <RotateCcw size={16} />,
+      active: inRevision,
+      onClick: () => (inRevision
+        ? removeFromRevision('note', id)
+        : addToRevision({ kind: 'note', refId: id, title: title.trim() || getIndex().notes.find((n) => n.id === id)?.title || '—' })),
+    },
     { key: 'recall', label: recall ? t.rsheet.recallOn : t.rsheet.recall, icon: recall ? <EyeOff size={16} /> : <Eye size={16} />, onClick: toggleRecall, active: recall },
     { key: 'video', label: video ? t.video.unlinkVideo : t.video.linkVideo, icon: video ? <VideoOff size={16} /> : <Video size={16} />, onClick: () => (video ? unlinkVideo() : setLinking((v) => !v)) },
     { key: 'pdf', label: t.attach.addPdf, icon: <FilePlus size={16} />, onClick: () => pdfInput.current?.click(), disabled: pdfBusy },

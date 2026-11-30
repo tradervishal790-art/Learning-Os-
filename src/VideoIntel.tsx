@@ -5,6 +5,7 @@ import type { Video, VideoWatchData, WatchHistoryEntry, EngagementSession, Feedb
 import { withComputedSignal } from './engagementScoring';
 import { upsertEngagementSession } from './engagementStore';
 import RecallCheck from './RecallCheck';
+import RevisionAddButton from './RevisionAddButton';
 import { getLearningProfile } from './learningProfileStore';
 import { maybeUpdateProfileFromEngagement } from './implicitProfileUpdate';
 import { getRoadmapData, saveRoadmapData, findTopicById } from './roadmapData';
@@ -1020,6 +1021,7 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                       >
                         <ThumbsDown className="w-4 h-4" /> {t.videos.notForMeCta}
                       </button>
+                      <RevisionAddButton kind="video" refId={selectedVideo.id} title={selectedVideo.title} channel={selectedVideo.channel} />
 
                       <button
                         onClick={() => {

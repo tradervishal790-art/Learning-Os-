@@ -288,7 +288,8 @@ export interface TranslationShape {
     retryCta: string;
     errors: { noneAnalyzed: string };
   };
-  revisionTasks: { day1: string; day3: string; day7: string; day15: string; day30: string; day60: string; fallback: string };
+  revisionTasks: { day1: string; day3: string; day5: string; day7: string; day15: string; fallback: string };
+  revisionAdd: { add: string; added: string };
   roadmap: {
     header: { title: string; subtitle: string };
     goalTabs: {
@@ -864,7 +865,7 @@ export const translations: Record<Locale, TranslationShape> = {
           icon: '',
           title: '5. Revision Engine',
           description:
-            'Spaced repetition on a proven schedule (Day 1, 3, 7, 15, 30, 60) so what you learn actually sticks instead of fading in a week.',
+            'Spaced repetition on a proven schedule (Day 1, 3, 5, 7, 15) so what you learn actually sticks instead of fading in a week.',
         },
         {
           icon: '',
@@ -1506,12 +1507,12 @@ export const translations: Record<Locale, TranslationShape> = {
     revisionTasks: {
       day1: 'Deep read it — understand WHY, not just WHAT',
       day3: 'Apply it to 3-4 different real examples',
+      day5: 'Quick recall — write the key points from memory',
       day7: 'Teach it to someone — without looking at notes',
       day15: 'Find advanced applications and edge cases',
-      day30: 'Connect it to related concepts, spot the pattern',
-      day60: 'Final recall check — explain it fully without looking',
       fallback: 'Revise this topic',
     },
+    revisionAdd: { add: 'Revise', added: 'Added' },
     roadmap: {
       header: { title: 'Your Roadmap', subtitle: 'Foundation-first order — follow it for best results' },
       goalTabs: {
@@ -1567,7 +1568,7 @@ export const translations: Record<Locale, TranslationShape> = {
       },
     },
     revision: {
-      header: { title: 'Revision', subtitle: 'Comes back to you on a schedule — 1, 3, 7, 15, 30, 60 days' },
+      header: { title: 'Revision', subtitle: 'Comes back to you on a schedule — 1, 3, 5, 7, 15 days' },
       stats: { dueToday: 'Due Today', overdue: 'Overdue', mastered: 'Mastered', retention: 'Retention' },
       filters: { all: 'All', dueToday: 'Due Today', overdue: 'Overdue', upcoming: 'Upcoming', mastered: 'Mastered' },
       difficultyLabels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
@@ -2486,7 +2487,7 @@ export const translations: Record<Locale, TranslationShape> = {
           icon: '',
           title: '5. Revision Engine',
           description:
-            'एक साबित शेड्यूल पर स्पेस्ड रिपिटिशन (दिन 1, 3, 7, 15, 30, 60) ताकि जो सीखा वो असल में याद रहे, एक हफ़्ते में भूले नहीं।',
+            'एक साबित शेड्यूल पर स्पेस्ड रिपिटिशन (दिन 1, 3, 5, 7, 15) ताकि जो सीखा वो असल में याद रहे, एक हफ़्ते में भूले नहीं।',
         },
         {
           icon: '',
@@ -3124,12 +3125,12 @@ export const translations: Record<Locale, TranslationShape> = {
     revisionTasks: {
       day1: 'गहराई से पढ़ो — समझो WHY, सिर्फ WHAT नहीं',
       day3: 'इसे 3-4 अलग रियल उदाहरणों पर अप्लाई करो',
+      day5: 'जल्दी रिकॉल — मुख्य बातें याद से लिखो',
       day7: 'किसी को समझाकर सिखाओ — बिना नोट्स देखे',
       day15: 'एडवांस्ड एप्लिकेशन्स और एज केसेस ढूंढो',
-      day30: 'रिलेटेड कॉन्सेप्ट्स से कनेक्ट करो, पैटर्न देखो',
-      day60: 'फाइनल रिकॉल चेक — बिना देखे पूरा एक्सप्लेन करो',
       fallback: 'इस टॉपिक को रिवाइज़ करो',
     },
+    revisionAdd: { add: 'रिवाइज़', added: 'जुड़ गया' },
     roadmap: {
       header: { title: 'आपका रोडमैप', subtitle: 'पहले बुनियाद — सबसे अच्छे नतीजे के लिए इसी क्रम में चलें' },
       goalTabs: {
@@ -3185,7 +3186,7 @@ export const translations: Record<Locale, TranslationShape> = {
       },
     },
     revision: {
-      header: { title: 'रिवीज़न', subtitle: '1, 3, 7, 15, 30, 60 दिन के शेड्यूल पर वापस आता है' },
+      header: { title: 'रिवीज़न', subtitle: '1, 3, 5, 7, 15 दिन के शेड्यूल पर वापस आता है' },
       stats: { dueToday: 'आज देय', overdue: 'बकाया', mastered: 'महारत', retention: 'रिटेंशन' },
       filters: { all: 'सभी', dueToday: 'आज देय', overdue: 'बकाया', upcoming: 'आने वाला', mastered: 'महारत' },
       difficultyLabels: { easy: 'आसान', medium: 'मध्यम', hard: 'कठिन' },
@@ -4102,7 +4103,7 @@ export const translations: Record<Locale, TranslationShape> = {
           icon: '',
           title: '5. Revision Engine',
           description:
-            'Ek proven schedule pe spaced repetition (Day 1, 3, 7, 15, 30, 60) taaki jo seekha wo asal mein yaad rahe, ek hafte mein bhoole nahi.',
+            'Ek proven schedule pe spaced repetition (Day 1, 3, 5, 7, 15) taaki jo seekha wo asal mein yaad rahe, ek hafte mein bhoole nahi.',
         },
         {
           icon: '',
@@ -4741,12 +4742,12 @@ export const translations: Record<Locale, TranslationShape> = {
     revisionTasks: {
       day1: 'Deep read karo — samjho WHY, sirf WHAT nahi',
       day3: 'Isse 3-4 alag real examples pe apply karo',
+      day5: 'Quick recall — key points yaad se likho',
       day7: 'Kisi ko explain karke sikhao — bina notes dekhe',
       day15: 'Advanced applications aur edge cases dhundo',
-      day30: 'Related concepts se connect karo, pattern dekho',
-      day60: 'Final recall check — bina dekhe pura explain karo',
       fallback: 'Is topic ko revise karo',
     },
+    revisionAdd: { add: 'Revise', added: 'Added' },
     roadmap: {
       header: { title: 'Your Roadmap', subtitle: 'Foundation-first order — follow it for best results' },
       goalTabs: {
@@ -4802,7 +4803,7 @@ export const translations: Record<Locale, TranslationShape> = {
       },
     },
     revision: {
-      header: { title: 'Revision', subtitle: 'Comes back to you on a schedule — 1, 3, 7, 15, 30, 60 days' },
+      header: { title: 'Revision', subtitle: 'Comes back to you on a schedule — 1, 3, 5, 7, 15 days' },
       stats: { dueToday: 'Due Today', overdue: 'Overdue', mastered: 'Mastered', retention: 'Retention' },
       filters: { all: 'All', dueToday: 'Due Today', overdue: 'Overdue', upcoming: 'Upcoming', mastered: 'Mastered' },
       difficultyLabels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },

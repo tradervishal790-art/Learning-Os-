@@ -9,6 +9,7 @@ import { authFetch } from './apiFetch';
 import { getPersonalityProfile } from './personalityProfileStore';
 import { buildPersonalityBrief } from './personalityBrief';
 import { extractYouTubeId } from './youtubeId';
+import RevisionAddButton from './RevisionAddButton';
 
 // Lightweight markdown renderer for myNotes (## headings, - bullets,
 // **bold**, blank-line paragraph breaks) — no react-markdown dependency
@@ -454,9 +455,17 @@ export default function Notes({ videoTitle, videoDescription, videoId }: { video
             {notes.notesSource === 'metadata' && (
               <p className="text-xs text-gray-400 dark:text-white/40 mb-3">{t.notes.metadataSourceNote}</p>
             )}
-            <h2 className="text-xl md:text-2xl font-bold mb-4">
-              {sections.find((s) => s.id === activeSection)?.label} — {notes.topic}
-            </h2>
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <h2 className="text-xl md:text-2xl font-bold">
+                {sections.find((s) => s.id === activeSection)?.label} — {notes.topic}
+              </h2>
+              <RevisionAddButton
+                kind="ai"
+                className="flex-shrink-0"
+                refId={localStorage.getItem(topicCacheKey(notes.topic)) || !currentVideoId ? topicCacheKey(notes.topic) : `deepnotes_v3_${currentVideoId}`}
+                title={notes.topic}
+              />
+            </div>
             {renderContent()}
           </motion.div>
         </div>

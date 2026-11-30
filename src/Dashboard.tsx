@@ -8,6 +8,8 @@ import BottomNav from './BottomNav';
 import { useImmersive, useNoteOpen } from './immersive';
 import { getRoadmapData, getCurrentTopic } from './roadmapData';
 import { getRevisionStats, getRevisionDataForGoals, getTodaysRevision } from './revisionData';
+import RevisionBody from './RevisionBody';
+import { useRevisionItems } from './revisionItemsStore';
 import { getPersonalityProfile, savePersonalityProfile, clearPersonalityProfile } from './personalityProfileStore';
 import type { PersonalityProfile } from './personalityScoring';
 import GrowthEdgesCard from './GrowthEdgesCard';
@@ -299,6 +301,7 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   // Bell + sound reminder — computed once when the app/home page opens (not
   // only on navigating into the Revision tab), so nothing due gets missed.
   const [openRevisionId, setOpenRevisionId] = useState<string | null>(null);
+  useRevisionItems(); // keeps the Home box fresh when something is added/removed
   const [showLearningQuiz, setShowLearningQuiz] = useState(false);
   // Alternative onboarding path — does NOT replace showLearningQuiz above,
   // both remain independently reachable from the home page.
@@ -802,9 +805,7 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
                               <span className="shrink-0 text-xs text-gray-400 dark:text-white/40">Day {item.day}</span>
                               <ChevronRight className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
                             </button>
-                            {open && (
-                              <p className="pb-3 text-sm leading-relaxed text-gray-600 dark:text-white/70">{item.task}</p>
-                            )}
+                            {open && <RevisionBody item={item} />}
                           </div>
                         );
                       })}
