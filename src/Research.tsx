@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Spinner } from './Spinner';
 import { motion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import { useTranslation, useLanguage } from './i18n/LanguageContext';
@@ -142,7 +143,7 @@ export default function Research({ embedded = false, onClose }: ResearchProps) {
           disabled={loading || !query.trim()}
           className="flex-1 px-5 py-2.5 bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white disabled:opacity-40 rounded-lg font-semibold transition"
         >
-          {loading ? '...' : t.research.searchCta}
+          {loading ? <Spinner size={18} tone="current" /> : t.research.searchCta}
         </button>
         {embedded && onClose && (
           <button

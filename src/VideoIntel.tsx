@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { Spinner } from './Spinner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Play, CheckCircle, ThumbsUp, ThumbsDown, SkipForward, MessageCircle, Link2, Maximize2, X as CloseIcon } from 'lucide-react';
 import type { Video, VideoWatchData, WatchHistoryEntry, EngagementSession, FeedbackValue, Topic, TopicBridge } from './types';
@@ -879,7 +880,7 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                   disabled={loading}
                   className="px-5 py-2.5 bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white disabled:opacity-40 rounded-lg font-semibold transition"
                 >
-                  {loading ? '...' : t.videos.searchCta}
+                  {loading ? <Spinner size={18} tone="current" /> : t.videos.searchCta}
                 </button>
               </div>
 

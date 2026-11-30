@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Spinner } from './Spinner';
 import { useLocation } from 'react-router-dom';
 import type { TestPaper, TestUserAnswer } from './types';
 import { isAnswered } from './testGrading';
@@ -289,7 +290,7 @@ export default function LiveJoin() {
   );
   const box = 'w-full max-w-md card rounded-2xl p-6 text-center';
 
-  if (session === 'loading') return shell(<p className="text-gray-400">Loading...</p>);
+  if (session === 'loading') return shell(<Spinner size={32} />);
   if (!live) {
     return shell(
       <div className={box}>

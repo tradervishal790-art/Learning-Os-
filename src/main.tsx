@@ -1,4 +1,5 @@
 import { StrictMode, Suspense, lazy } from 'react'
+import { PageSpinner } from './Spinner.tsx'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, useLocation } from 'react-router-dom'
 import './index.css'
@@ -37,7 +38,7 @@ function Root() {
   const { pathname } = useLocation()
   if (pathname.startsWith('/live/')) {
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSpinner fullScreen />}>
         <LiveJoin />
       </Suspense>
     )
@@ -45,7 +46,7 @@ function Root() {
   if (pathname.startsWith('/focus')) {
     return (
       <AuthGate>
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSpinner fullScreen />}>
           <FocusPlayer />
         </Suspense>
       </AuthGate>

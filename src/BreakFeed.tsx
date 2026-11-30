@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Spinner } from './Spinner';
 import { loadShorts, type Short } from './shortsData';
 
 // ============================================================
@@ -210,7 +211,7 @@ export default function BreakFeed({
       </div>
 
       <div className="relative mx-auto flex w-full max-w-sm flex-1 items-center justify-center px-1 pb-8">
-        {loading && <p className="opacity-60">Loading your break…</p>}
+        {loading && <Spinner size={32} tone="current" className="opacity-70" />}
         {!loading && error && <p className="px-6 text-center opacity-70">{error}</p>}
         {!loading && current && !timeUp && (
           <>

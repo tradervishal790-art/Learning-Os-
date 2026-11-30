@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Spinner } from './Spinner';
 import { ArrowLeft, Check, Copy, Download, RotateCcw, Square, Users, X } from 'lucide-react';
 import type { TestPaper, TestQuestion } from './types';
 import {
@@ -181,7 +182,7 @@ export default function LiveHost({ paper, onExit }: { paper: TestPaper; onExit: 
 
       {error && <p className="mb-4 px-4 py-3 rounded-xl bg-red-100 dark:bg-red-500/10 text-red-600 dark:text-red-400 text-sm">{error}</p>}
 
-      {loading && <p className="text-gray-400">Loading...</p>}
+      {loading && <div className="flex justify-center py-6"><Spinner size={28} /></div>}
 
       {/* ---------- 1. create ---------- */}
       {!loading && !code && (

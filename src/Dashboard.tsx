@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, lazy, Suspense } from 'react';
+import { PageSpinner } from './Spinner';
 import type { ComponentType } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -61,11 +62,7 @@ const Test = lazy(() => import('./Test'));
 // Small, centered loading indicator shown while a lazy page's chunk is
 // still downloading — kept intentionally minimal (no new deps).
 function PageLoading() {
-  return (
-    <div className="flex items-center justify-center py-24 text-gray-400 dark:text-white/40 text-sm">
-      Loading…
-    </div>
-  );
+  return <PageSpinner />;
 }
 
 // Guided spotlight tour for first-time users — see Onborda.tsx for how this

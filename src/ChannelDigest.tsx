@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Spinner } from './Spinner';
 import { Plus, X, RotateCw, ExternalLink, Tv } from 'lucide-react';
 import { useTranslation, useLanguage } from './i18n/LanguageContext';
 import { format } from './i18n/format';
@@ -240,7 +241,12 @@ export default function ChannelDigest() {
 
           <p className="mt-4 text-sm font-medium">{format(c.dayLabel, formatDateLabel(date, locale))}</p>
 
-          {listLoading && <p className="mt-6 text-gray-500 dark:text-white/50 animate-pulse">{c.loading}</p>}
+          {listLoading && (
+            <div className="mt-12 flex flex-col items-center gap-3 text-gray-500 dark:text-white/50">
+              <Spinner size={32} />
+              <p className="text-sm">{c.loading}</p>
+            </div>
+          )}
 
           {!listLoading && listError && (
             <div className="mt-6">
