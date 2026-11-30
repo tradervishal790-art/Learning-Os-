@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Play, CheckCircle, ThumbsUp, ThumbsDown, SkipForward, MessageCircle, Link2, X as CloseIcon } from 'lucide-react';
+import { Search, Play, CheckCircle, ThumbsUp, ThumbsDown, SkipForward, MessageCircle, Link2, Maximize2, X as CloseIcon } from 'lucide-react';
 import type { Video, VideoWatchData, WatchHistoryEntry, EngagementSession, FeedbackValue, Topic, TopicBridge } from './types';
 import { withComputedSignal } from './engagementScoring';
 import { upsertEngagementSession } from './engagementStore';
@@ -250,9 +250,15 @@ interface VideoIntelProps {
    *  progress is attributed correctly even if the learner watches a video
    *  for Goal B while Goal A's tab is still the one selected on Roadmap. */
   allGoalIds?: string[];
+  /** True while the learner is on another page: the player card floats
+   *  bottom-right (miniplayer) and the rest of the page stays hidden. The
+   *  player's DOM node is never moved, so playback and tracking continue. */
+  mini?: boolean;
+  /** Miniplayer's expand button — Dashboard takes the learner back to Videos. */
+  onMiniExpand?: () => void;
 }
 
-export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicId, allGoalIds }: VideoIntelProps = {}) {
+export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicId, allGoalIds, mini, onMiniExpand }: VideoIntelProps = {}) {
   const t = useTranslation();
   const { startOnborda } = useOnborda();
   // Every active goal, active-tab first (checked first so ties resolve in
@@ -300,6 +306,24 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
   const nextPageTokenRef = useRef<string | null>(null);
 
   const playerRef = useRef<any>(null);
+  // Miniplayer: X pauses and hides it; coming back to Videos (or picking
+  // another video) shows it again.
+  const [miniClosed, setMiniClosed] = useState(false);
+  useEffect(() => {
+    if (!mini) setMiniClosed(false);
+  }, [mini]);
+  useEffect(() => {
+    setMiniClosed(false);
+  }, [selectedVideo?.id]);
+  const floating = !!mini && !!selectedVideo && !showDeepNotes && !miniClosed;
+  const closeMini = () => {
+    try {
+      playerRef.current?.pauseVideo?.();
+    } catch {
+      // player not ready — hiding is enough
+    }
+    setMiniClosed(true);
+  };
   const watchDataRef = useRef<VideoWatchData>({
     videoId: '',
     title: '',
@@ -973,14 +997,43 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                       </button>
                     </div>
                   )}
-                  <div className="bg-black rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10">
-                    <YouTubePlayer
-                      videoId={selectedVideo.id}
-                      playerRef={playerRef}
-                      onReady={onPlayerReady}
-                      onStateChange={onPlayerStateChange}
-                      onPlaybackRateChange={onPlaybackRateChange}
-                    />
+                  <div
+                    className={
+                      floating
+                        ? 'visible pointer-events-auto fixed right-3 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-50 w-[min(20rem,calc(100vw-1.5rem))] overflow-hidden rounded-2xl border border-white/10 bg-black shadow-2xl md:right-5 md:bottom-5'
+                        : 'bg-black rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10'
+                    }
+                  >
+                    {floating && (
+                      <div className="flex items-center gap-1 bg-[#11111a] px-1 text-white">
+                        <button
+                          type="button"
+                          onClick={onMiniExpand}
+                          aria-label={t.videos.miniExpandAria}
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition hover:bg-white/10 active:bg-white/15"
+                        >
+                          <Maximize2 className="h-4 w-4" strokeWidth={1.75} />
+                        </button>
+                        <p className="min-w-0 flex-1 truncate text-xs font-medium">{selectedVideo.title}</p>
+                        <button
+                          type="button"
+                          onClick={closeMini}
+                          aria-label={t.videos.dismissAria}
+                          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition hover:bg-white/10 active:bg-white/15"
+                        >
+                          <CloseIcon className="h-4 w-4" strokeWidth={1.75} />
+                        </button>
+                      </div>
+                    )}
+                    <div className={floating ? 'aspect-video [&_iframe]:!h-full [&_iframe]:!w-full' : ''}>
+                      <YouTubePlayer
+                        videoId={selectedVideo.id}
+                        playerRef={playerRef}
+                        onReady={onPlayerReady}
+                        onStateChange={onPlayerStateChange}
+                        onPlaybackRateChange={onPlaybackRateChange}
+                      />
+                    </div>
                   </div>
 
                   {recallFor === selectedVideo.id && (

@@ -318,6 +318,10 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   // opened, so each topic keeps its own saved video instead of every topic
   // in a goal sharing one slot (see VideoIntel's activeTopicId).
   const [viewingTopicId, setViewingTopicId] = useState<string | null>(null);
+  const [videoOpened, setVideoOpened] = useState(false);
+  useEffect(() => {
+    if (activePage === 'videos') setVideoOpened(true);
+  }, [activePage]);
 
   const [showSettings, setShowSettings] = useState(false);
   // Deep-settings: the full learning-profile report is hidden by default,
@@ -835,13 +839,17 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
           />
         )}
         {activePage === 'revision' && <Revision goals={goals} />}
-        {activePage === 'videos' && (
-          <div className="relative">
+        {/* Once opened, Videos stays mounted (hidden) on other pages so the video
+            keeps playing in a floating miniplayer instead of stopping. */}
+        {(activePage === 'videos' || videoOpened) && (
+          <div className={activePage === 'videos' ? 'relative' : 'pointer-events-none invisible absolute h-0 w-0 overflow-hidden'}>
             <VideoIntel
               initialPlaylist={preloadedPlaylist}
               activeGoalId={activeGoalId}
               activeTopicId={viewingTopicId}
               allGoalIds={goals.filter((g) => g.status === 'active').map((g) => g.id)}
+              mini={activePage !== 'videos'}
+              onMiniExpand={() => setActivePage('videos')}
             />
           </div>
         )}

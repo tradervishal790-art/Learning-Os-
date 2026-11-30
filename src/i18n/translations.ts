@@ -718,6 +718,7 @@ export interface TranslationShape {
     selectVideoPrompt: string;
     verifiedBadge: string;
     dismissAria: string;
+    miniExpandAria: string;
     errors: {
       noMoreVideos: string; // "{0}" = search query
       searchSomethingFirst: string;
@@ -2335,6 +2336,7 @@ export const translations: Record<Locale, TranslationShape> = {
       selectVideoPrompt: 'Select a video to watch',
       verifiedBadge: 'verified',
       dismissAria: 'Dismiss',
+      miniExpandAria: 'Open full player',
       errors: {
         noMoreVideos: 'No more new videos for "{0}" — you\u2019ve seen them all.',
         searchSomethingFirst: 'Search for something first',
@@ -3953,6 +3955,7 @@ export const translations: Record<Locale, TranslationShape> = {
       selectVideoPrompt: 'देखने के लिए एक वीडियो चुनें',
       verifiedBadge: 'सत्यापित',
       dismissAria: 'बंद करें',
+      miniExpandAria: 'पूरा प्लेयर खोलें',
       errors: {
         noMoreVideos: '"{0}" के लिए और नए वीडियो नहीं मिले — सभी दिखाए जा चुके हैं।',
         searchSomethingFirst: 'पहले कुछ खोजें',
@@ -5570,6 +5573,7 @@ export const translations: Record<Locale, TranslationShape> = {
       selectVideoPrompt: 'Video select karo dekhne ke liye',
       verifiedBadge: 'verified',
       dismissAria: 'Dismiss',
+      miniExpandAria: 'Poora player kholo',
       errors: {
         noMoreVideos: '"{0}" ke liye aur naye videos nahi mile — sab dikha diye gaye.',
         searchSomethingFirst: 'Kuch search karo pehle',
