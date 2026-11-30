@@ -112,7 +112,29 @@ function pushShared(day: CADay): void {
  * Loads one day. With generateIfMissing=false (used for the "previous days" list) it only
  * looks at this device + the shared doc and returns null if nobody has opened that day.
  */
-export async function loadCurrentAffairsDay(date: string, locale: string, generateIfMissing: boolean): Promise<CADay | null> {
+export function loadCurrentAffairsDay(date: string, locale: string, generateIfMissing: boolean): Promise<CADay | null> {
+  // Share one request between the Home preload and the page opening right after
+  // it, so the AI generation can never run twice for the same day.
+  const key = `${date}_${locale}_${generateIfMissing ? 'g' : 'r'}`;
+  const running = inflight.get(key);
+  if (running) return running;
+  const p = loadDayUncached(date, locale, generateIfMissing).finally(() => inflight.delete(key));
+  inflight.set(key, p);
+  return p;
+}
+
+const inflight = new Map<string, Promise<CADay | null>>();
+
+/** Home-screen warm-up for today's newspaper digest (never the YouTube channel
+ *  digest). Reads this device + the shared copy; only a signed-in (non-guest)
+ *  learner may generate it when nobody has yet today, so guests cannot trigger
+ *  an AI call just by opening Home — the page still generates on open. */
+export async function preloadCurrentAffairs(locale: string): Promise<void> {
+  const canGenerate = !!auth.currentUser && !auth.currentUser.isAnonymous;
+  await loadCurrentAffairsDay(istDateKey(0), locale, canGenerate);
+}
+
+async function loadDayUncached(date: string, locale: string, generateIfMissing: boolean): Promise<CADay | null> {
   const local = readLocal(date, locale);
   if (local) return local;
 

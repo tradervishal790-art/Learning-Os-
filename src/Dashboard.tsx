@@ -6,6 +6,7 @@ import { Search, BookOpen, ClipboardCheck, Newspaper, Lock, Settings as Settings
 import PagePlaceholder from './PagePlaceholder';
 import BottomNav from './BottomNav';
 import { preloadDictionary } from './dictionaryStore';
+import { preloadCurrentAffairs } from './currentAffairsStore';
 import { useImmersive, useNoteOpen } from './immersive';
 import { getRoadmapData, getCurrentTopic } from './roadmapData';
 import { getRevisionStats, getRevisionDataForGoals, getTodaysRevision } from './revisionData';
@@ -33,7 +34,7 @@ import { OnbordaProvider, useOnborda } from './OnbordaContext';
 import OnbordaCard from './OnbordaCard';
 import type { Tour } from './onbordaTypes';
 import { hasSeenTour, markTourSeen } from './tourStore';
-import { useTranslation } from './i18n/LanguageContext';
+import { useTranslation, useLanguage } from './i18n/LanguageContext';
 import { format } from './i18n/format';
 
 // Every real "page" is lazy-loaded: each one only downloads once the user
@@ -53,7 +54,8 @@ const Progress = lazy(() => import('./progress'));
 const Research = lazy(() => import('./Research'));
 const loadDictionaryPage = () => import('./Dictionary');
 const Dictionary = lazy(loadDictionaryPage);
-const CurrentAffairs = lazy(() => import('./CurrentAffairs'));
+const loadCurrentAffairsPage = () => import('./CurrentAffairs');
+const CurrentAffairs = lazy(loadCurrentAffairsPage);
 const Test = lazy(() => import('./Test'));
 
 // Small, centered loading indicator shown while a lazy page's chunk is
@@ -334,6 +336,20 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
     const timer = setTimeout(run, 1500);
     return () => clearTimeout(timer);
   }, [activePage]);
+  // Current Affairs warm-up on Home: page chunk + today's newspaper digest only.
+  // The YouTube channel digest tab is NOT preloaded (its chunk loads only when opened).
+  const { locale } = useLanguage();
+  useEffect(() => {
+    if (activePage !== 'dashboard') return;
+    void loadCurrentAffairsPage();
+    const run = () => void preloadCurrentAffairs(locale).catch(() => {});
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(run, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(run, 1500);
+    return () => clearTimeout(timer);
+  }, [activePage, locale]);
   const [videoOpened, setVideoOpened] = useState(false);
   useEffect(() => {
     if (activePage === 'videos') setVideoOpened(true);
