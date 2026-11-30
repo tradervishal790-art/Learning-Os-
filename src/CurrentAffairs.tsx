@@ -248,7 +248,6 @@ function NewspaperCurrentAffairs() {
             <div className="ca-reader-summary">
               <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">Quick read · News summary</p>
               <p className="mt-2 text-base leading-relaxed text-slate-800">{selectedArticle.text}</p>
-              <p className="mt-3 text-xs leading-relaxed text-slate-500">This is the news brief available in Learning OS, not the publisher's full article. Some publishers block their pages from being displayed inside other apps.</p>
             </div>
             <footer className="ca-reader-footer">
               {selectedArticle.link && /^https?:\/\//i.test(selectedArticle.link) ? (
