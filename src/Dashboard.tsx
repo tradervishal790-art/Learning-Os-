@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Search, BookOpen, ClipboardCheck, Newspaper, Lock, Settings as SettingsIcon, PlayCircle, NotebookPen, ChevronRight, ArrowLeft } from 'lucide-react';
 import PagePlaceholder from './PagePlaceholder';
 import BottomNav from './BottomNav';
+import { preloadDictionary } from './dictionaryStore';
 import { useImmersive, useNoteOpen } from './immersive';
 import { getRoadmapData, getCurrentTopic } from './roadmapData';
 import { getRevisionStats, getRevisionDataForGoals, getTodaysRevision } from './revisionData';
@@ -50,7 +51,8 @@ const Mentor = lazy(() => import('./Mentor'));
 const Notes = lazy(() => import('./NotesHome'));
 const Progress = lazy(() => import('./progress'));
 const Research = lazy(() => import('./Research'));
-const Dictionary = lazy(() => import('./Dictionary'));
+const loadDictionaryPage = () => import('./Dictionary');
+const Dictionary = lazy(loadDictionaryPage);
 const CurrentAffairs = lazy(() => import('./CurrentAffairs'));
 const Test = lazy(() => import('./Test'));
 
@@ -318,6 +320,20 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   // opened, so each topic keeps its own saved video instead of every topic
   // in a goal sharing one slot (see VideoIntel's activeTopicId).
   const [viewingTopicId, setViewingTopicId] = useState<string | null>(null);
+  // Dictionary warm-up: as soon as the learner is on Home, fetch the page chunk
+  // and start downloading/parsing the word list in idle time, so tapping
+  // Dictionary later opens instantly instead of waiting on a 20MB file.
+  useEffect(() => {
+    if (activePage !== 'dashboard') return;
+    void loadDictionaryPage();
+    const run = () => void preloadDictionary().catch(() => {});
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(run, { timeout: 4000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(run, 1500);
+    return () => clearTimeout(timer);
+  }, [activePage]);
   const [videoOpened, setVideoOpened] = useState(false);
   useEffect(() => {
     if (activePage === 'videos') setVideoOpened(true);

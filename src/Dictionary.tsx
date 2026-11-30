@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Search, Volume2 } from 'lucide-react';
-import { ensureDictionaryLoaded, lookupWord, suggestWords } from './dictionaryStore';
+import { ensureDictionaryLoaded, isDictionaryLoaded, lookupWord, suggestWords } from './dictionaryStore';
 import type { DictionaryEntry } from './dictionaryStore';
 
 const RECENT_KEY = 'learning_os_dictionary_recent';
@@ -11,7 +11,7 @@ export default function Dictionary() {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [entry, setEntry] = useState<DictionaryEntry | null>(null);
   const [notFound, setNotFound] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !isDictionaryLoaded());
   const [loadError, setLoadError] = useState(false);
   const [recent, setRecent] = useState<string[]>([]);
   const audioRef = useRef<HTMLAudioElement | null>(null);

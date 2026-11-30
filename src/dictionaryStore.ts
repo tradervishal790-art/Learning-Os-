@@ -62,6 +62,9 @@ const DATA_CACHE = 'learning-os-data-v1';
 let dictionaryData: Record<string, RawEntry> | null = null;
 let sortedWords: string[] | null = null;
 let loadingPromise: Promise<Record<string, RawEntry>> | null = null;
+// In-flight background download (warmDictionaryCache). A real lookup waits for
+// it instead of starting a second 20MB download of the same file.
+let warmingPromise: Promise<void> | null = null;
 
 /** Saves the response in the persistent Cache API (survives restarts, works
  *  offline) and drops entries from older dictionary versions. */
@@ -77,6 +80,7 @@ async function storeDictionary(cache: Cache, res: Response): Promise<void> {
  *  mode, quota, unsupported browser) silently falls back to plain network. */
 async function fetchDictionaryResponse(): Promise<Response> {
   let cache: Cache | null = null;
+  if (warmingPromise) await warmingPromise.catch(() => {});
   if (typeof caches !== 'undefined') {
     try {
       cache = await caches.open(DATA_CACHE);
@@ -115,12 +119,38 @@ function loadDictionary(): Promise<Record<string, RawEntry>> {
 
 /** Downloads the dictionary into the persistent cache WITHOUT parsing it
  *  (no 20MB JSON in memory), so the first real lookup is instant. */
-export async function warmDictionaryCache(): Promise<void> {
-  if (dictionaryData || loadingPromise || typeof caches === 'undefined') return;
-  const cache = await caches.open(DATA_CACHE);
-  if (await cache.match(DICTIONARY_URL)) return;
-  const res = await fetch(DICTIONARY_URL);
-  if (res.ok) await storeDictionary(cache, res);
+export function warmDictionaryCache(): Promise<void> {
+  if (dictionaryData || loadingPromise || typeof caches === 'undefined') return Promise.resolve();
+  if (warmingPromise) return warmingPromise;
+  warmingPromise = (async () => {
+    const cache = await caches.open(DATA_CACHE);
+    if (await cache.match(DICTIONARY_URL)) return;
+    const res = await fetch(DICTIONARY_URL);
+    if (res.ok) await storeDictionary(cache, res);
+  })().finally(() => {
+    warmingPromise = null;
+  });
+  return warmingPromise;
+}
+
+/** Respect Data Saver and very slow links; everything else may prefetch. */
+function canPrefetchDictionary(): boolean {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (c?.saveData) return false;
+  if (c?.effectiveType === 'slow-2g' || c?.effectiveType === '2g') return false;
+  return true;
+}
+
+/** Called when the learner lands on Home: downloads the dictionary (cached on
+ *  the device) and then parses it into memory, so opening Dictionary shows
+ *  the search box immediately. Phones that report under 4GB of RAM only
+ *  download — parsing ~20MB of JSON there is left for the first real use. */
+export async function preloadDictionary(): Promise<void> {
+  if (!canPrefetchDictionary()) return;
+  await warmDictionaryCache();
+  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  if (mem !== undefined && mem < 4) return;
+  await loadDictionary();
 }
 
 export function isDictionaryLoaded(): boolean {
