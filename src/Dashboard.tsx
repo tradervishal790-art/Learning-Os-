@@ -26,6 +26,7 @@ import { buildCandidatePoolForConcept } from './conceptVideoPool';
 import { selectPlaylistForConcept, analyzedVideoToVideo } from './PlaylistBuilder';
 import { expandSearchQuery } from './queryExpander';
 import { useTheme } from './ThemeContext';
+import RockerToggle from './RockerToggle';
 import { signOutOfApp, getCurrentUser } from './authStore';
 import { useAuthPrompt, SignInButton } from './AuthPrompt';
 import type { DashboardPageId, PageConfig, UserOnboardingData, LearningProfile, Video, Topic, Goal, TopicBridge } from './types';
@@ -936,12 +937,12 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
               <div className="p-6 space-y-6">
                 <div className="flex items-center justify-between p-4 rounded-2xl border border-gray-200 dark:border-white/10">
                   <span className="text-sm font-medium">{t.settingsModal.theme}</span>
-                  <button
-                    onClick={toggleTheme}
-                    className={`relative w-14 h-8 rounded-full transition-colors ${theme === 'light' ? 'bg-black' : 'bg-gray-300'}`}
-                  >
-                    <span className={`absolute top-1 w-6 h-6 rounded-full bg-white transition-transform ${theme === 'light' ? 'translate-x-7' : 'translate-x-1'}`} />
-                  </button>
+                  <RockerToggle
+                    checked={theme === 'dark'}
+                    onChange={() => toggleTheme()}
+                    size={0.5}
+                    label={t.settingsModal.theme}
+                  />
                 </div>
 
                 <div>
