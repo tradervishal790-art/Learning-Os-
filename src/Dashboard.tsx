@@ -2,12 +2,12 @@ import { useCallback, useEffect, useState, lazy, Suspense } from 'react';
 import type { ComponentType } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, BookOpen, ClipboardCheck, Newspaper, Lock, Settings as SettingsIcon, Target, RotateCcw, Check, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Search, BookOpen, ClipboardCheck, Newspaper, Lock, Settings as SettingsIcon, Target, RotateCcw, ChevronRight, ArrowLeft } from 'lucide-react';
 import PagePlaceholder from './PagePlaceholder';
 import BottomNav from './BottomNav';
 import { useImmersive, useNoteOpen } from './immersive';
 import { getRoadmapData, getCurrentTopic } from './roadmapData';
-import { getRevisionStats, getRevisionDataForGoals } from './revisionData';
+import { getRevisionStats, getRevisionDataForGoals, getTodaysRevision } from './revisionData';
 import { getPersonalityProfile, savePersonalityProfile, clearPersonalityProfile } from './personalityProfileStore';
 import type { PersonalityProfile } from './personalityScoring';
 import GrowthEdgesCard from './GrowthEdgesCard';
@@ -298,6 +298,7 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   const immersive = useImmersive(); // true while a full-attention flow (e.g. a timed test) hides the bottom bar
   // Bell + sound reminder — computed once when the app/home page opens (not
   // only on navigating into the Revision tab), so nothing due gets missed.
+  const [openRevisionId, setOpenRevisionId] = useState<string | null>(null);
   const [showLearningQuiz, setShowLearningQuiz] = useState(false);
   // Alternative onboarding path — does NOT replace showLearningQuiz above,
   // both remain independently reachable from the home page.
@@ -776,34 +777,38 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
             {/* Secondary destinations remain available from the navigation menu. */}
 
             {(() => {
-              const due = getRevisionDataForGoals(t.revisionTasks, goals).filter((i) => i.status === 'overdue' || i.status === 'due-today');
+              const today = getTodaysRevision(t.revisionTasks, goals);
               return (
                 <section className="rounded-2xl card p-4 md:p-5">
                   <div className="flex items-center justify-between gap-3">
                     <h3 className="font-semibold">Revise today</h3>
-                    <span className="min-w-6 rounded-full bg-indigo-600 px-2 py-0.5 text-center text-xs font-semibold text-white dark:bg-indigo-500">{due.length}</span>
+                    <span className="min-w-6 rounded-full bg-indigo-600 px-2 py-0.5 text-center text-xs font-semibold text-white dark:bg-indigo-500">{today.length}</span>
                   </div>
-                  {due.length === 0 ? (
-                    <div className="mt-3 flex items-center gap-2 text-sm text-gray-500 dark:text-white/50"><Check className="h-4 w-4" strokeWidth={2.2} />Done</div>
+                  {today.length === 0 ? (
+                    <div className="mt-3 text-sm text-gray-500 dark:text-white/50">—</div>
                   ) : (
                     <div className="mt-2 divide-y divide-gray-100 dark:divide-white/10">
-                      {due.slice(0, 5).map((item) => (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={() => setActivePage('revision')}
-                          className="flex w-full items-center gap-3 py-3 text-left"
-                        >
-                          <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.topic}</span>
-                          <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
-                        </button>
-                      ))}
+                      {today.map((item) => {
+                        const open = openRevisionId === item.id;
+                        return (
+                          <div key={item.id}>
+                            <button
+                              type="button"
+                              onClick={() => setOpenRevisionId(open ? null : item.id)}
+                              aria-expanded={open}
+                              className="flex w-full items-center gap-3 py-3 text-left"
+                            >
+                              <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.topic}</span>
+                              <span className="shrink-0 text-xs text-gray-400 dark:text-white/40">Day {item.day}</span>
+                              <ChevronRight className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+                            </button>
+                            {open && (
+                              <p className="pb-3 text-sm leading-relaxed text-gray-600 dark:text-white/70">{item.task}</p>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
-                  )}
-                  {due.length > 5 && (
-                    <button type="button" onClick={() => setActivePage('revision')} className="mt-1 flex items-center gap-1 text-sm font-medium text-indigo-600 dark:text-indigo-300">
-                      +{due.length - 5}<ChevronRight className="h-4 w-4" />
-                    </button>
                   )}
                 </section>
               );

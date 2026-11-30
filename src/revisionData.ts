@@ -183,6 +183,35 @@ export function getRevisionDataForGoals(
   return merged.sort((a, b) => statusOrder[a.status] - statusOrder[b.status] || a.day - b.day);
 }
 
+
+export interface TodaysRevision { id: string; topic: string; day: number; task: string; goalTitle?: string }
+
+/**
+ * Pure date-based daily revision content — no "mark done" and no tracking.
+ * A topic shows up on the days its learning clock hits a checkpoint
+ * (SCHEDULE_DAYS); the content is that day's task for the topic.
+ */
+export function getTodaysRevision(
+  revisionTasks: TranslationShape['revisionTasks'],
+  goals: Goal[]
+): TodaysRevision[] {
+  const activeGoals = goals.filter((g) => g.status === 'active');
+  const sources = activeGoals.length > 0
+    ? activeGoals.map((g) => ({ roadmap: getRoadmapData(g.id), goalTitle: activeGoals.length > 1 ? g.title : undefined }))
+    : [{ roadmap: getRoadmapData(), goalTitle: undefined as string | undefined }];
+  const now = new Date();
+  const out: TodaysRevision[] = [];
+  for (const { roadmap, goalTitle } of sources) {
+    for (const topic of roadmap.children ?? []) {
+      if (topic.status === 'locked' || !topic.learningStartedAt) continue;
+      const elapsed = daysBetween(topic.learningStartedAt, now);
+      if (!SCHEDULE_DAYS.includes(elapsed)) continue;
+      out.push({ id: `${topic.id}-day${elapsed}`, topic: topic.title, day: elapsed, task: getTaskForTopic(topic.title, elapsed, revisionTasks), goalTitle });
+    }
+  }
+  return out;
+}
+
 /** Aggregate stats for the Revision dashboard — counts + average retention. */
 export function getRevisionStats(items: RevisionItem[]) {
   const total = items.length;
