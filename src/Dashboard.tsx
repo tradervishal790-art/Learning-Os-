@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, lazy, Suspense } from 'react';
 import type { ComponentType } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, BookOpen, ClipboardCheck, Newspaper, Lock, Settings as SettingsIcon, Target, RotateCcw, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Search, BookOpen, ClipboardCheck, Newspaper, Lock, Settings as SettingsIcon, PlayCircle, NotebookPen, ChevronRight, ArrowLeft } from 'lucide-react';
 import PagePlaceholder from './PagePlaceholder';
 import BottomNav from './BottomNav';
 import { useImmersive, useNoteOpen } from './immersive';
@@ -735,24 +735,26 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
                   <h3 className="max-w-2xl text-xl font-semibold leading-tight tracking-tight text-gray-950 dark:text-white sm:text-2xl md:text-3xl">
                     {statsCards[0].value}
                   </h3>
-                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-gray-600 dark:text-white/55">
-                    {currentTopic ? statsCards[0].subtitle : t.dashboard.home.learningStyleCard.subtitleNotReady}
-                  </p>
+                  {currentTopic && (
+                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-gray-600 dark:text-white/55">
+                      {statsCards[0].subtitle}
+                    </p>
+                  )}
                 </div>
                 <button
                   type="button"
                   onClick={() => setActivePage(currentTopic ? 'videos' : 'roadmap')}
                   className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(79,70,229,0.25)] transition hover:bg-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white active:scale-[0.98] dark:bg-indigo-500 dark:hover:bg-indigo-400 dark:focus-visible:ring-offset-[#17171f] sm:w-auto"
                 >
-                  {t.dashboard.home.suggestion.watchCta}
+                  {currentTopic ? t.dashboard.home.suggestion.watchCta : t.dashboard.home.statsCards.openRoadmap}
                   <ChevronRight className="h-4 w-4" strokeWidth={2.2} />
                 </button>
               </div>
               <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {[
-                  { id: 'roadmap' as DashboardPageId, icon: Target, hint: statsCards[0].subtitle },
-                  { id: 'revision' as DashboardPageId, icon: RotateCcw, hint: revisionStats.overdue > 0 ? `${revisionStats.overdue} overdue` : revisionStats.dueToday > 0 ? `${revisionStats.dueToday} due today` : 'Review what you learned' },
-                  { id: 'test' as DashboardPageId, icon: ClipboardCheck, hint: t.dashboard.sidebar.test },
+                  { id: 'videos' as DashboardPageId, icon: PlayCircle, hint: undefined as string | undefined },
+                  { id: 'notes' as DashboardPageId, icon: NotebookPen, hint: undefined as string | undefined },
+                  { id: 'test' as DashboardPageId, icon: ClipboardCheck, hint: undefined as string | undefined },
                 ].map((shortcut) => {
                   const item = sidebarItems.find((entry) => entry.id === shortcut.id);
                   const locked = navState(shortcut.id).isLocked;
@@ -769,7 +771,7 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-semibold text-gray-900 dark:text-white/90">{item?.label ?? shortcut.id}</span>
-                        <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-white/45">{shortcut.hint}</span>
+                        {shortcut.hint && <span className="mt-0.5 block truncate text-xs text-gray-500 dark:text-white/45">{shortcut.hint}</span>}
                       </span>
                       {locked ? <Lock className="h-3.5 w-3.5 shrink-0 text-gray-400" /> : <ChevronRight className="h-4 w-4 shrink-0 text-gray-400 transition group-hover:translate-x-0.5 group-hover:text-indigo-500" />}
                     </button>
