@@ -5,8 +5,6 @@ import type { TestPaper, TestQuestion, MCQQuestion, SubjectiveQuestion } from '.
 import PhotoImport from './PhotoImport';
 import { parseBulkQuestions, BULK_IMPORT_EXAMPLE } from './testBulkImport';
 import { MIN_OPTIONS, MAX_OPTIONS, optionLabel, filledOptionCount, compactMcq, compactQuestion } from './testConfig';
-import { useTranslation } from './i18n/LanguageContext';
-import { format } from './i18n/format';
 
 // ============================================================
 // TestBuilder.tsx
@@ -62,7 +60,6 @@ interface TestBuilderProps {
 }
 
 export default function TestBuilder({ initialPaper, onSave, onCancel, variant }: TestBuilderProps) {
-  const t = useTranslation().testBuilder;
   const isDaily = variant === 'daily';
   const [title, setTitle] = useState(initialPaper?.title ?? (isDaily ? 'Daily Test question bank' : ''));
   const [topic, setTopic] = useState(initialPaper?.topic ?? (isDaily ? 'Daily Test' : ''));
@@ -93,14 +90,14 @@ export default function TestBuilder({ initialPaper, onSave, onCancel, variant }:
   };
 
   const handleSave = () => {
-    if (!title.trim()) return setError(t.errTitle);
-    if (!topic.trim()) return setError(t.errTopic);
-    if (questions.length === 0 && !isDaily) return setError(t.errNoQuestions);
+    if (!title.trim()) return setError('Give the test a title.');
+    if (!topic.trim()) return setError('Give the test a topic/subject.');
+    if (questions.length === 0 && !isDaily) return setError('Add at least one question.');
     for (const [i, q] of questions.entries()) {
-      if (!q.question.trim()) return setError(format(t.errEmpty, i + 1));
-      if (q.type === 'mcq' && filledOptionCount(q.options) < MIN_OPTIONS) return setError(format(t.errOptions, i + 1, MIN_OPTIONS));
-      if (q.type === 'mcq' && compactMcq(q).correctIndex < 0) return setError(format(t.errCorrect, i + 1));
-      if (q.type === 'subjective' && !q.modelAnswer.trim()) return setError(format(t.errModel, i + 1));
+      if (!q.question.trim()) return setError(`Question ${i + 1} is empty.`);
+      if (q.type === 'mcq' && filledOptionCount(q.options) < MIN_OPTIONS) return setError(`Question ${i + 1}: fill at least ${MIN_OPTIONS} options.`);
+      if (q.type === 'mcq' && compactMcq(q).correctIndex < 0) return setError(`Question ${i + 1}: select the correct option (it must be one of the filled options), or add the answer sheet.`);
+      if (q.type === 'subjective' && !q.modelAnswer.trim()) return setError(`Question ${i + 1}: add a model answer.`);
     }
 
     const now = new Date().toISOString();
@@ -118,35 +115,35 @@ export default function TestBuilder({ initialPaper, onSave, onCancel, variant }:
   return (
     <div className="max-w-3xl mx-auto">
       {!isDaily && (
-      <div className="card rounded-2xl p-4 sm:p-6 mb-6">
+      <div className="card rounded-2xl p-6 mb-6">
         <div className="grid md:grid-cols-3 gap-4 mb-1">
           <div className="md:col-span-2">
-            <label className="block text-sm font-medium mb-1.5 text-gray-600 dark:text-white/70">{t.titleLabel}</label>
+            <label className="block text-sm font-medium mb-1.5 text-gray-600 dark:text-white/70">Test title</label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder={t.titlePlaceholder}
-              className="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 min-h-11 focus:outline-none focus:border-black dark:focus:border-white"
+              placeholder="e.g. Unit 3 Mock Test"
+              className="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-black dark:focus:border-white"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1.5 text-gray-600 dark:text-white/70">{t.durationLabel}</label>
+            <label className="block text-sm font-medium mb-1.5 text-gray-600 dark:text-white/70">Duration (min, 0 = no timer)</label>
             <input
               type="number"
               min={0}
               value={durationMinutes}
               onChange={(e) => setDurationMinutes(Number(e.target.value) || 0)}
-              className="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 min-h-11 focus:outline-none focus:border-black dark:focus:border-white"
+              className="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-black dark:focus:border-white"
             />
           </div>
         </div>
         <div className="mt-3">
-          <label className="block text-sm font-medium mb-1.5 text-gray-600 dark:text-white/70">{t.topicLabel}</label>
+          <label className="block text-sm font-medium mb-1.5 text-gray-600 dark:text-white/70">Topic / Subject</label>
           <input
             value={topic}
             onChange={(e) => setTopic(e.target.value)}
-            placeholder={t.topicPlaceholder}
-            className="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 min-h-11 focus:outline-none focus:border-black dark:focus:border-white"
+            placeholder="e.g. Organic Chemistry"
+            className="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 focus:outline-none focus:border-black dark:focus:border-white"
           />
         </div>
       </div>
@@ -176,21 +173,21 @@ export default function TestBuilder({ initialPaper, onSave, onCancel, variant }:
       <div className="flex flex-wrap gap-3 mb-6">
         <button
           onClick={addMCQ}
-          className="flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 text-sm font-medium transition"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 text-sm font-medium transition"
         >
-          <ListChecks className="w-4 h-4" /> {t.addMcq}
+          <ListChecks className="w-4 h-4" /> Add MCQ Question
         </button>
         <button
           onClick={addSubjective}
-          className="flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 text-sm font-medium transition"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 text-sm font-medium transition"
         >
-          <PenLine className="w-4 h-4" /> {t.addSubjective}
+          <PenLine className="w-4 h-4" /> Add Subjective Question
         </button>
         <button
           onClick={() => setShowBulkImport(true)}
-          className="flex min-h-11 items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 text-sm font-medium transition"
+          className="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 text-sm font-medium transition"
         >
-          <ClipboardPaste className="w-4 h-4" /> {t.bulkImport}
+          <ClipboardPaste className="w-4 h-4" /> Bulk Import
         </button>
       </div>
 
@@ -198,12 +195,12 @@ export default function TestBuilder({ initialPaper, onSave, onCancel, variant }:
 
       {error && <p className="text-red-500 text-sm mb-4">{error}</p>}
 
-      <div className="flex flex-col-reverse sm:flex-row gap-3">
-        <button onClick={handleSave} className="w-full sm:w-auto min-h-11 px-6 py-3 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white font-semibold transition">
-          {isDaily ? t.saveBank : initialPaper ? t.saveChanges : t.saveTest}
+      <div className="flex gap-3">
+        <button onClick={handleSave} className="px-6 py-3 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white font-semibold transition">
+          {isDaily ? 'Save Question Bank' : initialPaper ? 'Save Changes' : 'Save Test'}
         </button>
-        <button onClick={onCancel} className="w-full sm:w-auto min-h-11 px-6 py-3 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 font-medium transition">
-          {t.cancel}
+        <button onClick={onCancel} className="px-6 py-3 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 font-medium transition">
+          Cancel
         </button>
       </div>
     </div>
@@ -211,7 +208,6 @@ export default function TestBuilder({ initialPaper, onSave, onCancel, variant }:
 }
 
 function BulkImportPanel({ onImport, onClose }: { onImport: (questions: TestQuestion[]) => void; onClose: () => void }) {
-  const t = useTranslation().testBuilder;
   const [text, setText] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const [showExample, setShowExample] = useState(false);
@@ -225,15 +221,15 @@ function BulkImportPanel({ onImport, onClose }: { onImport: (questions: TestQues
   return (
     <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="card rounded-2xl p-5 mb-6">
       <div className="flex items-center justify-between mb-3">
-        <p className="font-semibold">{t.bulkImport}</p>
-        <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10" aria-label={t.closeBulk}>
+        <p className="font-semibold">Bulk Import</p>
+        <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10" aria-label="Close bulk import">
           <X className="w-4 h-4" />
         </button>
       </div>
       <p className="text-sm text-gray-500 dark:text-white/60 mb-3">
-        {t.bulkHintBefore}<code className="px-1 py-0.5 rounded bg-gray-200 dark:bg-white/10">---</code>{t.bulkHintAfter}{' '}
+        Paste as many questions as you want, one after another, separated by a line with just <code className="px-1 py-0.5 rounded bg-gray-200 dark:bg-white/10">---</code>.{' '}
         <button onClick={() => setShowExample((s) => !s)} className="underline">
-          {showExample ? t.hideExample : t.showExample}
+          {showExample ? 'Hide' : 'Show'} format example
         </button>
       </p>
       {showExample && (
@@ -242,7 +238,7 @@ function BulkImportPanel({ onImport, onClose }: { onImport: (questions: TestQues
       <textarea
         value={text}
         onChange={(e) => setText(e.target.value)}
-        placeholder={t.bulkPlaceholder}
+        placeholder="Paste your questions here..."
         rows={10}
         className="w-full bg-white dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-3 mb-3 font-mono text-sm resize-none focus:outline-none focus:border-black dark:focus:border-white"
       />
@@ -255,10 +251,10 @@ function BulkImportPanel({ onImport, onClose }: { onImport: (questions: TestQues
       )}
       <div className="flex gap-3">
         <button onClick={handleImport} disabled={!text.trim()} className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white disabled:opacity-30 text-sm font-semibold transition">
-          {t.importQuestions}
+          Import Questions
         </button>
         <button onClick={onClose} className="px-5 py-2.5 rounded-xl border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 text-sm font-medium transition">
-          {t.cancel}
+          Cancel
         </button>
       </div>
     </motion.div>
@@ -280,7 +276,6 @@ function QuestionCard({
   onRemove: () => void;
   onMove: (dir: -1 | 1) => void;
 }) {
-  const t = useTranslation().testBuilder;
   return (
     <motion.div
       initial={{ opacity: 0, y: 8 }}
@@ -289,16 +284,16 @@ function QuestionCard({
     >
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs font-semibold uppercase tracking-wide text-gray-400 dark:text-white/40">
-          Q{index + 1} · {question.type === 'mcq' ? t.mcq : t.subjective}
+          Q{index + 1} · {question.type === 'mcq' ? 'MCQ' : 'Subjective'}
         </span>
         <div className="flex items-center gap-1">
-          <button onClick={() => onMove(-1)} disabled={index === 0} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 disabled:opacity-30" aria-label={t.moveUp}>
+          <button onClick={() => onMove(-1)} disabled={index === 0} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 disabled:opacity-30" aria-label="Move up">
             <ChevronUp className="w-4 h-4" />
           </button>
-          <button onClick={() => onMove(1)} disabled={index === total - 1} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 disabled:opacity-30" aria-label={t.moveDown}>
+          <button onClick={() => onMove(1)} disabled={index === total - 1} className="p-1.5 rounded-lg hover:bg-gray-100 dark:hover:bg-white/10 disabled:opacity-30" aria-label="Move down">
             <ChevronDown className="w-4 h-4" />
           </button>
-          <button onClick={onRemove} className="p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/10 text-red-500" aria-label={t.removeQuestion}>
+          <button onClick={onRemove} className="p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/10 text-red-500" aria-label="Remove question">
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
@@ -307,28 +302,21 @@ function QuestionCard({
       <textarea
         value={question.question}
         onChange={(e) => onChange({ question: e.target.value })}
-        placeholder={t.questionPlaceholder}
+        placeholder="Question text"
         rows={2}
         className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 mb-3 resize-none focus:outline-none focus:border-black dark:focus:border-white"
       />
 
       {question.type === 'mcq' ? (
         <div className="space-y-2 mb-3">
-          <p className="text-xs font-medium text-gray-500 dark:text-white/60">{t.optionsHint}</p>
           {(question as MCQQuestion).options.map((opt, oi) => (
             <div key={oi} className="flex items-center gap-2">
-              <label className={`flex h-10 min-w-[88px] flex-shrink-0 cursor-pointer items-center gap-2 rounded-lg border px-2 transition-colors ${(question as MCQQuestion).correctIndex === oi ? 'border-indigo-400 bg-indigo-50 dark:border-indigo-400/60 dark:bg-indigo-500/10' : 'border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/5'}`}>
-                <input
-                  type="radio"
-                  name={`correct-${question.id}`}
-                  checked={(question as MCQQuestion).correctIndex === oi}
-                  onChange={() => onChange({ correctIndex: oi })}
-                  aria-label={format(t.setCorrectAria, optionLabel(oi))}
-                  className="h-4 w-4 accent-indigo-600"
-                />
-                <span className="text-xs font-semibold">{optionLabel(oi)}</span>
-                <span className="text-[10px] text-gray-500 dark:text-white/50">{(question as MCQQuestion).correctIndex === oi ? t.correct : t.setCorrect}</span>
-              </label>
+              <input
+                type="radio"
+                checked={(question as MCQQuestion).correctIndex === oi}
+                onChange={() => onChange({ correctIndex: oi })}
+                aria-label={`Mark option ${oi + 1} correct`}
+              />
               <input
                 value={opt}
                 onChange={(e) => {
@@ -336,8 +324,7 @@ function QuestionCard({
                   options[oi] = e.target.value;
                   onChange({ options });
                 }}
-                aria-label={format(t.optionAria, optionLabel(oi))}
-                placeholder={format(t.optionPlaceholder, optionLabel(oi))}
+                placeholder={`Option ${optionLabel(oi)}`}
                 className="flex-1 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-black dark:focus:border-white"
               />
               {(question as MCQQuestion).options.length > MIN_OPTIONS && (
@@ -349,7 +336,7 @@ function QuestionCard({
                     onChange({ options, correctIndex });
                   }}
                   className="p-1.5 rounded-lg hover:bg-red-100 dark:hover:bg-red-500/10 text-red-500"
-                  aria-label={format(t.removeOptionAria, optionLabel(oi))}
+                  aria-label={`Remove option ${optionLabel(oi)}`}
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -361,16 +348,16 @@ function QuestionCard({
               onClick={() => onChange({ options: [...(question as MCQQuestion).options, ''] })}
               className="flex items-center gap-1.5 ml-6 px-3 py-1.5 rounded-lg border border-dashed border-gray-300 dark:border-white/20 text-xs font-medium text-gray-500 dark:text-white/60 hover:bg-gray-100 dark:hover:bg-white/10 transition"
             >
-              <Plus className="w-3.5 h-3.5" /> {t.addOption}
+              <Plus className="w-3.5 h-3.5" /> Add option
             </button>
           )}
-          <p className="text-xs text-gray-400 dark:text-white/40 pl-6">{format(t.radioHint, MIN_OPTIONS, MAX_OPTIONS)}</p>
+          <p className="text-xs text-gray-400 dark:text-white/40 pl-6">Select the radio button next to the correct option. {MIN_OPTIONS}–{MAX_OPTIONS} options allowed; empty options are dropped when you save.</p>
         </div>
       ) : (
         <textarea
           value={(question as SubjectiveQuestion).modelAnswer}
           onChange={(e) => onChange({ modelAnswer: e.target.value })}
-          placeholder={t.modelAnswerPlaceholder}
+          placeholder="Model answer (shown to you after you submit, for self-grading)"
           rows={3}
           className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 mb-3 resize-none focus:outline-none focus:border-black dark:focus:border-white"
         />
@@ -379,14 +366,14 @@ function QuestionCard({
       <textarea
         value={question.explanation}
         onChange={(e) => onChange({ explanation: e.target.value })}
-        placeholder={t.explanationPlaceholder}
+        placeholder="Explanation (optional, shown in results)"
         rows={2}
         className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-xl px-4 py-2.5 mb-3 resize-none focus:outline-none focus:border-black dark:focus:border-white text-sm"
       />
 
       <div className="flex items-center gap-4">
         <label className="flex items-center gap-2 text-sm text-gray-500 dark:text-white/60">
-          {t.marks}
+          Marks
           <input
             type="number"
             value={question.marks}
@@ -396,7 +383,7 @@ function QuestionCard({
         </label>
         {question.type === 'mcq' && (
           <label className="flex items-center gap-2 text-sm text-gray-500 dark:text-white/60">
-            {t.negativeMarks}
+            Negative marks
             <input
               type="number"
               value={(question as MCQQuestion).negativeMarks}

@@ -7,7 +7,7 @@
   },
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|data/|sw\\.js$|precache-manifest\\.json$).*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ],

@@ -84,24 +84,6 @@ export interface TranslationShape {
       ];
     };
     home: {
-      /** Home screen ("learning map") copy. Placeholders: {0}, {1}. */
-      hub: {
-        eyebrow: string; mapTitle: string; noGoal: string; streakChip: string;
-        continueEyebrow: string; continueTitle: string; continueWithGoal: string; continueEmpty: string;
-        resumeVideo: string; resumeRevision: string; resumeTest: string; resumeCta: string; stoppedAt: string; resumeRevisionDetail: string; resumeTestDetail: string; resumeNote: string; resumeNoteDetail: string;
-        progressLabel: string; topicsProgress: string;
-        consistencyTitle: string; consistencyRange: string; dayStreakLabel: string; less: string; more: string;
-        actions: { revision: string; tests: string; mentor: string; review: string; practice: string; ask: string; dueCount: string };
-        nextStep: { label: string; setupProfile: string; chooseGoal: string; overdue: string; due: string; openRoadmap: string };
-        space: { eyebrow: string; hint: string; show: string; hide: string; emptyTitle: string; emptyBody: string; restore: string; coreStages: string; nextStep: string; yourNextStep: string; coreStage: string };
-        student: string; youAreHere: string; learningGoal: string; startsWithCuriosity: string;
-        legend: { student: string; engines: string; actions: string };
-        moreMenu: { button: string; searchPlaceholder: string; noMatch: string };
-        customize: { button: string; title: string; body: string; close: string; onMap: string; add: string; reset: string; done: string };
-        footer: { goalOne: string; goalMany: string; profileReady: string; profileMissing: string };
-        engines: Record<'know' | 'plan' | 'learn' | 'retain' | 'prove' | 'research' | 'dictionary' | 'currentAffairs', { title: string; subtitle: string }>;
-        tools: Record<'profile' | 'roadmap' | 'videos' | 'notes' | 'mentor' | 'revision' | 'test' | 'progress' | 'research' | 'dictionary' | 'currentAffairs', { label: string; detail: string }>;
-      };
       revisionBanner: { overdueTitle: string; dueTitle: string; subtitle: string }; // overdueTitle: "{0} ... {1}", dueTitle: "{0}"
       learnerFallback: string;
       statsCards: {
@@ -307,99 +289,6 @@ export interface TranslationShape {
     errors: { noneAnalyzed: string };
   };
   revisionTasks: { day1: string; day3: string; day7: string; day15: string; day30: string; day60: string; fallback: string };
-  testScreen: {
-    title: string;
-    subtitle: string;
-    list: {
-      dailyTitle: string;
-      dailyEmpty: string;
-      dailyPending: string;
-      dailyReady: string;
-      dailyDone: string;
-      open: string;
-      officialTests: string;
-      myTests: string;
-      createNew: string;
-      noTestsYet: string;
-      questionsOne: string;
-      questionsMany: string;
-      minutes: string;
-      noTimer: string;
-      live: string;
-      runLive: string;
-      takeTest: string;
-      editTest: string;
-      deleteTest: string;
-      pastAttempts: string;
-    };
-    instructions: {
-      duration: string;
-      noLimit: string;
-      totalMarks: string;
-      mcq: string;
-      subjective: string;
-      legendTitle: string;
-      notVisited: string;
-      notAnswered: string;
-      answered: string;
-      marked: string;
-      answeredMarked: string;
-      start: string;
-      back: string;
-    };
-    taking: {
-      questionOf: string;
-      submit: string;
-      multipleChoice: string;
-      shortAnswer: string;
-      marksPlain: string;
-      marksNegative: string;
-      answerPlaceholder: string;
-      clear: string;
-      markNext: string;
-      saveNext: string;
-      previous: string;
-      palette: string;
-      answeredCount: string;
-      statQuestions: string;
-      statAnswered: string;
-      statMarked: string;
-      statSkipped: string;
-      paletteAria: string;
-      statusAria: {
-        notVisited: string;
-        notAnswered: string;
-        answered: string;
-        marked: string;
-        answeredMarked: string;
-      };
-    };
-    results: {
-      summary: string;
-      pendingOne: string;
-      pendingMany: string;
-      downloadPdf: string;
-      backToTests: string;
-      questionPrefix: string;
-      correctTag: string;
-      yourAnswerTag: string;
-      yourAnswer: string;
-      leftBlank: string;
-      modelAnswer: string;
-      gotRight: string;
-      gotWrong: string;
-      why: string;
-    };
-    confirm: {
-      unanswered: string;
-      submitNow: string;
-      submit: string;
-      keepWorking: string;
-      deleteMessage: string;
-      delete: string;
-      cancel: string;
-    };
-  };
   roadmap: {
     header: { title: string; subtitle: string };
     goalTabs: {
@@ -430,30 +319,10 @@ export interface TranslationShape {
       timeLimitLabel: string;
       deadlineLabel: string;
       generateFailed: string;
-      customizeSummary: string;
-      customizeOptional: string;
-      hoursPerWeek: string; // "{0}" = hours
-      hoursMin: string; // "{0}" = hours
-      hoursMax: string; // "{0}" = hours
-      unitDay: string;
-      unitWeek: string;
-      unitMonth: string;
     };
-    dismissLabel: string;
-    examWeightageTitle: string;
     statusLabels: { mastered: string; completed: string; learning: string; locked: string };
     examWeightage: Record<'high' | 'medium' | 'low', string>;
     step: string; // "{0}" = step number
-    journey: {
-      nextUp: string;
-      openStep: string;
-      journeyTitle: string;
-      completedTitle: string;
-      nextUnlocked: string; // "{0}" = next topic title
-      allComplete: string;
-      showAll: string; // "{0}" = total step count
-      showLess: string;
-    };
     topicModal: {
       overviewTab: string;
       whyTab: string;
@@ -472,8 +341,7 @@ export interface TranslationShape {
   revision: {
     header: { title: string; subtitle: string };
     stats: { dueToday: string; overdue: string; mastered: string; retention: string };
-    recall: { accuracy: string; trendTitle: string; trendHint: string; noRatings: string; trendTooltip: string; prompt: string; forgot: string; partial: string; remembered: string };
-    filters: { all: string; needsReview: string; dueToday: string; overdue: string; upcoming: string; mastered: string };
+    filters: { all: string; dueToday: string; overdue: string; upcoming: string; mastered: string };
     difficultyLabels: { easy: string; medium: string; hard: string };
     card: {
       day: string;
@@ -489,13 +357,9 @@ export interface TranslationShape {
       noRevisionBody: string;
       allCaughtUpTitle: string;
       allCaughtUpBody: string;
-      earnedBreakTitle: string;
-      earnedBreakBody: string;
-      earnedBreakCta: string;
     };
   };
   notebook: {
-    loading: string;
     tabNotebook: string;
     tabAi: string;
     ai: Record<string, string>;
@@ -892,39 +756,13 @@ export interface TranslationShape {
   };
   progress: {
     header: { title: string; subtitle: string };
-    stats: { completion: string; streak: string; totalStudyTime: string; retention: string };
+    stats: { completion: string; streak: string; totalWatchTime: string; retention: string };
     completionBar: { topicsDone: string; inProgress: string }; // "{0}/{1}" and "{0}"
     emptyState: { title: string; body: string };
-    timeTracking: { title: string; last7Days: string; minutesTitle: string }; // "{0}" = minutes
-    masteryHeatmap: { title: string; legendWeak: string; legendOk: string; legendStrong: string; aria: string; estimated: string; observed: string; testAcc: string }; // aria "{0}: {1}%"; observed "{0}" ratings; testAcc "{0}%", "{1}" tests
+    timeTracking: { title: string; last7Days: string }; // "{0}" = minutes
+    masteryHeatmap: { title: string; legendWeak: string; legendOk: string; legendStrong: string };
     retentionDetail: { title: string; dueToday: string; overdue: string; mastered: string };
-    weakAreas: { title: string; noneFound: string; progressEstimate: string; recallCount: string }; // recallCount "{0}"
-  };
-  dictionary: {
-    subtitle: string;
-    searchPlaceholder: string;
-    searchAria: string;
-    loading: string;
-    loadError: string;
-    retry: string;
-    recent: string;
-    searching: string;
-    noEntry: string;
-    hindi: string;
-    sanskrit: string;
-    discoveryTitle: string;
-    discoverySubtitle: string;
-    surpriseMe: string;
-    pronunciation: string;
-    explore: string;
-    searchError: string;
-    meanings: string;
-    forms: string;
-    suggestionsAria: string;
-    noSanskrit: string;
-    sanskritSourceApte: string;
-    sanskritSourceMonier: string;
-    sanskritSourceApprox: string;
+    weakAreas: { title: string; noneFound: string };
   };
   research: {
     header: { title: string; subtitle: string };
@@ -932,8 +770,6 @@ export interface TranslationShape {
     searchCta: string;
     notGroundedNote: string;
     genericError: string;
-    noResults: string;
-    mapAria: string;
     embedded: { title: string; hint: string };
     closeAria: string;
     emptyState: { title: string; subtitle: string };
@@ -941,6 +777,8 @@ export interface TranslationShape {
   currentAffairs: {
     title: string;
     subtitle: string;
+    streak: string; // "{0}-day streak"
+    previousDays: string;
     today: string;
     loading: string;
     retry: string;
@@ -948,15 +786,14 @@ export interface TranslationShape {
     tabs: { all: string; national: string; international: string; economy: string; sports: string; scitech: string };
     sourceLabel: string;
     aiNote: string;
-    reader: { articleView: string; fallback: string; openOriginal: string; unavailable: string; kicker: string; close: string };
-    savedLabel: string;
-    noSaved: string;
-    genericError: string;
-    openingDigest: string;
-    read: string;
-    readInApp: string;
-    save: string;
-    removeSaved: string;
+    quizTitle: string;
+    quizSubtitle: string;
+    correct: string;
+    wrong: string;
+    scoreLine: string; // "You scored {0} / {1}"
+    streakDone: string;
+    mistakesTitle: string;
+    correctAnswerLabel: string;
   };
   channelDigest: {
     switchNews: string;
@@ -981,328 +818,6 @@ export interface TranslationShape {
     watch: string;
     tabs: { all: string; national: string; international: string; economy: string; sports: string; scitech: string; other: string };
     aiNote: string;
-  };
-  recallCheck: {
-    title: string;
-    hint: string;
-    placeholder: string;
-    doneNext: string;
-    skip: string;
-  };
-  dailyHabit: {
-    title: string;
-    niceOne: string;
-    done: string;
-    notToday: string;
-  };
-  welcomeBack: {
-    title: string;
-    nextTopic: string;
-    noTopic: string;
-    startRevision: string;
-    openRoadmap: string;
-    notNow: string;
-  };
-  pagePlaceholder: {
-    comingSoon: string;
-    beta: string;
-    active: string;
-    underConstruction: string;
-    underConstructionBody: string;
-  };
-  growthEdgesCard: {
-    title: string;
-    needPersonality: string;
-    none: string;
-    intro: string;
-    evidenceActivity: string;
-    evidenceTests: string;
-    tryLabel: string;
-  };
-  reviewSession: {
-    inputPlaceholder: string;
-    send: string;
-    howWell: string;
-    tryLater: string;
-    done: string;
-    quizFailed: string;
-    errorPrefix: string;
-  };
-  shortsBank: {
-    title: string;
-    back: string;
-    inBank: string;
-    earnedToday: string;
-    skipsToday: string;
-    minutes: string;
-    totalSkips: string;
-    savedTitle: string;
-    savedHint: string;
-    nothingSaved: string;
-    shortFallback: string;
-    watch: string;
-    remove: string;
-    bankEmpty: string;
-    paidFromBank: string;
-    done: string;
-  };
-  breakFeed: {
-    title: string;
-    backToVideo: string;
-    loading: string;
-    noShorts: string;
-    previous: string;
-    next: string;
-    timeline: string;
-    timeUp: string;
-    waiting: string;
-    spend: string;
-    earnMore: string;
-  };
-  dailyTest: {
-    queueHintBefore: string;
-    saveBank: string;
-    queueHintAfter: string;
-    bankFull: string;
-    bankSaved: string;
-    bankSavedQueued: string;
-    processedErr: string;
-    processedPartial: string;
-    needAnswers: string;
-    noneReady: string;
-    prepareFailed: string;
-    restored: string;
-    badBackup: string;
-    confirmReset: string;
-    backToTests: string;
-    title: string;
-    intro: string;
-    startTitle: string;
-    startBody: string;
-    addQuestions: string;
-    doneTitle: string;
-    doneBody: string;
-    statusMissed: string;
-    statusReady: string;
-    statusPrepare: string;
-    statusToday: string;
-    pendingLine: string;
-    minutesSuffix: string;
-    noTimer: string;
-    sameQuestions: string;
-    readyLine: string;
-    upTo: string;
-    preparing: string;
-    startToday: string;
-    settings: string;
-    perDay: string;
-    minPerQ: string;
-    settingsNote: string;
-    progress: string;
-    progressLine1: string;
-    progressLine2: string;
-    wrongLine: string;
-    editBank: string;
-    backup: string;
-    restore: string;
-    reset: string;
-    footerBefore: string;
-    footerMid: string;
-    footerAfter: string;
-  };
-  testBuilder: {
-    errTitle: string;
-    errTopic: string;
-    errNoQuestions: string;
-    errEmpty: string;
-    errOptions: string;
-    errCorrect: string;
-    errModel: string;
-    titleLabel: string;
-    titlePlaceholder: string;
-    durationLabel: string;
-    topicLabel: string;
-    topicPlaceholder: string;
-    addMcq: string;
-    addSubjective: string;
-    bulkImport: string;
-    saveBank: string;
-    saveChanges: string;
-    saveTest: string;
-    cancel: string;
-    closeBulk: string;
-    bulkHintBefore: string;
-    bulkHintAfter: string;
-    hideExample: string;
-    showExample: string;
-    bulkPlaceholder: string;
-    importQuestions: string;
-    mcq: string;
-    subjective: string;
-    moveUp: string;
-    moveDown: string;
-    removeQuestion: string;
-    questionPlaceholder: string;
-    optionsHint: string;
-    setCorrectAria: string;
-    correct: string;
-    setCorrect: string;
-    optionAria: string;
-    optionPlaceholder: string;
-    removeOptionAria: string;
-    addOption: string;
-    radioHint: string;
-    modelAnswerPlaceholder: string;
-    explanationPlaceholder: string;
-    marks: string;
-    negativeMarks: string;
-  };
-  liveJoin: {
-    errNotAllowed: string;
-    errOtherDevice: string;
-    errJoin: string;
-    errName: string;
-    errPhone: string;
-    errStart: string;
-    unanswered: string;
-    submitNow: string;
-    loading: string;
-    notFound: string;
-    checkCode: string;
-    noCode: string;
-    submitted: string;
-    alreadyRecorded: string;
-    recorded: string;
-    rankingNote: string;
-    makeOwn: string;
-    alreadyEnded: string;
-    liveTest: string;
-    questionsCount: string;
-    questionsMinutes: string;
-    namePlaceholder: string;
-    phonePlaceholder: string;
-    joining: string;
-    joinTest: string;
-    hostClosed: string;
-    ready: string;
-    timerStarts: string;
-    noTimer: string;
-    onlyOnce: string;
-    keepOpen: string;
-    starting: string;
-    startTest: string;
-    hostEnded: string;
-    loadingTest: string;
-    sending: string;
-    sendFailed: string;
-    retry: string;
-    submit: string;
-    keepWorking: string;
-  };
-  liveHost: {
-    errKey: string;
-    errCreate: string;
-    errEnd: string;
-    confirmTaking: string;
-    confirmNotTaken: string;
-    confirmEnd: string;
-    back: string;
-    title: string;
-    intro: string;
-    loading: string;
-    loadingSession: string;
-    willUse: string;
-    timerAll: string;
-    noTimerEnd: string;
-    leftOut: string;
-    creating: string;
-    create: string;
-    noGradable: string;
-    live: string;
-    joinCode: string;
-    copyCode: string;
-    joinLink: string;
-    copyLink: string;
-    timerEach: string;
-    noTimerEach: string;
-    onList: string;
-    takingNow: string;
-    submitted: string;
-    endShow: string;
-    calculating: string;
-    enrolled: string;
-    topScore: string;
-    downloadPdf: string;
-    rank: string;
-    name: string;
-    phone: string;
-    marks: string;
-    time: string;
-    notSubmitted: string;
-    newSession: string;
-    noValid: string;
-    typeFirst: string;
-    added: string;
-    addedInvalid: string;
-    errSaveNumbers: string;
-    allowedTitle: string;
-    allowedHint: string;
-    numbersPlaceholder: string;
-    adding: string;
-    addNumbers: string;
-    statusSubmitted: string;
-    statusJoined: string;
-    statusNotJoined: string;
-    unlockTitle: string;
-    removeTitle: string;
-  };
-  focusPlayer: {
-    errLoad: string;
-    errNone: string;
-    errGeneric: string;
-    skippedEarn: string;
-    skippedFull: string;
-    breakTitle: string;
-    breakBody: string;
-    startShorts: string;
-    skip: string;
-    approaching: string;
-    back: string;
-    timelineLoading: string;
-    timelineNone: string;
-    reason: string;
-    nowTeaching: string;
-    addNote: string;
-    hideConcepts: string;
-    allConcepts: string;
-    addAll: string;
-    myNotes: string;
-    addTime: string;
-    notesPlaceholder: string;
-    savedAuto: string;
-    title: string;
-    subtitle: string;
-    close: string;
-    topicPlaceholder: string;
-    langAny: string;
-    langHi: string;
-    langEn: string;
-    finding: string;
-    showMe: string;
-    yourBank: string;
-    minutes: string;
-    skippedToday: string;
-    savedOpen: string;
-    locked: string;
-    lockedNote: string;
-    breakEvery: string;
-    noBreaks: string;
-    minOfFocus: string;
-    eachBreak: string;
-    chooseOnce: string;
-    pickAtLeast: string;
-    pickUpTo: string;
-    pickN: string;
   };
 }
 
@@ -1367,7 +882,7 @@ export const translations: Record<Locale, TranslationShape> = {
           icon: '',
           title: '8. Progress',
           description:
-            'Real numbers from your real activity — completion %, streak, study time, retention, and a mastery heatmap that shows exactly where you\'re weak.',
+            'Real numbers from your real activity — completion %, streak, watch time, retention, and a mastery heatmap that shows exactly where you\'re weak.',
         },
         {
           icon: '',
@@ -1496,66 +1011,6 @@ export const translations: Record<Locale, TranslationShape> = {
           overdueTitle: '{0} topics need revision — {1} overdue!',
           dueTitle: '{0} topics to revise today',
           subtitle: "Don't forget — do it now",
-        },
-        hub: {
-          eyebrow: 'Personal learning network',
-          mapTitle: 'Your learning map',
-          noGoal: 'Choose a learning goal',
-          streakChip: '{0} day streak',
-          continueEyebrow: 'Pick up where you left off',
-          continueTitle: 'Continue learning',
-          continueWithGoal: 'Continue with {0}',
-          continueEmpty: 'Choose a goal and build your first learning path',
-          resumeVideo: 'Resume video',
-          resumeRevision: 'Resume revision',
-          resumeTest: 'Resume test',
-          resumeCta: 'Resume',
-          stoppedAt: 'Stopped at {0}',
-          resumeRevisionDetail: 'Same card, right where you left',
-          resumeTestDetail: 'Your answers are saved',
-          resumeNote: 'Resume note',
-          resumeNoteDetail: 'Same note, right where you left',
-          progressLabel: 'Roadmap progress',
-          topicsProgress: '{0} of {1} topics',
-          consistencyTitle: 'Consistency',
-          consistencyRange: 'Last {0} weeks',
-          dayStreakLabel: 'day streak',
-          less: 'Less',
-          more: 'More',
-          actions: { revision: 'Revision', tests: 'Tests', mentor: 'AI Mentor', review: 'Review', practice: 'Practice', ask: 'Ask', dueCount: '{0} due' },
-          nextStep: { label: 'Suggested next step', setupProfile: 'Set up your learning profile', chooseGoal: 'Choose a learning goal', overdue: '{0} overdue topics to revise', due: '{0} topics ready for revision', openRoadmap: 'Open your learning roadmap' },
-          space: { eyebrow: 'Your learning space', hint: 'Your complete learning journey', show: 'Explore learning map', hide: 'Hide learning map', emptyTitle: 'Your map is empty', emptyBody: 'Restore the learning engines to continue.', restore: 'Restore learning engines', coreStages: '5 core stages', nextStep: 'Next step', yourNextStep: 'Your next step', coreStage: 'Core stage' },
-          student: 'Student',
-          youAreHere: 'You are here',
-          learningGoal: 'Learning {0}',
-          startsWithCuriosity: 'Starts with curiosity',
-          legend: { student: 'Student', engines: 'Learning engines', actions: 'Actions' },
-          moreMenu: { button: 'More', searchPlaceholder: 'Search personal tools...', noMatch: 'No matching personal tools found.' },
-          customize: { button: 'Customize map', title: 'Customize your learning map', body: 'Keep the engines you use most. Your map saves locally and syncs when available.', close: 'Close', onMap: 'On map', add: 'Add', reset: 'Reset default', done: 'Done' },
-          footer: { goalOne: '{0} active goal', goalMany: '{0} active goals', profileReady: 'Profile ready', profileMissing: 'Profile not set up' },
-          engines: {
-            know: { title: 'Know Me', subtitle: 'Understand how you learn' },
-            plan: { title: 'Plan', subtitle: 'Build a clear direction' },
-            learn: { title: 'Learn', subtitle: 'Turn plans into progress' },
-            retain: { title: 'Retain', subtitle: 'Make learning last' },
-            prove: { title: 'Prove', subtitle: 'See what you can do' },
-            research: { title: 'Research', subtitle: 'Explore new ideas' },
-            dictionary: { title: 'Dictionary', subtitle: 'Look up concepts' },
-            currentAffairs: { title: 'Current Affairs', subtitle: 'Stay informed' },
-          },
-          tools: {
-            profile: { label: 'Mind blueprint', detail: 'Learning profile' },
-            roadmap: { label: 'Learning roadmap', detail: 'Your next topics' },
-            videos: { label: 'Video intelligence', detail: 'Learn with focus' },
-            notes: { label: 'Notes workspace', detail: 'Capture your thinking' },
-            mentor: { label: 'AI Mentor', detail: 'Ask and explore' },
-            revision: { label: 'Revision room', detail: 'Recall and review' },
-            test: { label: 'Tests and practice', detail: 'Check understanding' },
-            progress: { label: 'Growth and progress', detail: 'See your progress' },
-            research: { label: 'Research workspace', detail: 'Explore ideas and sources' },
-            dictionary: { label: 'Open dictionary', detail: 'Find meanings and concepts' },
-            currentAffairs: { label: 'Current affairs', detail: 'Read latest updates' },
-          },
         },
         learnerFallback: 'Learner',
         statsCards: {
@@ -2057,99 +1512,6 @@ export const translations: Record<Locale, TranslationShape> = {
       day60: 'Final recall check — explain it fully without looking',
       fallback: 'Revise this topic',
     },
-    testScreen: {
-      title: 'Tests',
-      subtitle: 'Take official tests, or build your own for practice.',
-      list: {
-        dailyTitle: 'Daily Test',
-        dailyEmpty: 'Set up once — a new test every day',
-        dailyPending: 'Today\'s test is waiting',
-        dailyReady: 'Today\'s test is ready',
-        dailyDone: 'Done for today',
-        open: 'Open',
-        officialTests: 'Official tests',
-        myTests: 'My tests',
-        createNew: 'Create New Test',
-        noTestsYet: 'You haven\'t created any tests yet — add your own questions above.',
-        questionsOne: '{0} question',
-        questionsMany: '{0} questions',
-        minutes: '{0} min',
-        noTimer: 'no timer',
-        live: 'Live',
-        runLive: 'Run live',
-        takeTest: 'Take Test',
-        editTest: 'Edit test',
-        deleteTest: 'Delete test',
-        pastAttempts: 'Past attempts',
-      },
-      instructions: {
-        duration: 'Duration',
-        noLimit: 'No limit',
-        totalMarks: 'Total marks',
-        mcq: 'MCQ questions',
-        subjective: 'Subjective questions',
-        legendTitle: 'Question palette legend',
-        notVisited: 'Not visited yet',
-        notAnswered: 'Visited, not answered',
-        answered: 'Answered',
-        marked: 'Marked for review (not scored)',
-        answeredMarked: 'Answered & marked for review (scored)',
-        start: 'Start Test',
-        back: 'Back',
-      },
-      taking: {
-        questionOf: 'Question {0} of {1}',
-        submit: 'Submit Test',
-        multipleChoice: 'Multiple Choice',
-        shortAnswer: 'Short Answer',
-        marksPlain: '+{0} marks',
-        marksNegative: '+{0} / -{1} marks',
-        answerPlaceholder: 'Type your answer here...',
-        clear: 'Clear Response',
-        markNext: 'Mark for Review & Next',
-        saveNext: 'Save & Next',
-        previous: 'Previous',
-        palette: 'Question Palette',
-        answeredCount: '{0}/{1} answered',
-        statQuestions: 'Questions',
-        statAnswered: 'Answered',
-        statMarked: 'Marked',
-        statSkipped: 'Skipped',
-        paletteAria: 'Question {0}: {1}',
-        statusAria: {
-          notVisited: 'Not visited',
-          notAnswered: 'Visited, not answered',
-          answered: 'Answered',
-          marked: 'Marked for review, not answered',
-          answeredMarked: 'Answered and marked for review',
-        },
-      },
-      results: {
-        summary: '{0}% · {1} correct',
-        pendingOne: '{0} subjective answer awaiting grading',
-        pendingMany: '{0} subjective answers awaiting grading',
-        downloadPdf: 'Download PDF',
-        backToTests: 'Back to Tests',
-        questionPrefix: 'Q{0}.',
-        correctTag: '(correct)',
-        yourAnswerTag: '(your answer)',
-        yourAnswer: 'Your answer: ',
-        leftBlank: 'left blank',
-        modelAnswer: 'Model answer: ',
-        gotRight: 'I got this right',
-        gotWrong: 'I got this wrong',
-        why: 'Why: ',
-      },
-      confirm: {
-        unanswered: '{0} question(s) unanswered. Submit anyway?',
-        submitNow: 'Submit the test now?',
-        submit: 'Submit',
-        keepWorking: 'Keep working',
-        deleteMessage: 'Delete this test? This cannot be undone.',
-        delete: 'Delete',
-        cancel: 'Cancel',
-      },
-    },
     roadmap: {
       header: { title: 'Your Roadmap', subtitle: 'Foundation-first order — follow it for best results' },
       goalTabs: {
@@ -2180,30 +1542,10 @@ export const translations: Record<Locale, TranslationShape> = {
         timeLimitLabel: 'Time limit',
         deadlineLabel: 'Deadline',
         generateFailed: "Couldn't generate the roadmap — try again.",
-        customizeSummary: 'Customize time and exam',
-        customizeOptional: '(optional)',
-        hoursPerWeek: '{0} hrs/week',
-        hoursMin: '{0} hr',
-        hoursMax: '{0} hrs',
-        unitDay: 'Day',
-        unitWeek: 'Week',
-        unitMonth: 'Month',
       },
-      dismissLabel: 'Dismiss completion message',
-      examWeightageTitle: 'Exam weightage',
       statusLabels: { mastered: 'Mastered', completed: 'Done', learning: 'In Progress', locked: 'Locked' },
       examWeightage: { high: 'High weightage', medium: 'Medium weightage', low: 'Low weightage' },
       step: 'STEP {0}',
-      journey: {
-        nextUp: 'YOUR NEXT STEP',
-        openStep: 'Open this step',
-        journeyTitle: 'Your learning journey',
-        completedTitle: 'Step completed',
-        nextUnlocked: 'Next up: {0}',
-        allComplete: 'You have completed this learning journey.',
-        showAll: 'View all {0} steps',
-        showLess: 'Show only the current step',
-      },
       topicModal: {
         overviewTab: 'Overview',
         whyTab: 'Why',
@@ -2227,8 +1569,7 @@ export const translations: Record<Locale, TranslationShape> = {
     revision: {
       header: { title: 'Revision', subtitle: 'Comes back to you on a schedule — 1, 3, 7, 15, 30, 60 days' },
       stats: { dueToday: 'Due Today', overdue: 'Overdue', mastered: 'Mastered', retention: 'Retention' },
-      recall: { accuracy: 'Recall accuracy', trendTitle: '7-day recall trend', trendHint: 'Based on your ratings', noRatings: 'No ratings', trendTooltip: '{0}% recall accuracy · {1} rating(s)', prompt: 'How well did you remember it?', forgot: 'Forgot', partial: 'Some of it', remembered: 'Remembered' },
-      filters: { all: 'All', needsReview: 'Needs review', dueToday: 'Due Today', overdue: 'Overdue', upcoming: 'Upcoming', mastered: 'Mastered' },
+      filters: { all: 'All', dueToday: 'Due Today', overdue: 'Overdue', upcoming: 'Upcoming', mastered: 'Mastered' },
       difficultyLabels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
       card: {
         day: 'Day',
@@ -2244,13 +1585,9 @@ export const translations: Record<Locale, TranslationShape> = {
         noRevisionBody: 'Start a topic on your roadmap or watch a video — a revision schedule will build itself here.',
         allCaughtUpTitle: 'All caught up!',
         allCaughtUpBody: 'No items in this category right now.',
-        earnedBreakTitle: 'Revision done. You earned a break.',
-        earnedBreakBody: 'Take 2 minutes of Shorts from your chosen interests, then back to learning.',
-        earnedBreakCta: 'Start 2-minute break',
       },
     },
     notebook: {
-      loading: "Opening your learning workspace…",
       tabNotebook: "My notebook",
       tabAi: "AI notes",
       ai: {
@@ -3014,7 +2351,7 @@ export const translations: Record<Locale, TranslationShape> = {
         { icon: '', label: 'Real analogy', prompt: 'Give me a real-world analogy' },
         { icon: '', label: 'Quiz me', prompt: 'Generate a quiz on this topic' },
         { icon: '', label: 'Project idea', prompt: 'Suggest a mini project' },
-        { icon: '', label: "I'm stuck", prompt: 'I am stuck. Find the smallest missing prerequisite, explain it simply, then ask me one quick check question.' },
+        { icon: '', label: 'Find mistake', prompt: 'What are common mistakes?' },
       ],
       youLabel: 'You',
       mentorLabel: 'Mentor',
@@ -3037,43 +2374,17 @@ export const translations: Record<Locale, TranslationShape> = {
       },
     },
     progress: {
-      header: { title: 'Progress', subtitle: 'Your real stats — streak, study time, weak spots' },
-      stats: { completion: 'Completion', streak: 'Streak', totalStudyTime: 'Total Study Time', retention: 'Retention' },
+      header: { title: 'Progress', subtitle: 'Your real stats — streak, watch time, weak spots' },
+      stats: { completion: 'Completion', streak: 'Streak', totalWatchTime: 'Total Watch Time', retention: 'Retention' },
       completionBar: { topicsDone: '{0}/{1} topics done', inProgress: '{0} in progress' },
       emptyState: {
         title: 'Nothing to track yet',
         body: 'Start a topic from your roadmap — progress will start showing up here automatically.',
       },
-      timeTracking: { title: 'Time Tracking', last7Days: 'Last 7 days: {0} min', minutesTitle: '{0} min' },
-      masteryHeatmap: { title: 'Mastery Heatmap', legendWeak: 'Weak', legendOk: 'OK', legendStrong: 'Strong', aria: '{0}: {1}% mastery', estimated: 'estimated from progress', observed: 'observed recall from {0} rating(s)', testAcc: 'test accuracy {0}% from {1} recent test(s)' },
+      timeTracking: { title: 'Time Tracking', last7Days: 'Last 7 days: {0} min' },
+      masteryHeatmap: { title: 'Mastery Heatmap', legendWeak: 'Weak', legendOk: 'OK', legendStrong: 'Strong' },
       retentionDetail: { title: 'Retention', dueToday: 'Due Today', overdue: 'Overdue', mastered: 'Mastered' },
-      weakAreas: { title: 'Weak Areas', noneFound: 'No weak topics found — everything is going well.', progressEstimate: 'Progress estimate', recallCount: 'Recall · {0}' },
-    },
-    dictionary: {
-      subtitle: 'Find meanings, pronunciation and related language roots.',
-      searchPlaceholder: 'Search an English word…',
-      searchAria: 'Search dictionary',
-      loading: 'Loading dictionary…',
-      loadError: "Couldn't load the dictionary. Check your connection and try again.",
-      retry: 'Retry',
-      recent: 'Recent',
-      searching: 'Searching…',
-      noEntry: 'No entry found for "{0}". Try another spelling.',
-      hindi: 'Hindi',
-      sanskrit: 'Sanskrit',
-      discoveryTitle: 'Discover a word',
-      discoverySubtitle: 'A few words from the dictionary, ready to explore.',
-      surpriseMe: 'Surprise me',
-      pronunciation: 'Play pronunciation',
-      explore: 'Explore',
-      searchError: 'The word could not be loaded. Please try again.',
-      meanings: 'Meanings',
-      forms: 'Other forms',
-      suggestionsAria: 'Word suggestions',
-      noSanskrit: "No Sanskrit equivalent found — modern words often have none in classical Sanskrit.",
-      sanskritSourceApte: "From Apte's Student's English–Sanskrit Dictionary (1920).",
-      sanskritSourceMonier: "From Monier-Williams' English–Sanskrit Dictionary (1851) — older and less precise, verify before relying on it.",
-      sanskritSourceApprox: 'Approximate: matched through the Hindi meaning, so a rare unrelated word is possible.',
+      weakAreas: { title: 'Weak Areas', noneFound: 'No weak topics found — everything is going well.' },
     },
     research: {
       header: { title: 'Research', subtitle: 'Search any topic — from the internet, for deeper reading' },
@@ -3082,8 +2393,6 @@ export const translations: Record<Locale, TranslationShape> = {
       notGroundedNote:
         "Couldn't find a live search source this time — the answer below is from general knowledge, double-check it for anything current",
       genericError: 'Research failed',
-      noResults: "No results found. Try a different search phrase.",
-      mapAria: "Map of the sources for this search",
       embedded: { title: 'Research (alongside the video)', hint: 'Search for anything — the video keeps playing.' },
       closeAria: 'Close research panel',
       emptyState: { title: 'Search any topic', subtitle: 'You can also open this alongside a video — from the Videos page' },
@@ -3091,6 +2400,8 @@ export const translations: Record<Locale, TranslationShape> = {
     currentAffairs: {
       title: 'Current Affairs',
       subtitle: "Today's key news for competitive exams, in short points",
+      streak: '{0}-day streak',
+      previousDays: 'Previous days',
       today: 'Today',
       loading: "Preparing today's Current Affairs…",
       retry: 'Try again',
@@ -3098,15 +2409,14 @@ export const translations: Record<Locale, TranslationShape> = {
       tabs: { all: 'All', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech' },
       sourceLabel: 'Source',
       aiNote: 'Summarised from public news by AI. For anything important, check the original source.',
-      reader: { articleView: 'Article view', fallback: 'Some publishers block in-app viewing. If the article does not appear, open the original page.', openOriginal: 'Open original article', unavailable: 'Original article link is unavailable.', kicker: 'Learning OS · News reader', close: 'Close reader' },
-      savedLabel: 'Saved',
-      noSaved: 'No saved points yet',
-      genericError: 'Something went wrong',
-      openingDigest: 'Opening your channel digest…',
-      read: 'Read',
-      readInApp: 'Read in Learning OS',
-      save: 'Save',
-      removeSaved: 'Remove from saved',
+      quizTitle: 'Quick quiz',
+      quizSubtitle: '5 questions from today\'s points',
+      correct: 'Correct!',
+      wrong: 'Not quite.',
+      scoreLine: 'You scored {0} / {1}',
+      streakDone: "Today's Current Affairs done",
+      mistakesTitle: 'Questions you missed',
+      correctAnswerLabel: 'Correct answer',
     },
     channelDigest: {
       switchNews: 'Newspapers',
@@ -3131,328 +2441,6 @@ export const translations: Record<Locale, TranslationShape> = {
       watch: 'Watch',
       tabs: { all: 'All', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech', other: 'Other' },
       aiNote: 'Written by AI from the channel\'s own videos. It shows what the channel said, not verified facts — check the video for anything important.',
-    },
-    recallCheck: {
-      title: 'Quick recall — before the next video',
-      hint: 'Without scrolling back, write the 2–3 main things you remember. Even half-right is fine — this is what makes it stick.',
-      placeholder: 'What I remember…',
-      doneNext: 'Done — next video',
-      skip: 'Skip',
-    },
-    dailyHabit: {
-      title: 'Today\'s habit',
-      niceOne: 'Nice one. See you tomorrow.',
-      done: 'Done',
-      notToday: 'Not today',
-    },
-    welcomeBack: {
-      title: 'Welcome back',
-      nextTopic: 'No pressure. Just one small thing: a quick revision of “{0}”. Five minutes is enough.',
-      noTopic: 'No pressure. Pick one topic from your roadmap and do just a little today.',
-      startRevision: 'Start 5-min revision',
-      openRoadmap: 'Open roadmap',
-      notNow: 'Not now',
-    },
-    pagePlaceholder: {
-      comingSoon: 'Coming Soon',
-      beta: 'Beta',
-      active: 'Active',
-      underConstruction: 'Under Construction',
-      underConstructionBody: 'Part of the Learning OS roadmap — UI ready, connecting it to data and engines next.',
-    },
-    growthEdgesCard: {
-      title: 'Your growth edges',
-      needPersonality: 'Take the Personality Check in Settings to see which of your habits show up in your tests.',
-      none: 'Nothing in your tests points to a growth edge yet. This updates as you take more tests.',
-      intro: 'Habits from your personality that your tests also show. Small things to try next.',
-      evidenceActivity: 'In your Learning OS activity',
-      evidenceTests: 'In your Learning OS tests',
-      tryLabel: 'Try:',
-    },
-    reviewSession: {
-      inputPlaceholder: 'Type your answer here...',
-      send: 'Send',
-      howWell: 'Honestly, how well did you recall it?',
-      tryLater: 'Try Again Later',
-      done: 'Done',
-      quizFailed: 'Quiz failed to load: {0}',
-      errorPrefix: 'Error: {0}',
-    },
-    shortsBank: {
-      title: 'Shorts bank',
-      back: 'Back',
-      inBank: 'In your bank',
-      earnedToday: 'Earned today',
-      skipsToday: 'Skips today',
-      minutes: '{0} min',
-      totalSkips: 'Total skips so far: {0}',
-      savedTitle: 'Saved Shorts',
-      savedHint: 'Skip a break and a few Shorts get saved here. Watching one costs 1 min from your bank.',
-      nothingSaved: 'Nothing saved yet. Skip your next break to earn some.',
-      shortFallback: 'Short',
-      watch: 'Watch · 1 min',
-      remove: 'Remove',
-      bankEmpty: 'Your bank is empty. Skip a break to earn more.',
-      paidFromBank: 'Paid from your bank',
-      done: 'Done',
-    },
-    breakFeed: {
-      title: 'Break',
-      backToVideo: 'Back to video',
-      loading: 'Loading your break…',
-      noShorts: 'No shorts right now. Back to your video?',
-      previous: 'Previous',
-      next: 'Next',
-      timeline: 'Break timeline',
-      timeUp: 'Break time is up',
-      waiting: 'Your video is waiting where you left it.',
-      spend: 'Spend 2 min from your bank 💰',
-      earnMore: 'Skip a break to earn more Shorts time 💰',
-    },
-    dailyTest: {
-      queueHintBefore: 'Queue photos/PDFs without AI analysis, or paste/type questions. Questions need answers before they can appear in a test. Press ',
-      saveBank: 'Save Question Bank',
-      queueHintAfter: ' when finished.',
-      bankFull: 'Could not save — your browser storage is full. Remove some questions or clear old data, then try again.',
-      bankSaved: 'Question bank saved: {0} question(s).',
-      bankSavedQueued: 'Question bank saved. Queued photos will be analyzed only when a test needs more questions.',
-      processedErr: 'Processed {0} page(s). {1} Remaining pages/files are saved for retry.',
-      processedPartial: 'Processed only {0} page(s) needed for this test. {1} source file(s) remain queued for later tests.',
-      needAnswers: 'Questions were saved, but some need answers first. Open Edit question bank and complete their answers before starting a test.',
-      noneReady: 'No questions are ready. Add photos/PDFs or type questions first.',
-      prepareFailed: 'Could not prepare the Daily Test. Your queued files have been kept.',
-      restored: 'Backup restored.',
-      badBackup: 'That file is not a valid Daily Test backup.',
-      confirmReset: 'Delete the whole question bank and all Daily Test progress? Your finished results stay in Past attempts.',
-      backToTests: 'Back to tests',
-      title: 'Daily Test',
-      intro: 'Queue photos once. AI reads only as many files as needed when you request a test; unused files stay saved for later.',
-      startTitle: 'Start by adding your questions',
-      startBody: 'Add photos or PDFs of your question paper (or paste/type the questions). You do this only once.',
-      addQuestions: 'Add questions',
-      doneTitle: 'Today\'s test is done',
-      doneBody: 'Your next test will be ready tomorrow. See your result in Past attempts.',
-      statusMissed: 'Your missed test is waiting',
-      statusReady: 'Today\'s test is ready',
-      statusPrepare: 'Prepare a test from queued files',
-      statusToday: 'Today\'s test',
-      pendingLine: '{0} questions{1}{2}',
-      minutesSuffix: ' · {0} min',
-      noTimer: ' · no timer',
-      sameQuestions: ' · same questions, not skipped',
-      readyLine: '{0} ready question(s) · {1} file(s) waiting{2}',
-      upTo: ' · up to {0} min',
-      preparing: 'Preparing questions…',
-      startToday: 'Start today\'s test',
-      settings: 'Settings',
-      perDay: 'Questions per day',
-      minPerQ: 'Minutes per question (0 = no timer)',
-      settingsNote: 'A changed number applies from the next test (a waiting test keeps its questions).',
-      progress: 'Your progress',
-      progressLine1: '{0} questions in your bank · {1} photo/PDF file(s) waiting · {2} daily test(s) finished · round {3}',
-      progressLine2: '{0} questions not used yet in this round · about {1} days for the whole bank',
-      wrongLine: '{0} questions you got wrong — they come first in the next round.',
-      editBank: 'Edit question bank / add more photos',
-      backup: 'Backup',
-      restore: 'Restore',
-      reset: 'Reset',
-      footerBefore: 'Your question bank and daily tests are saved in this browser only. Clearing browser data erases them — use ',
-      footerMid: ' now and then (and ',
-      footerAfter: ' on another device).',
-    },
-    testBuilder: {
-      errTitle: 'Give the test a title.',
-      errTopic: 'Give the test a topic/subject.',
-      errNoQuestions: 'Add at least one question.',
-      errEmpty: 'Question {0} is empty.',
-      errOptions: 'Question {0}: fill at least {1} options.',
-      errCorrect: 'Question {0}: select the correct option (it must be one of the filled options), or add the answer sheet.',
-      errModel: 'Question {0}: add a model answer.',
-      titleLabel: 'Test title',
-      titlePlaceholder: 'e.g. Unit 3 Mock Test',
-      durationLabel: 'Duration (min, 0 = no timer)',
-      topicLabel: 'Topic / Subject',
-      topicPlaceholder: 'e.g. Organic Chemistry',
-      addMcq: 'Add MCQ Question',
-      addSubjective: 'Add Subjective Question',
-      bulkImport: 'Bulk Import',
-      saveBank: 'Save Question Bank',
-      saveChanges: 'Save Changes',
-      saveTest: 'Save Test',
-      cancel: 'Cancel',
-      closeBulk: 'Close bulk import',
-      bulkHintBefore: 'Paste as many questions as you want, one after another, separated by a line with just ',
-      bulkHintAfter: '.',
-      hideExample: 'Hide format example',
-      showExample: 'Show format example',
-      bulkPlaceholder: 'Paste your questions here...',
-      importQuestions: 'Import Questions',
-      mcq: 'MCQ',
-      subjective: 'Subjective',
-      moveUp: 'Move up',
-      moveDown: 'Move down',
-      removeQuestion: 'Remove question',
-      questionPlaceholder: 'Question text',
-      optionsHint: 'Options · select the correct answer',
-      setCorrectAria: 'Set option {0} as correct answer',
-      correct: 'Correct',
-      setCorrect: 'Set correct',
-      optionAria: 'Option {0} text',
-      optionPlaceholder: 'Enter option {0}',
-      removeOptionAria: 'Remove option {0}',
-      addOption: 'Add option',
-      radioHint: 'Select the radio button next to the correct option. {0}–{1} options allowed; empty options are dropped when you save.',
-      modelAnswerPlaceholder: 'Model answer (shown to you after you submit, for self-grading)',
-      explanationPlaceholder: 'Explanation (optional, shown in results)',
-      marks: 'Marks',
-      negativeMarks: 'Negative marks',
-    },
-    liveJoin: {
-      errNotAllowed: 'This number is not on the test list or is already linked to another device. Check it or ask your host for help.',
-      errOtherDevice: 'This number is already in use on another device. Ask your host to unlock it.',
-      errJoin: 'Could not join. Check your internet and try again.',
-      errName: 'Please enter your full name.',
-      errPhone: 'Please enter a valid 10-digit phone number.',
-      errStart: 'Could not start. Check your internet and try again.',
-      unanswered: '{0} question(s) unanswered. Submit anyway?',
-      submitNow: 'Submit the test now?',
-      loading: 'Loading...',
-      notFound: 'Test not found',
-      checkCode: 'Check the code or link ({0}) and try again.',
-      noCode: 'no code',
-      submitted: 'Submitted ✓',
-      alreadyRecorded: 'Your answers are already recorded (or the test has closed). ',
-      recorded: 'Your answers have been recorded. ',
-      rankingNote: 'The ranking will be shared by your host. You can safely close this page now.',
-      makeOwn: 'Make your own practice tests — free',
-      alreadyEnded: 'This test has already ended.',
-      liveTest: 'Live test',
-      questionsCount: '{0} questions',
-      questionsMinutes: '{0} questions · {1} min',
-      namePlaceholder: 'Your full name',
-      phonePlaceholder: 'Phone number (10 digits)',
-      joining: 'Joining...',
-      joinTest: 'Join test',
-      hostClosed: 'The host has closed this test.',
-      ready: 'Ready, {0}?',
-      timerStarts: '{0} minutes — the timer starts when you press Start',
-      noTimer: 'No timer',
-      onlyOnce: 'You can take this test only once',
-      keepOpen: 'Keep this page open until you submit',
-      starting: 'Starting...',
-      startTest: 'Start test',
-      hostEnded: 'The host has ended this test.',
-      loadingTest: 'Loading test...',
-      sending: 'Sending your answers...',
-      sendFailed: 'Could not send your answers. Check your internet.',
-      retry: 'Retry',
-      submit: 'Submit',
-      keepWorking: 'Keep working',
-    },
-    liveHost: {
-      errKey: 'Could not load the answer key.',
-      errCreate: 'Could not create the session.',
-      errEnd: 'Could not end the test. Check your internet and try again.',
-      confirmTaking: '{0} student(s) are still taking the test right now. Their unsent answers will be lost if you end it. End anyway?',
-      confirmNotTaken: '{0} student(s) on the list have not taken the test. Once you end it, nobody can join. End now?',
-      confirmEnd: 'End the test and show the ranking?',
-      back: 'Back to tests',
-      title: 'Live Test · {0}',
-      intro: 'One test, many people at the same time. Everyone is ranked by marks at the end.',
-      loading: 'Loading...',
-      loadingSession: 'Loading session...',
-      willUse: '{0} question(s) will be used',
-      timerAll: 'Timer: {0} min for everyone.',
-      noTimerEnd: 'No timer — you end the test yourself.',
-      leftOut: '{0} question(s) left out: they have no answer key, or are short-answer questions that need self-marking.',
-      creating: 'Creating...',
-      create: 'Create live session',
-      noGradable: 'This test has no auto-gradable questions yet.',
-      live: 'LIVE — students on the list can take the test any time until you end it',
-      joinCode: 'Join code',
-      copyCode: 'Copy code',
-      joinLink: 'Join link (share on WhatsApp / screen)',
-      copyLink: 'Copy link',
-      timerEach: 'Each student gets {0} min from the moment THEY press Start.',
-      noTimerEach: 'No timer — each student finishes when they submit.',
-      onList: 'On list',
-      takingNow: 'Taking now',
-      submitted: 'Submitted',
-      endShow: 'End test & show ranking',
-      calculating: 'Calculating ranking...',
-      enrolled: 'Enrolled',
-      topScore: 'Top score',
-      downloadPdf: 'Download ranking PDF',
-      rank: 'Rank',
-      name: 'Name',
-      phone: 'Phone',
-      marks: 'Marks',
-      time: 'Time',
-      notSubmitted: 'Not submitted',
-      newSession: 'Start a new live session for this test',
-      noValid: 'No valid 10-digit number found ({0} line(s) skipped).',
-      typeFirst: 'Type or paste phone numbers first.',
-      added: '{0} added.',
-      addedInvalid: '{0} added, {1} invalid skipped.',
-      errSaveNumbers: 'Could not save the numbers. Check your internet and try again.',
-      allowedTitle: 'Allowed students · {0} added · {1} joined',
-      allowedHint: 'Only these phone numbers can join, and each number can take the test only once.',
-      numbersPlaceholder: 'One per line — number, or "Name, number"\n9876543210\nRavi Kumar, 98765 43211',
-      adding: 'Adding...',
-      addNumbers: 'Add numbers',
-      statusSubmitted: 'Submitted',
-      statusJoined: 'Joined',
-      statusNotJoined: 'Not joined',
-      unlockTitle: 'Unlock this number so the student can join again from another phone',
-      removeTitle: 'Remove from the list',
-    },
-    focusPlayer: {
-      errLoad: 'Could not load videos',
-      errNone: 'No videos found. Try a simpler topic.',
-      errGeneric: 'Something went wrong. Try again.',
-      skippedEarn: 'Skipped! +{0} min and a few Shorts saved to your bank 💰',
-      skippedFull: 'Skipped! Your Shorts bank is full 💰',
-      breakTitle: 'Nice focus! Time for your shorts?',
-      breakBody: '{0} min. Your video is paused and will resume right here.',
-      startShorts: 'Start shorts',
-      skip: 'Skip',
-      approaching: 'Approaching your break',
-      back: '← Back',
-      timelineLoading: 'Finding the concepts in this video…',
-      timelineNone: 'Concept timeline isn\'t available for this video.',
-      reason: 'Reason: {0}',
-      nowTeaching: 'Now teaching',
-      addNote: '+ Note',
-      hideConcepts: 'Hide concepts',
-      allConcepts: 'All concepts ({0})',
-      addAll: 'Add all concepts to my notes',
-      myNotes: 'My notes',
-      addTime: '+ Time',
-      notesPlaceholder: 'Write what you learn here…',
-      savedAuto: 'Saved automatically',
-      title: 'Focus Player',
-      subtitle: 'One topic. Three videos. No distractions.',
-      close: 'Close',
-      topicPlaceholder: 'What do you want to learn?',
-      langAny: 'Any language',
-      langHi: 'Hindi',
-      langEn: 'English',
-      finding: 'Finding…',
-      showMe: 'Show me',
-      yourBank: 'Your Shorts bank',
-      minutes: '{0} min',
-      skippedToday: 'Skipped today: ',
-      savedOpen: '{0} Shorts saved · Open →',
-      locked: 'Shorts break after every {0} min of focus, {1} min each.',
-      lockedNote: 'You set this once, so it stays steady.',
-      breakEvery: 'Shorts break after every',
-      noBreaks: 'No breaks',
-      minOfFocus: '{0} min of focus',
-      eachBreak: 'Each break lasts',
-      chooseOnce: 'You can choose this only once.',
-      pickAtLeast: 'Pick at least 1 interest to turn breaks on (up to 3)',
-      pickUpTo: 'Pick up to 3 interests for your break feed',
-      pickN: 'Pick {0}',
     },
   },
 
@@ -3516,7 +2504,7 @@ export const translations: Record<Locale, TranslationShape> = {
           icon: '',
           title: '8. Progress',
           description:
-            'आपकी असल एक्टिविटी से असली आंकड़े — completion %, streak, study time, retention, और एक mastery heatmap जो बिल्कुल दिखाता है कि आप कहां कमज़ोर हैं।',
+            'आपकी असल एक्टिविटी से असली आंकड़े — completion %, streak, watch time, retention, और एक mastery heatmap जो बिल्कुल दिखाता है कि आप कहां कमज़ोर हैं।',
         },
         {
           icon: '',
@@ -3645,66 +2633,6 @@ export const translations: Record<Locale, TranslationShape> = {
           overdueTitle: '{0} टॉपिक का रिवीजन बाकी है — {1} ओवरड्यू!',
           dueTitle: 'आज {0} टॉपिक रिवाइज करने हैं',
           subtitle: 'भूलिए मत — अभी कर लीजिए',
-        },
-        hub: {
-          eyebrow: 'आपका सीखने का नेटवर्क',
-          mapTitle: 'आपका लर्निंग मैप',
-          noGoal: 'सीखने का लक्ष्य चुनें',
-          streakChip: '{0} दिन की स्ट्रीक',
-          continueEyebrow: 'जहाँ छोड़ा था वहीं से शुरू करें',
-          continueTitle: 'सीखना जारी रखें',
-          continueWithGoal: '{0} के साथ आगे बढ़ें',
-          continueEmpty: 'एक लक्ष्य चुनें और अपना पहला लर्निंग पाथ बनाएँ',
-          resumeVideo: 'वीडियो जारी रखें',
-          resumeRevision: 'रिवीज़न जारी रखें',
-          resumeTest: 'टेस्ट जारी रखें',
-          resumeCta: 'जारी रखें',
-          stoppedAt: '{0} पर रुके थे',
-          resumeRevisionDetail: 'वही कार्ड, जहाँ छोड़ा था',
-          resumeTestDetail: 'आपके उत्तर सेव हैं',
-          resumeNote: 'नोट जारी रखें',
-          resumeNoteDetail: 'वही नोट, जहाँ छोड़ा था',
-          progressLabel: 'रोडमैप प्रगति',
-          topicsProgress: '{1} में से {0} टॉपिक',
-          consistencyTitle: 'निरंतरता',
-          consistencyRange: 'पिछले {0} सप्ताह',
-          dayStreakLabel: 'दिन की स्ट्रीक',
-          less: 'कम',
-          more: 'ज़्यादा',
-          actions: { revision: 'रिवीज़न', tests: 'टेस्ट', mentor: 'AI मेंटर', review: 'दोहराएँ', practice: 'अभ्यास', ask: 'पूछें', dueCount: '{0} बाकी' },
-          nextStep: { label: 'सुझाया गया अगला कदम', setupProfile: 'अपनी लर्निंग प्रोफ़ाइल बनाएँ', chooseGoal: 'सीखने का लक्ष्य चुनें', overdue: '{0} टॉपिक की रिवीज़न बाकी है', due: '{0} टॉपिक रिवीज़न के लिए तैयार हैं', openRoadmap: 'अपना लर्निंग रोडमैप खोलें' },
-          space: { eyebrow: 'आपकी सीखने की जगह', hint: 'आपकी पूरी सीखने की यात्रा', show: 'लर्निंग मैप देखें', hide: 'लर्निंग मैप छिपाएँ', emptyTitle: 'आपका मैप खाली है', emptyBody: 'आगे बढ़ने के लिए लर्निंग इंजन वापस लाएँ।', restore: 'लर्निंग इंजन वापस लाएँ', coreStages: '5 मुख्य चरण', nextStep: 'अगला कदम', yourNextStep: 'आपका अगला कदम', coreStage: 'मुख्य चरण' },
-          student: 'विद्यार्थी',
-          youAreHere: 'आप यहाँ हैं',
-          learningGoal: '{0} सीख रहे हैं',
-          startsWithCuriosity: 'जिज्ञासा से शुरुआत',
-          legend: { student: 'विद्यार्थी', engines: 'लर्निंग इंजन', actions: 'क्रियाएँ' },
-          moreMenu: { button: 'और', searchPlaceholder: 'अपने टूल खोजें...', noMatch: 'कोई मिलता-जुलता टूल नहीं मिला।' },
-          customize: { button: 'मैप बदलें', title: 'अपना लर्निंग मैप बदलें', body: 'वही इंजन रखें जो आप सबसे ज़्यादा इस्तेमाल करते हैं। मैप आपके डिवाइस पर सेव होता है और उपलब्ध होने पर सिंक होता है।', close: 'बंद करें', onMap: 'मैप पर', add: 'जोड़ें', reset: 'डिफ़ॉल्ट पर लौटें', done: 'हो गया' },
-          footer: { goalOne: '{0} सक्रिय लक्ष्य', goalMany: '{0} सक्रिय लक्ष्य', profileReady: 'प्रोफ़ाइल तैयार', profileMissing: 'प्रोफ़ाइल नहीं बनी' },
-          engines: {
-            know: { title: 'मुझे जानें', subtitle: 'समझें कि आप कैसे सीखते हैं' },
-            plan: { title: 'योजना', subtitle: 'साफ़ दिशा बनाएँ' },
-            learn: { title: 'सीखें', subtitle: 'योजना को प्रगति में बदलें' },
-            retain: { title: 'याद रखें', subtitle: 'सीखा हुआ टिकाएँ' },
-            prove: { title: 'परखें', subtitle: 'देखें आप क्या कर सकते हैं' },
-            research: { title: 'रिसर्च', subtitle: 'नए विचार खोजें' },
-            dictionary: { title: 'शब्दकोश', subtitle: 'अवधारणाएँ खोजें' },
-            currentAffairs: { title: 'करंट अफेयर्स', subtitle: 'जानकारी में रहें' },
-          },
-          tools: {
-            profile: { label: 'माइंड ब्लूप्रिंट', detail: 'लर्निंग प्रोफ़ाइल' },
-            roadmap: { label: 'लर्निंग रोडमैप', detail: 'आपके अगले टॉपिक' },
-            videos: { label: 'वीडियो इंटेलिजेंस', detail: 'फ़ोकस के साथ सीखें' },
-            notes: { label: 'नोट्स वर्कस्पेस', detail: 'अपनी सोच दर्ज करें' },
-            mentor: { label: 'AI मेंटर', detail: 'पूछें और खोजें' },
-            revision: { label: 'रिवीज़न रूम', detail: 'याद करें और दोहराएँ' },
-            test: { label: 'टेस्ट और अभ्यास', detail: 'समझ जाँचें' },
-            progress: { label: 'ग्रोथ और प्रगति', detail: 'अपनी प्रगति देखें' },
-            research: { label: 'रिसर्च वर्कस्पेस', detail: 'विचार और स्रोत खोजें' },
-            dictionary: { label: 'शब्दकोश खोलें', detail: 'अर्थ और अवधारणाएँ खोजें' },
-            currentAffairs: { label: 'करंट अफेयर्स', detail: 'ताज़ा अपडेट पढ़ें' },
-          },
         },
         learnerFallback: 'लर्नर',
         statsCards: {
@@ -4202,99 +3130,6 @@ export const translations: Record<Locale, TranslationShape> = {
       day60: 'फाइनल रिकॉल चेक — बिना देखे पूरा एक्सप्लेन करो',
       fallback: 'इस टॉपिक को रिवाइज़ करो',
     },
-    testScreen: {
-      title: 'टेस्ट',
-      subtitle: 'आधिकारिक टेस्ट दें, या अभ्यास के लिए अपना खुद का बनाएँ।',
-      list: {
-        dailyTitle: 'डेली टेस्ट',
-        dailyEmpty: 'एक बार सेट करें — हर दिन नया टेस्ट',
-        dailyPending: 'आज का टेस्ट इंतज़ार कर रहा है',
-        dailyReady: 'आज का टेस्ट तैयार है',
-        dailyDone: 'आज के लिए पूरा',
-        open: 'खोलें',
-        officialTests: 'आधिकारिक टेस्ट',
-        myTests: 'मेरे टेस्ट',
-        createNew: 'नया टेस्ट बनाएँ',
-        noTestsYet: 'आपने अभी कोई टेस्ट नहीं बनाया — ऊपर अपने सवाल जोड़ें।',
-        questionsOne: '{0} सवाल',
-        questionsMany: '{0} सवाल',
-        minutes: '{0} मिनट',
-        noTimer: 'कोई टाइमर नहीं',
-        live: 'लाइव',
-        runLive: 'लाइव चलाएँ',
-        takeTest: 'टेस्ट दें',
-        editTest: 'टेस्ट संपादित करें',
-        deleteTest: 'टेस्ट हटाएँ',
-        pastAttempts: 'पिछले प्रयास',
-      },
-      instructions: {
-        duration: 'अवधि',
-        noLimit: 'कोई सीमा नहीं',
-        totalMarks: 'कुल अंक',
-        mcq: 'बहुविकल्पीय सवाल',
-        subjective: 'विषयपरक सवाल',
-        legendTitle: 'प्रश्न पैलेट संकेत',
-        notVisited: 'अभी देखा नहीं',
-        notAnswered: 'देखा, उत्तर नहीं दिया',
-        answered: 'उत्तर दिया',
-        marked: 'समीक्षा के लिए चिह्नित (अंक नहीं गिने जाएँगे)',
-        answeredMarked: 'उत्तर दिया और समीक्षा के लिए चिह्नित (अंक गिने जाएँगे)',
-        start: 'टेस्ट शुरू करें',
-        back: 'वापस',
-      },
-      taking: {
-        questionOf: 'सवाल {0} / {1}',
-        submit: 'टेस्ट जमा करें',
-        multipleChoice: 'बहुविकल्पीय',
-        shortAnswer: 'संक्षिप्त उत्तर',
-        marksPlain: '+{0} अंक',
-        marksNegative: '+{0} / -{1} अंक',
-        answerPlaceholder: 'अपना उत्तर यहाँ लिखें...',
-        clear: 'उत्तर हटाएँ',
-        markNext: 'समीक्षा के लिए चिह्नित करें और आगे',
-        saveNext: 'सेव करें और आगे',
-        previous: 'पिछला',
-        palette: 'प्रश्न पैलेट',
-        answeredCount: '{0}/{1} के उत्तर दिए',
-        statQuestions: 'सवाल',
-        statAnswered: 'उत्तर दिए',
-        statMarked: 'चिह्नित',
-        statSkipped: 'छोड़े',
-        paletteAria: 'सवाल {0}: {1}',
-        statusAria: {
-          notVisited: 'अभी देखा नहीं',
-          notAnswered: 'देखा, उत्तर नहीं दिया',
-          answered: 'उत्तर दिया',
-          marked: 'समीक्षा के लिए चिह्नित, उत्तर नहीं दिया',
-          answeredMarked: 'उत्तर दिया और समीक्षा के लिए चिह्नित',
-        },
-      },
-      results: {
-        summary: '{0}% · {1} सही',
-        pendingOne: '{0} विषयपरक उत्तर जाँच के इंतज़ार में',
-        pendingMany: '{0} विषयपरक उत्तर जाँच के इंतज़ार में',
-        downloadPdf: 'PDF डाउनलोड करें',
-        backToTests: 'टेस्ट पर वापस',
-        questionPrefix: 'प्र{0}.',
-        correctTag: '(सही)',
-        yourAnswerTag: '(आपका उत्तर)',
-        yourAnswer: 'आपका उत्तर: ',
-        leftBlank: 'खाली छोड़ा',
-        modelAnswer: 'आदर्श उत्तर: ',
-        gotRight: 'मेरा उत्तर सही था',
-        gotWrong: 'मेरा उत्तर गलत था',
-        why: 'क्यों: ',
-      },
-      confirm: {
-        unanswered: '{0} सवाल बिना उत्तर के हैं। फिर भी जमा करें?',
-        submitNow: 'क्या अभी टेस्ट जमा करें?',
-        submit: 'जमा करें',
-        keepWorking: 'जारी रखें',
-        deleteMessage: 'यह टेस्ट हटाएँ? इसे वापस नहीं लाया जा सकेगा।',
-        delete: 'हटाएँ',
-        cancel: 'रद्द करें',
-      },
-    },
     roadmap: {
       header: { title: 'आपका रोडमैप', subtitle: 'पहले बुनियाद — सबसे अच्छे नतीजे के लिए इसी क्रम में चलें' },
       goalTabs: {
@@ -4325,30 +3160,10 @@ export const translations: Record<Locale, TranslationShape> = {
         timeLimitLabel: 'समय सीमा',
         deadlineLabel: 'डेडलाइन',
         generateFailed: 'रोडमैप नहीं बन पाया — दोबारा कोशिश करें।',
-        customizeSummary: 'समय और परीक्षा बदलें',
-        customizeOptional: '(वैकल्पिक)',
-        hoursPerWeek: '{0} घंटे/सप्ताह',
-        hoursMin: '{0} घंटा',
-        hoursMax: '{0} घंटे',
-        unitDay: 'दिन',
-        unitWeek: 'सप्ताह',
-        unitMonth: 'महीना',
       },
-      dismissLabel: 'संदेश बंद करें',
-      examWeightageTitle: 'परीक्षा में महत्व',
       statusLabels: { mastered: 'महारत', completed: 'पूरा', learning: 'जारी है', locked: 'लॉक्ड' },
       examWeightage: { high: 'ज़्यादा वेटेज', medium: 'मध्यम वेटेज', low: 'कम वेटेज' },
       step: 'चरण {0}',
-      journey: {
-        nextUp: 'आपका अगला कदम',
-        openStep: 'यह चरण खोलें',
-        journeyTitle: 'आपकी सीखने की यात्रा',
-        completedTitle: 'चरण पूरा हुआ',
-        nextUnlocked: 'अगला चरण: {0}',
-        allComplete: 'आपने यह सीखने की यात्रा पूरी कर ली है।',
-        showAll: 'सभी {0} चरण देखें',
-        showLess: 'केवल वर्तमान चरण दिखाएं',
-      },
       topicModal: {
         overviewTab: 'ओवरव्यू',
         whyTab: 'क्यों',
@@ -4372,8 +3187,7 @@ export const translations: Record<Locale, TranslationShape> = {
     revision: {
       header: { title: 'रिवीज़न', subtitle: '1, 3, 7, 15, 30, 60 दिन के शेड्यूल पर वापस आता है' },
       stats: { dueToday: 'आज देय', overdue: 'बकाया', mastered: 'महारत', retention: 'रिटेंशन' },
-      recall: { accuracy: 'याद रखने की सटीकता', trendTitle: '7 दिनों का याद रखने का रुझान', trendHint: 'आपकी रेटिंग के आधार पर', noRatings: 'कोई रेटिंग नहीं', trendTooltip: '{0}% याद रखने की सटीकता · {1} रेटिंग', prompt: 'आपको यह टॉपिक कितना याद रहा?', forgot: 'याद नहीं रहा', partial: 'कुछ हिस्सा', remembered: 'अच्छे से याद रहा' },
-      filters: { all: 'सभी', needsReview: 'रिवीज़न बाकी', dueToday: 'आज देय', overdue: 'बकाया', upcoming: 'आने वाला', mastered: 'महारत' },
+      filters: { all: 'सभी', dueToday: 'आज देय', overdue: 'बकाया', upcoming: 'आने वाला', mastered: 'महारत' },
       difficultyLabels: { easy: 'आसान', medium: 'मध्यम', hard: 'कठिन' },
       card: {
         day: 'दिन',
@@ -4389,13 +3203,9 @@ export const translations: Record<Locale, TranslationShape> = {
         noRevisionBody: 'रोडमैप में कोई टॉपिक शुरू करें या कोई वीडियो देखें — रिवीज़न शेड्यूल अपने आप यहां बन जाएगा।',
         allCaughtUpTitle: 'सब कुछ पूरा हो गया!',
         allCaughtUpBody: 'इस श्रेणी में अभी कोई आइटम नहीं है।',
-        earnedBreakTitle: 'रिवीज़न पूरा हुआ। आपने ब्रेक कमाया है।',
-        earnedBreakBody: 'अपनी चुनी हुई रुचियों के 2 मिनट के Shorts देखें, फिर वापस पढ़ाई पर।',
-        earnedBreakCta: '2 मिनट का ब्रेक शुरू करें',
       },
     },
     notebook: {
-      loading: "आपका लर्निंग वर्कस्पेस खुल रहा है…",
       tabNotebook: "My notebook",
       tabAi: "AI notes",
       ai: {
@@ -5159,7 +3969,7 @@ export const translations: Record<Locale, TranslationShape> = {
         { icon: '', label: 'असल मिसाल', prompt: 'मुझे इसकी असल दुनिया की मिसाल दो' },
         { icon: '', label: 'क्विज़ लो', prompt: 'इस टॉपिक पर एक क्विज़ बनाओ' },
         { icon: '', label: 'प्रोजेक्ट आइडिया', prompt: 'एक छोटा प्रोजेक्ट सुझाओ' },
-        { icon: '', label: 'अटक गया', prompt: 'मैं इस टॉपिक में अटक गया हूं। सबसे छोटी छूटी हुई बुनियादी बात पहचानकर आसान भाषा में समझाएं, फिर एक छोटा सवाल पूछें।' },
+        { icon: '', label: 'गलती पकड़ो', prompt: 'इसमें आम गलतियां क्या होती हैं?' },
       ],
       youLabel: 'आप',
       mentorLabel: 'मेंटर',
@@ -5181,43 +3991,17 @@ export const translations: Record<Locale, TranslationShape> = {
       },
     },
     progress: {
-      header: { title: 'प्रगति', subtitle: 'आपके असली आंकड़े — स्ट्रीक, पढ़ाई का समय, कमजोर टॉपिक' },
-      stats: { completion: 'पूर्णता', streak: 'स्ट्रीक', totalStudyTime: 'कुल पढ़ाई का समय', retention: 'रिटेंशन' },
+      header: { title: 'प्रगति', subtitle: 'आपके असली आंकड़े — स्ट्रीक, वॉच टाइम, कमजोर टॉपिक' },
+      stats: { completion: 'पूर्णता', streak: 'स्ट्रीक', totalWatchTime: 'कुल वॉच टाइम', retention: 'रिटेंशन' },
       completionBar: { topicsDone: '{0}/{1} टॉपिक पूरे', inProgress: '{0} जारी हैं' },
       emptyState: {
         title: 'अभी ट्रैक करने को कुछ नहीं है',
         body: 'रोडमैप से कोई टॉपिक शुरू करें — प्रगति अपने आप यहां दिखनी शुरू हो जाएगी।',
       },
-      timeTracking: { title: 'टाइम ट्रैकिंग', last7Days: 'पिछले 7 दिन: {0} मिनट', minutesTitle: '{0} मिनट' },
-      masteryHeatmap: { title: 'महारत हीटमैप', legendWeak: 'कमजोर', legendOk: 'ठीक', legendStrong: 'मजबूत', aria: '{0}: {1}% महारत', estimated: 'प्रगति से अनुमानित', observed: '{0} रेटिंग से देखा गया याद-स्तर', testAcc: '{1} हालिया टेस्ट में टेस्ट सटीकता {0}%' },
+      timeTracking: { title: 'टाइम ट्रैकिंग', last7Days: 'पिछले 7 दिन: {0} मिनट' },
+      masteryHeatmap: { title: 'महारत हीटमैप', legendWeak: 'कमजोर', legendOk: 'ठीक', legendStrong: 'मजबूत' },
       retentionDetail: { title: 'रिटेंशन', dueToday: 'आज देय', overdue: 'बकाया', mastered: 'महारत' },
-      weakAreas: { title: 'कमजोर टॉपिक', noneFound: 'कोई कमजोर टॉपिक नहीं मिला — सब कुछ ठीक चल रहा है।', progressEstimate: 'प्रगति का अनुमान', recallCount: 'याद · {0}' },
-    },
-    dictionary: {
-      subtitle: 'शब्दों के अर्थ, उच्चारण और भाषा से जुड़े रूप जानें।',
-      searchPlaceholder: 'अंग्रेज़ी शब्द खोजें…',
-      searchAria: 'शब्दकोश में खोजें',
-      loading: 'शब्दकोश लोड हो रहा है…',
-      loadError: 'शब्दकोश लोड नहीं हो पाया। इंटरनेट जांचें और फिर कोशिश करें।',
-      retry: 'फिर कोशिश करें',
-      recent: 'हाल ही में खोजे गए',
-      searching: 'खोज रहे हैं…',
-      noEntry: '"{0}" का अर्थ नहीं मिला। दूसरी स्पेलिंग आज़माएँ।',
-      hindi: 'हिंदी',
-      sanskrit: 'संस्कृत',
-      discoveryTitle: 'आज एक नया शब्द खोजें',
-      discoverySubtitle: 'शब्दकोश से चुने गए कुछ शब्द।',
-      surpriseMe: 'नए शब्द दिखाएँ',
-      pronunciation: 'उच्चारण सुनें',
-      explore: 'देखें',
-      searchError: 'शब्द लोड नहीं हो पाया। फिर कोशिश करें।',
-      meanings: 'अर्थ',
-      forms: 'अन्य रूप',
-      suggestionsAria: 'शब्द सुझाव',
-      noSanskrit: 'संस्कृत में कोई समकक्ष शब्द नहीं मिला — आधुनिक शब्दों के लिए शास्त्रीय संस्कृत में अक्सर शब्द ही नहीं होता।',
-      sanskritSourceApte: 'आप्टे की "स्टूडेंट्स इंग्लिश–संस्कृत डिक्शनरी" (1920) से।',
-      sanskritSourceMonier: 'मोनियर-विलियम्स की इंग्लिश–संस्कृत डिक्शनरी (1851) से — पुरानी और कम सटीक है, भरोसा करने से पहले जांच लें।',
-      sanskritSourceApprox: 'अनुमानित: हिंदी अर्थ के ज़रिए मिलाया गया है, इसलिए कभी-कभी असंबंधित शब्द भी आ सकता है।',
+      weakAreas: { title: 'कमजोर टॉपिक', noneFound: 'कोई कमजोर टॉपिक नहीं मिला — सब कुछ ठीक चल रहा है।' },
     },
     research: {
       header: { title: 'रिसर्च', subtitle: 'कोई भी टॉपिक खोजें — इंटरनेट से, गहराई से पढ़ने के लिए' },
@@ -5225,8 +4009,6 @@ export const translations: Record<Locale, TranslationShape> = {
       searchCta: 'खोजें',
       notGroundedNote: 'इस बार लाइव सर्च सोर्स नहीं मिला — नीचे दिया जवाब सामान्य जानकारी से है, हाल की किसी बात के लिए दोबारा जांच लें',
       genericError: 'रिसर्च नहीं हो पाई',
-      noResults: "कोई नतीजा नहीं मिला। कोई दूसरा शब्द आज़माएँ।",
-      mapAria: "इस खोज के स्रोतों का नक्शा",
       embedded: { title: 'रिसर्च (वीडियो के साथ-साथ)', hint: 'कुछ भी खोजें — वीडियो चलती रहेगी।' },
       closeAria: 'रिसर्च पैनल बंद करें',
       emptyState: { title: 'कोई भी टॉपिक खोजें', subtitle: 'वीडियो देखते हुए भी इसे साथ में खोल सकते हैं — Videos पेज से' },
@@ -5234,6 +4016,8 @@ export const translations: Record<Locale, TranslationShape> = {
     currentAffairs: {
       title: 'करंट अफेयर्स',
       subtitle: 'प्रतियोगी परीक्षाओं के लिए आज की मुख्य खबरें, छोटे पॉइंट्स में',
+      streak: '{0} दिन की स्ट्रीक',
+      previousDays: 'पिछले दिन',
       today: 'आज',
       loading: 'आज के करंट अफेयर्स तैयार हो रहे हैं…',
       retry: 'फिर कोशिश करें',
@@ -5241,15 +4025,14 @@ export const translations: Record<Locale, TranslationShape> = {
       tabs: { all: 'सभी', national: 'राष्ट्रीय', international: 'अंतरराष्ट्रीय', economy: 'अर्थव्यवस्था', sports: 'खेल', scitech: 'विज्ञान और तकनीक' },
       sourceLabel: 'स्रोत',
       aiNote: 'यह सार्वजनिक खबरों से AI द्वारा संक्षेप में तैयार किया गया है। ज़रूरी बात के लिए मूल स्रोत ज़रूर देखें।',
-      reader: { articleView: 'लेख पढ़ें', fallback: 'कुछ समाचार वेबसाइटें ऐप के अंदर खुलने से रोकती हैं। लेख न दिखे तो मूल पेज खोलें।', openOriginal: 'मूल लेख खोलें', unavailable: 'मूल लेख का लिंक उपलब्ध नहीं है।', kicker: 'Learning OS · न्यूज़ रीडर', close: 'रीडर बंद करें' },
-      savedLabel: 'सेव किए गए',
-      noSaved: 'अभी कोई सेव किया हुआ पॉइंट नहीं है',
-      genericError: 'कुछ गड़बड़ हो गई',
-      openingDigest: 'आपका चैनल डाइजेस्ट खुल रहा है…',
-      read: 'पढ़ें',
-      readInApp: 'Learning OS में पढ़ें',
-      save: 'सेव करें',
-      removeSaved: 'सेव से हटाएँ',
+      quizTitle: 'क्विक क्विज़',
+      quizSubtitle: 'आज के पॉइंट्स से 5 सवाल',
+      correct: 'सही!',
+      wrong: 'सही नहीं।',
+      scoreLine: 'आपका स्कोर {0} / {1}',
+      streakDone: 'आज के करंट अफेयर्स पूरे',
+      mistakesTitle: 'जो सवाल छूट गए',
+      correctAnswerLabel: 'सही उत्तर',
     },
     channelDigest: {
       switchNews: 'अखबार',
@@ -5274,328 +4057,6 @@ export const translations: Record<Locale, TranslationShape> = {
       watch: 'देखें',
       tabs: { all: 'सभी', national: 'राष्ट्रीय', international: 'अंतरराष्ट्रीय', economy: 'अर्थव्यवस्था', sports: 'खेल', scitech: 'विज्ञान और तकनीक', other: 'अन्य' },
       aiNote: 'यह चैनल के अपने वीडियो से AI द्वारा लिखा गया है। इसमें वही है जो चैनल ने कहा, पुष्ट तथ्य नहीं — ज़रूरी बात के लिए वीडियो ज़रूर देखें।',
-    },
-    recallCheck: {
-      title: 'जल्दी याद करें — अगले वीडियो से पहले',
-      hint: 'पीछे स्क्रॉल किए बिना, जो 2–3 मुख्य बातें याद हैं वे लिखें। आधा-अधूरा भी चलेगा — इसी से बात दिमाग में बैठती है।',
-      placeholder: 'मुझे जो याद है…',
-      doneNext: 'हो गया — अगला वीडियो',
-      skip: 'छोड़ें',
-    },
-    dailyHabit: {
-      title: 'आज की आदत',
-      niceOne: 'बहुत बढ़िया। कल मिलते हैं।',
-      done: 'हो गया',
-      notToday: 'आज नहीं',
-    },
-    welcomeBack: {
-      title: 'वापसी पर स्वागत है',
-      nextTopic: 'कोई दबाव नहीं। बस एक छोटा-सा काम: “{0}” का एक छोटा रिविज़न। पाँच मिनट काफ़ी हैं।',
-      noTopic: 'कोई दबाव नहीं। अपने रोडमैप से एक टॉपिक चुनें और आज थोड़ा-सा ही करें।',
-      startRevision: '5 मिनट का रिविज़न शुरू करें',
-      openRoadmap: 'रोडमैप खोलें',
-      notNow: 'अभी नहीं',
-    },
-    pagePlaceholder: {
-      comingSoon: 'जल्द आ रहा है',
-      beta: 'बीटा',
-      active: 'चालू',
-      underConstruction: 'निर्माणाधीन',
-      underConstructionBody: 'Learning OS रोडमैप का हिस्सा — UI तैयार है, अब इसे डेटा और इंजन से जोड़ा जाएगा।',
-    },
-    growthEdgesCard: {
-      title: 'आपके सुधार के क्षेत्र',
-      needPersonality: 'जानने के लिए Settings में पर्सनैलिटी चेक लें कि आपकी कौन-सी आदतें आपके टेस्ट में दिखती हैं।',
-      none: 'आपके टेस्ट में अभी कोई सुधार का क्षेत्र नहीं दिख रहा। जैसे-जैसे आप और टेस्ट देंगे यह अपडेट होता रहेगा।',
-      intro: 'आपकी पर्सनैलिटी की वे आदतें जो आपके टेस्ट में भी दिखती हैं। आगे आज़माने के लिए छोटी बातें।',
-      evidenceActivity: 'आपकी Learning OS गतिविधि में',
-      evidenceTests: 'आपके Learning OS टेस्ट में',
-      tryLabel: 'आज़माएँ:',
-    },
-    reviewSession: {
-      inputPlaceholder: 'अपना जवाब यहाँ लिखें...',
-      send: 'भेजें',
-      howWell: 'ईमानदारी से बताइए, आपको यह कितना याद था?',
-      tryLater: 'बाद में फिर कोशिश करें',
-      done: 'हो गया',
-      quizFailed: 'क्विज़ लोड नहीं हो सका: {0}',
-      errorPrefix: 'त्रुटि: {0}',
-    },
-    shortsBank: {
-      title: 'शॉर्ट्स बैंक',
-      back: 'वापस',
-      inBank: 'आपके बैंक में',
-      earnedToday: 'आज कमाए',
-      skipsToday: 'आज के स्किप',
-      minutes: '{0} मिनट',
-      totalSkips: 'अब तक कुल स्किप: {0}',
-      savedTitle: 'सेव किए गए शॉर्ट्स',
-      savedHint: 'ब्रेक स्किप करें तो कुछ शॉर्ट्स यहाँ सेव हो जाते हैं। एक देखने पर आपके बैंक से 1 मिनट कटता है।',
-      nothingSaved: 'अभी कुछ सेव नहीं है। कुछ कमाने के लिए अगला ब्रेक स्किप करें।',
-      shortFallback: 'शॉर्ट',
-      watch: 'देखें · 1 मिनट',
-      remove: 'हटाएँ',
-      bankEmpty: 'आपका बैंक खाली है। और कमाने के लिए ब्रेक स्किप करें।',
-      paidFromBank: 'आपके बैंक से चुकाया गया',
-      done: 'हो गया',
-    },
-    breakFeed: {
-      title: 'ब्रेक',
-      backToVideo: 'वीडियो पर वापस',
-      loading: 'आपका ब्रेक लोड हो रहा है…',
-      noShorts: 'अभी कोई शॉर्ट्स नहीं हैं। अपने वीडियो पर वापस चलें?',
-      previous: 'पिछला',
-      next: 'अगला',
-      timeline: 'ब्रेक की टाइमलाइन',
-      timeUp: 'ब्रेक का समय खत्म',
-      waiting: 'आपका वीडियो वहीं इंतज़ार कर रहा है जहाँ आपने छोड़ा था।',
-      spend: 'बैंक से 2 मिनट खर्च करें 💰',
-      earnMore: 'और शॉर्ट्स का समय कमाने के लिए ब्रेक स्किप करें 💰',
-    },
-    dailyTest: {
-      queueHintBefore: 'AI विश्लेषण के बिना फ़ोटो/PDF कतार में डालें, या प्रश्न पेस्ट/टाइप करें। टेस्ट में आने से पहले प्रश्नों के उत्तर ज़रूरी हैं। काम पूरा होने पर ',
-      saveBank: 'प्रश्न बैंक सेव करें',
-      queueHintAfter: ' दबाएँ।',
-      bankFull: 'सेव नहीं हो सका — आपके ब्राउज़र का स्टोरेज भर गया है। कुछ प्रश्न हटाएँ या पुराना डेटा साफ़ करें, फिर दोबारा कोशिश करें।',
-      bankSaved: 'प्रश्न बैंक सेव हो गया: {0} प्रश्न।',
-      bankSavedQueued: 'प्रश्न बैंक सेव हो गया। कतार की फ़ोटो तभी जाँची जाएँगी जब किसी टेस्ट को और प्रश्न चाहिए होंगे।',
-      processedErr: '{0} पृष्ठ प्रोसेस हुए। {1} बाकी पृष्ठ/फ़ाइलें दोबारा कोशिश के लिए सेव हैं।',
-      processedPartial: 'इस टेस्ट के लिए ज़रूरी सिर्फ़ {0} पृष्ठ प्रोसेस हुए। {1} स्रोत फ़ाइलें आगे के टेस्ट के लिए कतार में हैं।',
-      needAnswers: 'प्रश्न सेव हो गए, पर कुछ के उत्तर पहले चाहिए। टेस्ट शुरू करने से पहले "प्रश्न बैंक बदलें" खोलकर उनके उत्तर पूरे करें।',
-      noneReady: 'कोई प्रश्न तैयार नहीं है। पहले फ़ोटो/PDF जोड़ें या प्रश्न टाइप करें।',
-      prepareFailed: 'डेली टेस्ट तैयार नहीं हो सका। आपकी कतार की फ़ाइलें सुरक्षित हैं।',
-      restored: 'बैकअप वापस आ गया।',
-      badBackup: 'यह फ़ाइल डेली टेस्ट का सही बैकअप नहीं है।',
-      confirmReset: 'पूरा प्रश्न बैंक और डेली टेस्ट की सारी प्रगति मिटा दें? आपके पूरे हो चुके नतीजे "पिछले प्रयास" में रहेंगे।',
-      backToTests: 'टेस्ट पर वापस',
-      title: 'डेली टेस्ट',
-      intro: 'फ़ोटो एक बार कतार में डालें। टेस्ट माँगने पर AI उतनी ही फ़ाइलें पढ़ता है जितनी ज़रूरी हों; बाकी आगे के लिए सेव रहती हैं।',
-      startTitle: 'पहले अपने प्रश्न जोड़ें',
-      startBody: 'अपने प्रश्नपत्र की फ़ोटो या PDF जोड़ें (या प्रश्न पेस्ट/टाइप करें)। यह सिर्फ़ एक बार करना है।',
-      addQuestions: 'प्रश्न जोड़ें',
-      doneTitle: 'आज का टेस्ट पूरा हो गया',
-      doneBody: 'आपका अगला टेस्ट कल तैयार होगा। नतीजा "पिछले प्रयास" में देखें।',
-      statusMissed: 'आपका छूटा हुआ टेस्ट इंतज़ार कर रहा है',
-      statusReady: 'आज का टेस्ट तैयार है',
-      statusPrepare: 'कतार की फ़ाइलों से टेस्ट तैयार करें',
-      statusToday: 'आज का टेस्ट',
-      pendingLine: '{0} प्रश्न{1}{2}',
-      minutesSuffix: ' · {0} मिनट',
-      noTimer: ' · कोई टाइमर नहीं',
-      sameQuestions: ' · वही प्रश्न, छोड़े नहीं गए',
-      readyLine: '{0} प्रश्न तैयार · {1} फ़ाइलें प्रतीक्षा में{2}',
-      upTo: ' · अधिकतम {0} मिनट',
-      preparing: 'प्रश्न तैयार हो रहे हैं…',
-      startToday: 'आज का टेस्ट शुरू करें',
-      settings: 'सेटिंग्स',
-      perDay: 'रोज़ के प्रश्न',
-      minPerQ: 'प्रति प्रश्न मिनट (0 = कोई टाइमर नहीं)',
-      settingsNote: 'बदली हुई संख्या अगले टेस्ट से लागू होगी (इंतज़ार कर रहे टेस्ट के प्रश्न वही रहते हैं)।',
-      progress: 'आपकी प्रगति',
-      progressLine1: 'बैंक में {0} प्रश्न · {1} फ़ोटो/PDF फ़ाइलें प्रतीक्षा में · {2} डेली टेस्ट पूरे · राउंड {3}',
-      progressLine2: 'इस राउंड में {0} प्रश्न अभी इस्तेमाल नहीं हुए · पूरे बैंक के लिए लगभग {1} दिन',
-      wrongLine: '{0} प्रश्न जो आपने गलत किए — अगले राउंड में वे सबसे पहले आएँगे।',
-      editBank: 'प्रश्न बैंक बदलें / और फ़ोटो जोड़ें',
-      backup: 'बैकअप',
-      restore: 'रिस्टोर',
-      reset: 'रीसेट',
-      footerBefore: 'आपका प्रश्न बैंक और डेली टेस्ट सिर्फ़ इसी ब्राउज़र में सेव हैं। ब्राउज़र डेटा साफ़ करने पर वे मिट जाएँगे — बीच-बीच में ',
-      footerMid: ' करते रहें (और दूसरे डिवाइस पर ',
-      footerAfter: ' करें)।',
-    },
-    testBuilder: {
-      errTitle: 'टेस्ट को एक शीर्षक दें।',
-      errTopic: 'टेस्ट का विषय/टॉपिक दें।',
-      errNoQuestions: 'कम से कम एक प्रश्न जोड़ें।',
-      errEmpty: 'प्रश्न {0} खाली है।',
-      errOptions: 'प्रश्न {0}: कम से कम {1} विकल्प भरें।',
-      errCorrect: 'प्रश्न {0}: सही विकल्प चुनें (वह भरे हुए विकल्पों में से एक होना चाहिए), या उत्तर-पत्र जोड़ें।',
-      errModel: 'प्रश्न {0}: आदर्श उत्तर जोड़ें।',
-      titleLabel: 'टेस्ट का शीर्षक',
-      titlePlaceholder: 'जैसे: यूनिट 3 मॉक टेस्ट',
-      durationLabel: 'अवधि (मिनट, 0 = कोई टाइमर नहीं)',
-      topicLabel: 'टॉपिक / विषय',
-      topicPlaceholder: 'जैसे: ऑर्गेनिक केमिस्ट्री',
-      addMcq: 'MCQ प्रश्न जोड़ें',
-      addSubjective: 'विषयपरक प्रश्न जोड़ें',
-      bulkImport: 'एक साथ इम्पोर्ट',
-      saveBank: 'प्रश्न बैंक सेव करें',
-      saveChanges: 'बदलाव सेव करें',
-      saveTest: 'टेस्ट सेव करें',
-      cancel: 'रद्द करें',
-      closeBulk: 'एक साथ इम्पोर्ट बंद करें',
-      bulkHintBefore: 'जितने चाहें उतने प्रश्न एक के बाद एक पेस्ट करें, बीच में सिर्फ़ ',
-      bulkHintAfter: ' वाली एक लाइन रखें।',
-      hideExample: 'फ़ॉर्मैट का उदाहरण छिपाएँ',
-      showExample: 'फ़ॉर्मैट का उदाहरण दिखाएँ',
-      bulkPlaceholder: 'अपने प्रश्न यहाँ पेस्ट करें...',
-      importQuestions: 'प्रश्न इम्पोर्ट करें',
-      mcq: 'MCQ',
-      subjective: 'विषयपरक',
-      moveUp: 'ऊपर ले जाएँ',
-      moveDown: 'नीचे ले जाएँ',
-      removeQuestion: 'प्रश्न हटाएँ',
-      questionPlaceholder: 'प्रश्न का पाठ',
-      optionsHint: 'विकल्प · सही उत्तर चुनें',
-      setCorrectAria: 'विकल्प {0} को सही उत्तर बनाएँ',
-      correct: 'सही',
-      setCorrect: 'सही चुनें',
-      optionAria: 'विकल्प {0} का पाठ',
-      optionPlaceholder: 'विकल्प {0} लिखें',
-      removeOptionAria: 'विकल्प {0} हटाएँ',
-      addOption: 'विकल्प जोड़ें',
-      radioHint: 'सही विकल्प के पास वाला रेडियो बटन चुनें। {0}–{1} विकल्प रख सकते हैं; सेव करते समय खाली विकल्प हट जाते हैं।',
-      modelAnswerPlaceholder: 'आदर्श उत्तर (जमा करने के बाद आपको दिखेगा, खुद जाँचने के लिए)',
-      explanationPlaceholder: 'व्याख्या (वैकल्पिक, नतीजों में दिखेगी)',
-      marks: 'अंक',
-      negativeMarks: 'नेगेटिव अंक',
-    },
-    liveJoin: {
-      errNotAllowed: 'यह नंबर टेस्ट की सूची में नहीं है या पहले से किसी दूसरे डिवाइस से जुड़ा है। इसे जाँचें या अपने होस्ट से मदद माँगें।',
-      errOtherDevice: 'यह नंबर पहले से किसी दूसरे डिवाइस पर इस्तेमाल हो रहा है। अपने होस्ट से इसे अनलॉक करने को कहें।',
-      errJoin: 'जुड़ नहीं सके। अपना इंटरनेट जाँचें और दोबारा कोशिश करें।',
-      errName: 'कृपया अपना पूरा नाम लिखें।',
-      errPhone: 'कृपया सही 10 अंकों का फ़ोन नंबर लिखें।',
-      errStart: 'शुरू नहीं हो सका। अपना इंटरनेट जाँचें और दोबारा कोशिश करें।',
-      unanswered: '{0} प्रश्न बिना उत्तर के हैं। फिर भी जमा करें?',
-      submitNow: 'क्या अभी टेस्ट जमा करें?',
-      loading: 'लोड हो रहा है...',
-      notFound: 'टेस्ट नहीं मिला',
-      checkCode: 'कोड या लिंक ({0}) जाँचें और दोबारा कोशिश करें।',
-      noCode: 'कोई कोड नहीं',
-      submitted: 'जमा हो गया ✓',
-      alreadyRecorded: 'आपके उत्तर पहले ही दर्ज हो चुके हैं (या टेस्ट बंद हो गया है)। ',
-      recorded: 'आपके उत्तर दर्ज हो गए हैं। ',
-      rankingNote: 'रैंकिंग आपका होस्ट साझा करेगा। अब आप इस पेज को आराम से बंद कर सकते हैं।',
-      makeOwn: 'अपने खुद के प्रैक्टिस टेस्ट बनाएँ — मुफ़्त',
-      alreadyEnded: 'यह टेस्ट पहले ही खत्म हो चुका है।',
-      liveTest: 'लाइव टेस्ट',
-      questionsCount: '{0} प्रश्न',
-      questionsMinutes: '{0} प्रश्न · {1} मिनट',
-      namePlaceholder: 'आपका पूरा नाम',
-      phonePlaceholder: 'फ़ोन नंबर (10 अंक)',
-      joining: 'जुड़ रहे हैं...',
-      joinTest: 'टेस्ट से जुड़ें',
-      hostClosed: 'होस्ट ने यह टेस्ट बंद कर दिया है।',
-      ready: 'तैयार हैं, {0}?',
-      timerStarts: '{0} मिनट — टाइमर "शुरू करें" दबाने पर चालू होगा',
-      noTimer: 'कोई टाइमर नहीं',
-      onlyOnce: 'यह टेस्ट आप सिर्फ़ एक बार दे सकते हैं',
-      keepOpen: 'जमा करने तक इस पेज को खुला रखें',
-      starting: 'शुरू हो रहा है...',
-      startTest: 'टेस्ट शुरू करें',
-      hostEnded: 'होस्ट ने यह टेस्ट खत्म कर दिया है।',
-      loadingTest: 'टेस्ट लोड हो रहा है...',
-      sending: 'आपके उत्तर भेजे जा रहे हैं...',
-      sendFailed: 'आपके उत्तर नहीं भेजे जा सके। अपना इंटरनेट जाँचें।',
-      retry: 'फिर कोशिश करें',
-      submit: 'जमा करें',
-      keepWorking: 'लिखते रहें',
-    },
-    liveHost: {
-      errKey: 'उत्तर-कुंजी लोड नहीं हो सकी।',
-      errCreate: 'सेशन नहीं बन सका।',
-      errEnd: 'टेस्ट खत्म नहीं हो सका। अपना इंटरनेट जाँचें और दोबारा कोशिश करें।',
-      confirmTaking: '{0} विद्यार्थी अभी भी टेस्ट दे रहे हैं। टेस्ट खत्म करने पर उनके न भेजे गए उत्तर खो जाएँगे। फिर भी खत्म करें?',
-      confirmNotTaken: 'सूची में {0} विद्यार्थियों ने टेस्ट नहीं दिया है। खत्म करने के बाद कोई जुड़ नहीं सकेगा। अभी खत्म करें?',
-      confirmEnd: 'टेस्ट खत्म करके रैंकिंग दिखाएँ?',
-      back: 'टेस्ट पर वापस',
-      title: 'लाइव टेस्ट · {0}',
-      intro: 'एक टेस्ट, एक ही समय पर कई लोग। अंत में सबकी रैंकिंग अंकों के आधार पर होती है।',
-      loading: 'लोड हो रहा है...',
-      loadingSession: 'सेशन लोड हो रहा है...',
-      willUse: '{0} प्रश्न इस्तेमाल होंगे',
-      timerAll: 'टाइमर: सबके लिए {0} मिनट।',
-      noTimerEnd: 'कोई टाइमर नहीं — टेस्ट आप खुद खत्म करते हैं।',
-      leftOut: '{0} प्रश्न छोड़े गए: उनकी उत्तर-कुंजी नहीं है, या वे छोटे उत्तर वाले प्रश्न हैं जिन्हें खुद जाँचना पड़ता है।',
-      creating: 'बन रहा है...',
-      create: 'लाइव सेशन बनाएँ',
-      noGradable: 'इस टेस्ट में अभी कोई ऑटो-ग्रेड होने वाला प्रश्न नहीं है।',
-      live: 'लाइव — सूची के विद्यार्थी आपके टेस्ट खत्म करने तक कभी भी टेस्ट दे सकते हैं',
-      joinCode: 'जुड़ने का कोड',
-      copyCode: 'कोड कॉपी करें',
-      joinLink: 'जुड़ने का लिंक (WhatsApp / स्क्रीन पर साझा करें)',
-      copyLink: 'लिंक कॉपी करें',
-      timerEach: 'हर विद्यार्थी को उस पल से {0} मिनट मिलते हैं जब वह खुद "शुरू करें" दबाता है।',
-      noTimerEach: 'कोई टाइमर नहीं — हर विद्यार्थी जमा करने पर खत्म करता है।',
-      onList: 'सूची में',
-      takingNow: 'अभी दे रहे हैं',
-      submitted: 'जमा किए',
-      endShow: 'टेस्ट खत्म करें और रैंकिंग दिखाएँ',
-      calculating: 'रैंकिंग निकाली जा रही है...',
-      enrolled: 'नामांकित',
-      topScore: 'सबसे ऊँचा स्कोर',
-      downloadPdf: 'रैंकिंग PDF डाउनलोड करें',
-      rank: 'रैंक',
-      name: 'नाम',
-      phone: 'फ़ोन',
-      marks: 'अंक',
-      time: 'समय',
-      notSubmitted: 'जमा नहीं किया',
-      newSession: 'इस टेस्ट के लिए नया लाइव सेशन शुरू करें',
-      noValid: 'कोई सही 10 अंकों का नंबर नहीं मिला ({0} लाइनें छोड़ी गईं)।',
-      typeFirst: 'पहले फ़ोन नंबर टाइप या पेस्ट करें।',
-      added: '{0} जोड़े गए।',
-      addedInvalid: '{0} जोड़े गए, {1} गलत नंबर छोड़े गए।',
-      errSaveNumbers: 'नंबर सेव नहीं हो सके। अपना इंटरनेट जाँचें और दोबारा कोशिश करें।',
-      allowedTitle: 'अनुमत विद्यार्थी · {0} जोड़े · {1} जुड़े',
-      allowedHint: 'सिर्फ़ यही फ़ोन नंबर जुड़ सकते हैं, और हर नंबर टेस्ट सिर्फ़ एक बार दे सकता है।',
-      numbersPlaceholder: 'हर लाइन में एक — नंबर, या "नाम, नंबर"\n9876543210\nरवि कुमार, 98765 43211',
-      adding: 'जोड़ रहे हैं...',
-      addNumbers: 'नंबर जोड़ें',
-      statusSubmitted: 'जमा किया',
-      statusJoined: 'जुड़ा',
-      statusNotJoined: 'नहीं जुड़ा',
-      unlockTitle: 'इस नंबर को अनलॉक करें ताकि विद्यार्थी दूसरे फ़ोन से फिर जुड़ सके',
-      removeTitle: 'सूची से हटाएँ',
-    },
-    focusPlayer: {
-      errLoad: 'वीडियो लोड नहीं हो सके',
-      errNone: 'कोई वीडियो नहीं मिला। कोई आसान टॉपिक आज़माएँ।',
-      errGeneric: 'कुछ गड़बड़ हो गई। दोबारा कोशिश करें।',
-      skippedEarn: 'स्किप हो गया! +{0} मिनट और कुछ शॉर्ट्स आपके बैंक में सेव हो गए 💰',
-      skippedFull: 'स्किप हो गया! आपका शॉर्ट्स बैंक भरा हुआ है 💰',
-      breakTitle: 'शानदार फ़ोकस! अब अपने शॉर्ट्स का समय?',
-      breakBody: '{0} मिनट। आपका वीडियो रुका हुआ है और यहीं से फिर चलेगा।',
-      startShorts: 'शॉर्ट्स शुरू करें',
-      skip: 'स्किप करें',
-      approaching: 'आपका ब्रेक पास आ रहा है',
-      back: '← वापस',
-      timelineLoading: 'इस वीडियो के कॉन्सेप्ट खोजे जा रहे हैं…',
-      timelineNone: 'इस वीडियो के लिए कॉन्सेप्ट टाइमलाइन उपलब्ध नहीं है।',
-      reason: 'कारण: {0}',
-      nowTeaching: 'अभी सिखा रहे हैं',
-      addNote: '+ नोट',
-      hideConcepts: 'कॉन्सेप्ट छिपाएँ',
-      allConcepts: 'सभी कॉन्सेप्ट ({0})',
-      addAll: 'सभी कॉन्सेप्ट मेरे नोट्स में जोड़ें',
-      myNotes: 'मेरे नोट्स',
-      addTime: '+ समय',
-      notesPlaceholder: 'जो सीखें वह यहाँ लिखें…',
-      savedAuto: 'अपने आप सेव हो जाता है',
-      title: 'फ़ोकस प्लेयर',
-      subtitle: 'एक टॉपिक। तीन वीडियो। कोई ध्यान भटकाने वाली चीज़ नहीं।',
-      close: 'बंद करें',
-      topicPlaceholder: 'आप क्या सीखना चाहते हैं?',
-      langAny: 'कोई भी भाषा',
-      langHi: 'हिंदी',
-      langEn: 'अंग्रेज़ी',
-      finding: 'खोज रहे हैं…',
-      showMe: 'दिखाएँ',
-      yourBank: 'आपका शॉर्ट्स बैंक',
-      minutes: '{0} मिनट',
-      skippedToday: 'आज स्किप किए: ',
-      savedOpen: '{0} शॉर्ट्स सेव · खोलें →',
-      locked: 'हर {0} मिनट के फ़ोकस के बाद शॉर्ट्स ब्रेक, हर ब्रेक {1} मिनट का।',
-      lockedNote: 'यह आपने एक बार तय किया है, इसलिए स्थिर रहता है।',
-      breakEvery: 'शॉर्ट्स ब्रेक हर',
-      noBreaks: 'कोई ब्रेक नहीं',
-      minOfFocus: '{0} मिनट के फ़ोकस के बाद',
-      eachBreak: 'हर ब्रेक की अवधि',
-      chooseOnce: 'इसे आप सिर्फ़ एक बार चुन सकते हैं।',
-      pickAtLeast: 'ब्रेक चालू करने के लिए कम से कम 1 रुचि चुनें (अधिकतम 3)',
-      pickUpTo: 'अपनी ब्रेक फ़ीड के लिए अधिकतम 3 रुचियाँ चुनें',
-      pickN: 'चुनाव {0}',
     },
   },
 
@@ -5659,7 +4120,7 @@ export const translations: Record<Locale, TranslationShape> = {
           icon: '',
           title: '8. Progress',
           description:
-            'Tumhari asal activity se real numbers — completion %, streak, study time, retention, aur ek mastery heatmap jo bilkul dikhata hai tum kahan weak ho.',
+            'Tumhari asal activity se real numbers — completion %, streak, watch time, retention, aur ek mastery heatmap jo bilkul dikhata hai tum kahan weak ho.',
         },
         {
           icon: '',
@@ -5788,66 +4249,6 @@ export const translations: Record<Locale, TranslationShape> = {
           overdueTitle: '{0} topics ka revision baaki hai — {1} overdue!',
           dueTitle: 'Aaj {0} topics revise karne hain',
           subtitle: 'Bhooliye mat — abhi kar lijiye',
-        },
-        hub: {
-          eyebrow: 'Aapka personal learning network',
-          mapTitle: 'Aapka learning map',
-          noGoal: 'Ek learning goal chuno',
-          streakChip: '{0} din ki streak',
-          continueEyebrow: 'Jahan chhoda tha wahin se shuru karo',
-          continueTitle: 'Learning jaari rakho',
-          continueWithGoal: '{0} ke saath aage badho',
-          continueEmpty: 'Ek goal chuno aur apna pehla learning path banao',
-          resumeVideo: 'Video wahin se chalao',
-          resumeRevision: 'Revision wahin se karo',
-          resumeTest: 'Test wahin se karo',
-          resumeCta: 'Resume',
-          stoppedAt: '{0} par ruke the',
-          resumeRevisionDetail: 'Wahi card, jahan chhoda tha',
-          resumeTestDetail: 'Tumhare answers saved hain',
-          resumeNote: 'Note wahin se kholo',
-          resumeNoteDetail: 'Wahi note, jahan chhoda tha',
-          progressLabel: 'Roadmap progress',
-          topicsProgress: '{1} mein se {0} topics',
-          consistencyTitle: 'Consistency',
-          consistencyRange: 'Pichhle {0} hafte',
-          dayStreakLabel: 'din ki streak',
-          less: 'Kam',
-          more: 'Zyada',
-          actions: { revision: 'Revision', tests: 'Tests', mentor: 'AI Mentor', review: 'Review', practice: 'Practice', ask: 'Pucho', dueCount: '{0} baaki' },
-          nextStep: { label: 'Suggested next step', setupProfile: 'Apna learning profile set up karo', chooseGoal: 'Ek learning goal chuno', overdue: '{0} topics ka revision baaki hai', due: '{0} topics revision ke liye ready hain', openRoadmap: 'Apna learning roadmap kholo' },
-          space: { eyebrow: 'Aapka learning space', hint: 'Aapki poori learning journey', show: 'Learning map dekho', hide: 'Learning map chhupao', emptyTitle: 'Aapka map khaali hai', emptyBody: 'Aage badhne ke liye learning engines wapas lao.', restore: 'Learning engines wapas lao', coreStages: '5 core stages', nextStep: 'Next step', yourNextStep: 'Aapka next step', coreStage: 'Core stage' },
-          student: 'Student',
-          youAreHere: 'Aap yahan ho',
-          learningGoal: '{0} seekh rahe ho',
-          startsWithCuriosity: 'Curiosity se shuruaat',
-          legend: { student: 'Student', engines: 'Learning engines', actions: 'Actions' },
-          moreMenu: { button: 'More', searchPlaceholder: 'Apne tools dhundo...', noMatch: 'Koi matching tool nahi mila.' },
-          customize: { button: 'Map customize karo', title: 'Apna learning map customize karo', body: 'Wahi engines rakho jo aap sabse zyada use karte ho. Map aapke device par save hota hai aur available hone par sync hota hai.', close: 'Band karo', onMap: 'Map par', add: 'Add karo', reset: 'Default par wapas', done: 'Ho gaya' },
-          footer: { goalOne: '{0} active goal', goalMany: '{0} active goals', profileReady: 'Profile ready', profileMissing: 'Profile set up nahi hai' },
-          engines: {
-            know: { title: 'Know Me', subtitle: 'Samjho aap kaise seekhte ho' },
-            plan: { title: 'Plan', subtitle: 'Clear direction banao' },
-            learn: { title: 'Learn', subtitle: 'Plan ko progress mein badlo' },
-            retain: { title: 'Retain', subtitle: 'Seekha hua yaad rakho' },
-            prove: { title: 'Prove', subtitle: 'Dekho aap kya kar sakte ho' },
-            research: { title: 'Research', subtitle: 'Naye ideas explore karo' },
-            dictionary: { title: 'Dictionary', subtitle: 'Concepts dhundo' },
-            currentAffairs: { title: 'Current Affairs', subtitle: 'Updated raho' },
-          },
-          tools: {
-            profile: { label: 'Mind blueprint', detail: 'Learning profile' },
-            roadmap: { label: 'Learning roadmap', detail: 'Aapke agle topics' },
-            videos: { label: 'Video intelligence', detail: 'Focus ke saath seekho' },
-            notes: { label: 'Notes workspace', detail: 'Apni soch likho' },
-            mentor: { label: 'AI Mentor', detail: 'Pucho aur explore karo' },
-            revision: { label: 'Revision room', detail: 'Yaad karo aur review karo' },
-            test: { label: 'Tests and practice', detail: 'Samajh check karo' },
-            progress: { label: 'Growth and progress', detail: 'Apni progress dekho' },
-            research: { label: 'Research workspace', detail: 'Ideas aur sources explore karo' },
-            dictionary: { label: 'Dictionary kholo', detail: 'Meanings aur concepts dhundo' },
-            currentAffairs: { label: 'Current affairs', detail: 'Latest updates padho' },
-          },
         },
         learnerFallback: 'Learner',
         statsCards: {
@@ -6346,99 +4747,6 @@ export const translations: Record<Locale, TranslationShape> = {
       day60: 'Final recall check — bina dekhe pura explain karo',
       fallback: 'Is topic ko revise karo',
     },
-    testScreen: {
-      title: 'Tests',
-      subtitle: 'Official tests do, ya practice ke liye apna khud ka banao.',
-      list: {
-        dailyTitle: 'Daily Test',
-        dailyEmpty: 'Ek baar set up karo — har din naya test',
-        dailyPending: 'Aaj ka test intezaar kar raha hai',
-        dailyReady: 'Aaj ka test ready hai',
-        dailyDone: 'Aaj ke liye ho gaya',
-        open: 'Kholo',
-        officialTests: 'Official tests',
-        myTests: 'Mere tests',
-        createNew: 'Naya Test Banao',
-        noTestsYet: 'Aapne abhi koi test nahi banaya — upar apne questions add karo.',
-        questionsOne: '{0} question',
-        questionsMany: '{0} questions',
-        minutes: '{0} min',
-        noTimer: 'timer nahi',
-        live: 'Live',
-        runLive: 'Live chalao',
-        takeTest: 'Test Do',
-        editTest: 'Test edit karo',
-        deleteTest: 'Test delete karo',
-        pastAttempts: 'Pichhle attempts',
-      },
-      instructions: {
-        duration: 'Duration',
-        noLimit: 'Koi limit nahi',
-        totalMarks: 'Total marks',
-        mcq: 'MCQ questions',
-        subjective: 'Subjective questions',
-        legendTitle: 'Question palette ke rang',
-        notVisited: 'Abhi dekha nahi',
-        notAnswered: 'Dekha, answer nahi diya',
-        answered: 'Answer diya',
-        marked: 'Review ke liye mark kiya (score nahi hoga)',
-        answeredMarked: 'Answer diya aur review ke liye mark kiya (score hoga)',
-        start: 'Test Shuru Karo',
-        back: 'Wapas',
-      },
-      taking: {
-        questionOf: 'Question {0} / {1}',
-        submit: 'Test Submit Karo',
-        multipleChoice: 'Multiple Choice',
-        shortAnswer: 'Short Answer',
-        marksPlain: '+{0} marks',
-        marksNegative: '+{0} / -{1} marks',
-        answerPlaceholder: 'Apna answer yahan likho...',
-        clear: 'Response Hatao',
-        markNext: 'Review ke liye Mark Karo & Next',
-        saveNext: 'Save & Next',
-        previous: 'Pichhla',
-        palette: 'Question Palette',
-        answeredCount: '{0}/{1} answer diye',
-        statQuestions: 'Questions',
-        statAnswered: 'Answered',
-        statMarked: 'Marked',
-        statSkipped: 'Skipped',
-        paletteAria: 'Question {0}: {1}',
-        statusAria: {
-          notVisited: 'Abhi dekha nahi',
-          notAnswered: 'Dekha, answer nahi diya',
-          answered: 'Answer diya',
-          marked: 'Review ke liye mark kiya, answer nahi diya',
-          answeredMarked: 'Answer diya aur review ke liye mark kiya',
-        },
-      },
-      results: {
-        summary: '{0}% · {1} sahi',
-        pendingOne: '{0} subjective answer grading ka intezaar kar raha hai',
-        pendingMany: '{0} subjective answers grading ka intezaar kar rahe hain',
-        downloadPdf: 'PDF Download Karo',
-        backToTests: 'Tests par Wapas',
-        questionPrefix: 'Q{0}.',
-        correctTag: '(sahi)',
-        yourAnswerTag: '(aapka answer)',
-        yourAnswer: 'Aapka answer: ',
-        leftBlank: 'khaali chhoda',
-        modelAnswer: 'Model answer: ',
-        gotRight: 'Mera answer sahi tha',
-        gotWrong: 'Mera answer galat tha',
-        why: 'Kyun: ',
-      },
-      confirm: {
-        unanswered: '{0} question(s) bina answer ke hain. Phir bhi submit karo?',
-        submitNow: 'Abhi test submit karo?',
-        submit: 'Submit',
-        keepWorking: 'Jaari rakho',
-        deleteMessage: 'Yeh test delete karo? Ise wapas nahi laya ja sakta.',
-        delete: 'Delete',
-        cancel: 'Cancel',
-      },
-    },
     roadmap: {
       header: { title: 'Your Roadmap', subtitle: 'Foundation-first order — follow it for best results' },
       goalTabs: {
@@ -6469,30 +4777,10 @@ export const translations: Record<Locale, TranslationShape> = {
         timeLimitLabel: 'Time limit',
         deadlineLabel: 'Deadline',
         generateFailed: 'Roadmap generate nahi ho paaya — dobara try karo.',
-        customizeSummary: 'Time aur exam customize karo',
-        customizeOptional: '(optional)',
-        hoursPerWeek: '{0} hrs/week',
-        hoursMin: '{0} hr',
-        hoursMax: '{0} hrs',
-        unitDay: 'Din',
-        unitWeek: 'Hafta',
-        unitMonth: 'Mahina',
       },
-      dismissLabel: 'Message band karo',
-      examWeightageTitle: 'Exam mein weightage',
       statusLabels: { mastered: 'Mastered', completed: 'Done', learning: 'In Progress', locked: 'Locked' },
       examWeightage: { high: 'High weightage', medium: 'Medium weightage', low: 'Low weightage' },
       step: 'STEP {0}',
-      journey: {
-        nextUp: 'AGLA STEP',
-        openStep: 'Is step ko kholo',
-        journeyTitle: 'Aapki learning journey',
-        completedTitle: 'Step complete ho gaya',
-        nextUnlocked: 'Ab agla: {0}',
-        allComplete: 'Aapne ye learning journey complete kar li.',
-        showAll: 'Saare {0} steps dekhein',
-        showLess: 'Sirf current step dikhao',
-      },
       topicModal: {
         overviewTab: 'Overview',
         whyTab: 'Why',
@@ -6516,8 +4804,7 @@ export const translations: Record<Locale, TranslationShape> = {
     revision: {
       header: { title: 'Revision', subtitle: 'Comes back to you on a schedule — 1, 3, 7, 15, 30, 60 days' },
       stats: { dueToday: 'Due Today', overdue: 'Overdue', mastered: 'Mastered', retention: 'Retention' },
-      recall: { accuracy: 'Recall accuracy', trendTitle: '7 din ka recall trend', trendHint: 'Tumhari ratings ke basis par', noRatings: 'Abhi koi rating nahi', trendTooltip: '{0}% recall accuracy · {1} rating(s)', prompt: 'Tumhe ye topic kitna yaad raha?', forgot: 'Yaad nahi raha', partial: 'Thoda yaad raha', remembered: 'Achhe se yaad raha' },
-      filters: { all: 'All', needsReview: 'Review baaki', dueToday: 'Due Today', overdue: 'Overdue', upcoming: 'Upcoming', mastered: 'Mastered' },
+      filters: { all: 'All', dueToday: 'Due Today', overdue: 'Overdue', upcoming: 'Upcoming', mastered: 'Mastered' },
       difficultyLabels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
       card: {
         day: 'Day',
@@ -6533,13 +4820,9 @@ export const translations: Record<Locale, TranslationShape> = {
         noRevisionBody: 'Roadmap mein koi topic start karo ya video dekho — revision schedule yahin apne aap ban jayega.',
         allCaughtUpTitle: 'All caught up!',
         allCaughtUpBody: 'No items in this category right now.',
-        earnedBreakTitle: 'Revision ho gaya. Aapne break kamaya.',
-        earnedBreakBody: 'Apni chuni hui interests ke 2 minute ke Shorts dekho, phir wapas padhai.',
-        earnedBreakCta: '2 minute ka break shuru karo',
       },
     },
     notebook: {
-      loading: "Opening your learning workspace…",
       tabNotebook: "My notebook",
       tabAi: "AI notes",
       ai: {
@@ -7303,7 +5586,7 @@ export const translations: Record<Locale, TranslationShape> = {
         { icon: '', label: 'Real analogy', prompt: 'Give me a real-world analogy' },
         { icon: '', label: 'Quiz me', prompt: 'Generate a quiz on this topic' },
         { icon: '', label: 'Project idea', prompt: 'Suggest a mini project' },
-        { icon: '', label: 'Atak gaya', prompt: 'Main is topic mein atak gaya hoon. Sabse chhoti missing basic cheez identify karke simple samjhao, phir ek quick check question poochho.' },
+        { icon: '', label: 'Find mistake', prompt: 'What are common mistakes?' },
       ],
       youLabel: 'You',
       mentorLabel: 'Mentor',
@@ -7326,43 +5609,17 @@ export const translations: Record<Locale, TranslationShape> = {
       },
     },
     progress: {
-      header: { title: 'Progress', subtitle: 'Your real stats — streak, study time, weak spots' },
-      stats: { completion: 'Completion', streak: 'Streak', totalStudyTime: 'Total Study Time', retention: 'Retention' },
+      header: { title: 'Progress', subtitle: 'Your real stats — streak, watch time, weak spots' },
+      stats: { completion: 'Completion', streak: 'Streak', totalWatchTime: 'Total Watch Time', retention: 'Retention' },
       completionBar: { topicsDone: '{0}/{1} topics done', inProgress: '{0} in progress' },
       emptyState: {
         title: 'Abhi kuch track karne ko nahi hai',
         body: 'Roadmap se koi topic start karo — progress yahin apne aap dikhna shuru ho jayega.',
       },
-      timeTracking: { title: 'Time Tracking', last7Days: 'Last 7 days: {0} min', minutesTitle: '{0} min' },
-      masteryHeatmap: { title: 'Mastery Heatmap', legendWeak: 'Weak', legendOk: 'OK', legendStrong: 'Strong', aria: '{0}: {1}% mastery', estimated: 'progress se estimated', observed: '{0} rating(s) se observed recall', testAcc: '{1} recent test(s) mein test accuracy {0}%' },
+      timeTracking: { title: 'Time Tracking', last7Days: 'Last 7 days: {0} min' },
+      masteryHeatmap: { title: 'Mastery Heatmap', legendWeak: 'Weak', legendOk: 'OK', legendStrong: 'Strong' },
       retentionDetail: { title: 'Retention', dueToday: 'Due Today', overdue: 'Overdue', mastered: 'Mastered' },
-      weakAreas: { title: 'Weak Areas', noneFound: 'Koi weak topic nahi mila — sab theek chal raha hai.', progressEstimate: 'Progress estimate', recallCount: 'Recall · {0}' },
-    },
-    dictionary: {
-      subtitle: 'Meaning, pronunciation aur word roots dekho.',
-      searchPlaceholder: 'English word search karo…',
-      searchAria: 'Dictionary search',
-      loading: 'Dictionary load ho rahi hai…',
-      loadError: 'Dictionary load nahi hui. Internet check karke phir try karo.',
-      retry: 'Phir try karo',
-      recent: 'Recent searches',
-      searching: 'Search ho raha hai…',
-      noEntry: '"{0}" ka meaning nahi mila. Spelling check karo.',
-      hindi: 'Hindi',
-      sanskrit: 'Sanskrit',
-      discoveryTitle: 'Aaj ek naya word discover karo',
-      discoverySubtitle: 'Dictionary se chune hue kuch words.',
-      surpriseMe: 'Naye words dikhao',
-      pronunciation: 'Pronunciation suno',
-      explore: 'Explore karo',
-      searchError: 'Word load nahi hua. Phir try karo.',
-      meanings: 'Meanings',
-      forms: 'Other forms',
-      suggestionsAria: 'Word suggestions',
-      noSanskrit: 'Sanskrit equivalent nahi mila — modern words ke liye classical Sanskrit mein aksar word hota hi nahi.',
-      sanskritSourceApte: "Apte ki Student's English–Sanskrit Dictionary (1920) se.",
-      sanskritSourceMonier: 'Monier-Williams ki English–Sanskrit Dictionary (1851) se — purani aur kam precise hai, use karne se pehle verify kar lo.',
-      sanskritSourceApprox: 'Approximate: Hindi meaning ke through match hua hai, isliye kabhi-kabhi unrelated word bhi aa sakta hai.',
+      weakAreas: { title: 'Weak Areas', noneFound: 'Koi weak topic nahi mila — sab theek chal raha hai.' },
     },
     research: {
       header: { title: 'Research', subtitle: 'Koi bhi topic search karo — internet se, deeper reading ke liye' },
@@ -7371,8 +5628,6 @@ export const translations: Record<Locale, TranslationShape> = {
       notGroundedNote:
         'Live search source nahi mila is baar — neeche wala jawab general knowledge se hai, current cheezon ke liye double-check kar lena',
       genericError: 'Research failed',
-      noResults: "Koi result nahi mila. Koi doosra search phrase try karo.",
-      mapAria: "Is search ke sources ka map",
       embedded: { title: 'Research (video ke saath saath)', hint: 'Kuch bhi search karo — video chalti rahegi.' },
       closeAria: 'Close research panel',
       emptyState: { title: 'Koi bhi topic search karo', subtitle: 'Video dekhte hue side mein bhi khol sakte ho — Videos page se' },
@@ -7380,6 +5635,8 @@ export const translations: Record<Locale, TranslationShape> = {
     currentAffairs: {
       title: 'Current Affairs',
       subtitle: 'Competitive exams ke liye aaj ki main khabrein, chhote points mein',
+      streak: '{0} din ki streak',
+      previousDays: 'Pichhle din',
       today: 'Aaj',
       loading: 'Aaj ka Current Affairs ban raha hai…',
       retry: 'Phir se try karo',
@@ -7387,15 +5644,14 @@ export const translations: Record<Locale, TranslationShape> = {
       tabs: { all: 'Sab', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech' },
       sourceLabel: 'Source',
       aiNote: 'Ye public news se AI ne short mein banaya hai. Zaroori baat ke liye original source zaroor check karo.',
-      reader: { articleView: 'Article padho', fallback: 'Kuch news websites app ke andar khulne se rok deti hain. Article na dikhe to original page kholo.', openOriginal: 'Original article kholo', unavailable: 'Original article ka link available nahi hai.', kicker: 'Learning OS · News reader', close: 'Reader band karo' },
-      savedLabel: 'Saved',
-      noSaved: 'Abhi koi saved point nahi hai',
-      genericError: 'Kuch gadbad ho gayi',
-      openingDigest: 'Aapka channel digest khul raha hai…',
-      read: 'Padho',
-      readInApp: 'Learning OS mein padho',
-      save: 'Save karo',
-      removeSaved: 'Saved se hatao',
+      quizTitle: 'Quick quiz',
+      quizSubtitle: 'Aaj ke points se 5 sawaal',
+      correct: 'Sahi!',
+      wrong: 'Sahi nahi.',
+      scoreLine: 'Tumhara score {0} / {1}',
+      streakDone: 'Aaj ka Current Affairs complete',
+      mistakesTitle: 'Jo sawaal chhoot gaye',
+      correctAnswerLabel: 'Sahi jawab',
     },
     channelDigest: {
       switchNews: 'Newspapers',
@@ -7420,328 +5676,6 @@ export const translations: Record<Locale, TranslationShape> = {
       watch: 'Dekho',
       tabs: { all: 'Sab', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech', other: 'Other' },
       aiNote: 'Ye channel ke apne videos se AI ne likha hai. Isme wahi hai jo channel ne kaha, verified facts nahi — zaroori baat ke liye video zaroor dekho.',
-    },
-    recallCheck: {
-      title: 'Quick recall — agle video se pehle',
-      hint: 'Peeche scroll kiye bina, jo 2–3 main baatein yaad hain woh likho. Aadha-adhura bhi chalega — isi se baat yaad rehti hai.',
-      placeholder: 'Mujhe jo yaad hai…',
-      doneNext: 'Ho gaya — agla video',
-      skip: 'Skip',
-    },
-    dailyHabit: {
-      title: 'Aaj ki habit',
-      niceOne: 'Bahut badhiya. Kal milte hain.',
-      done: 'Ho gaya',
-      notToday: 'Aaj nahi',
-    },
-    welcomeBack: {
-      title: 'Welcome back',
-      nextTopic: 'Koi pressure nahi. Bas ek chhoti si cheez: “{0}” ka ek quick revision. Paanch minute kaafi hain.',
-      noTopic: 'Koi pressure nahi. Apne roadmap se ek topic chuno aur aaj bas thoda sa karo.',
-      startRevision: '5-min revision shuru karo',
-      openRoadmap: 'Roadmap kholo',
-      notNow: 'Abhi nahi',
-    },
-    pagePlaceholder: {
-      comingSoon: 'Jald aa raha hai',
-      beta: 'Beta',
-      active: 'Active',
-      underConstruction: 'Under Construction',
-      underConstructionBody: 'Learning OS roadmap ka hissa — UI ready hai, ab ise data aur engines se jodna baaki hai.',
-    },
-    growthEdgesCard: {
-      title: 'Aapke growth edges',
-      needPersonality: 'Settings mein Personality Check lo, phir dikhega ki aapki kaun si habits aapke tests mein dikhti hain.',
-      none: 'Aapke tests mein abhi koi growth edge nahi dikh raha. Jaise-jaise aap aur tests doge yeh update hota rahega.',
-      intro: 'Aapki personality ki woh habits jo aapke tests mein bhi dikhti hain. Aage try karne ke liye chhoti baatein.',
-      evidenceActivity: 'Aapki Learning OS activity mein',
-      evidenceTests: 'Aapke Learning OS tests mein',
-      tryLabel: 'Try karo:',
-    },
-    reviewSession: {
-      inputPlaceholder: 'Apna jawab yahan likho...',
-      send: 'Send',
-      howWell: 'Imaandari se batao, tumhe yeh kitna yaad tha?',
-      tryLater: 'Baad mein phir try karo',
-      done: 'Ho gaya',
-      quizFailed: 'Quiz load nahi ho paaya: {0}',
-      errorPrefix: 'Error: {0}',
-    },
-    shortsBank: {
-      title: 'Shorts bank',
-      back: 'Back',
-      inBank: 'Aapke bank mein',
-      earnedToday: 'Aaj kamaye',
-      skipsToday: 'Aaj ke skips',
-      minutes: '{0} min',
-      totalSkips: 'Ab tak total skips: {0}',
-      savedTitle: 'Saved Shorts',
-      savedHint: 'Break skip karo toh kuch Shorts yahan save ho jaate hain. Ek dekhne par bank se 1 min katta hai.',
-      nothingSaved: 'Abhi kuch saved nahi hai. Kuch kamane ke liye agla break skip karo.',
-      shortFallback: 'Short',
-      watch: 'Dekho · 1 min',
-      remove: 'Hatao',
-      bankEmpty: 'Aapka bank khaali hai. Aur kamane ke liye break skip karo.',
-      paidFromBank: 'Aapke bank se paid',
-      done: 'Ho gaya',
-    },
-    breakFeed: {
-      title: 'Break',
-      backToVideo: 'Video pe wapas',
-      loading: 'Aapka break load ho raha hai…',
-      noShorts: 'Abhi koi shorts nahi hain. Apne video pe wapas chalein?',
-      previous: 'Pichla',
-      next: 'Agla',
-      timeline: 'Break timeline',
-      timeUp: 'Break ka time khatam',
-      waiting: 'Aapka video wahin intezaar kar raha hai jahan aapne chhoda tha.',
-      spend: 'Bank se 2 min kharch karo 💰',
-      earnMore: 'Aur Shorts time kamane ke liye break skip karo 💰',
-    },
-    dailyTest: {
-      queueHintBefore: 'AI analysis ke bina photos/PDF queue mein daalo, ya questions paste/type karo. Test mein aane se pehle questions ke answers zaroori hain. Kaam hone par ',
-      saveBank: 'Save Question Bank',
-      queueHintAfter: ' dabao.',
-      bankFull: 'Save nahi ho paaya — aapke browser ka storage full hai. Kuch questions hatao ya purana data saaf karo, phir dobara try karo.',
-      bankSaved: 'Question bank save ho gaya: {0} question(s).',
-      bankSavedQueued: 'Question bank save ho gaya. Queued photos tabhi analyze hongi jab kisi test ko aur questions chahiye honge.',
-      processedErr: '{0} page(s) process hue. {1} Baaki pages/files retry ke liye save hain.',
-      processedPartial: 'Is test ke liye zaroori sirf {0} page(s) process hue. {1} source file(s) aage ke tests ke liye queue mein hain.',
-      needAnswers: 'Questions save ho gaye, par kuch ke answers pehle chahiye. Test shuru karne se pehle Edit question bank kholkar unke answers poore karo.',
-      noneReady: 'Koi question ready nahi hai. Pehle photos/PDF jodo ya questions type karo.',
-      prepareFailed: 'Daily Test taiyaar nahi ho paaya. Aapki queued files safe hain.',
-      restored: 'Backup restore ho gaya.',
-      badBackup: 'Yeh file valid Daily Test backup nahi hai.',
-      confirmReset: 'Poora question bank aur Daily Test ka saara progress delete kar dein? Aapke finished results Past attempts mein rahenge.',
-      backToTests: 'Tests pe wapas',
-      title: 'Daily Test',
-      intro: 'Photos ek baar queue mein daalo. Test maangne par AI utni hi files padhta hai jitni zaroori ho; baaki aage ke liye save rehti hain.',
-      startTitle: 'Pehle apne questions jodo',
-      startBody: 'Apne question paper ki photos ya PDF jodo (ya questions paste/type karo). Yeh sirf ek baar karna hai.',
-      addQuestions: 'Questions jodo',
-      doneTitle: 'Aaj ka test ho gaya',
-      doneBody: 'Aapka agla test kal ready hoga. Result Past attempts mein dekho.',
-      statusMissed: 'Aapka missed test wait kar raha hai',
-      statusReady: 'Aaj ka test ready hai',
-      statusPrepare: 'Queued files se test taiyaar karo',
-      statusToday: 'Aaj ka test',
-      pendingLine: '{0} questions{1}{2}',
-      minutesSuffix: ' · {0} min',
-      noTimer: ' · no timer',
-      sameQuestions: ' · wahi questions, skip nahi hue',
-      readyLine: '{0} question(s) ready · {1} file(s) waiting{2}',
-      upTo: ' · up to {0} min',
-      preparing: 'Questions taiyaar ho rahe hain…',
-      startToday: 'Aaj ka test shuru karo',
-      settings: 'Settings',
-      perDay: 'Roz ke questions',
-      minPerQ: 'Minutes per question (0 = no timer)',
-      settingsNote: 'Badla hua number agle test se lagu hoga (waiting test ke questions wahi rehte hain).',
-      progress: 'Aapka progress',
-      progressLine1: 'Bank mein {0} questions · {1} photo/PDF file(s) waiting · {2} daily test(s) finished · round {3}',
-      progressLine2: 'Is round mein {0} questions abhi use nahi hue · poore bank ke liye lagbhag {1} din',
-      wrongLine: '{0} questions jo aapne galat kiye — agle round mein woh sabse pehle aayenge.',
-      editBank: 'Edit question bank / aur photos jodo',
-      backup: 'Backup',
-      restore: 'Restore',
-      reset: 'Reset',
-      footerBefore: 'Aapka question bank aur daily tests sirf isi browser mein save hain. Browser data clear karne par woh mit jaayenge — beech-beech mein ',
-      footerMid: ' karte raho (aur doosre device par ',
-      footerAfter: ' karo).',
-    },
-    testBuilder: {
-      errTitle: 'Test ko ek title do.',
-      errTopic: 'Test ka topic/subject do.',
-      errNoQuestions: 'Kam se kam ek question jodo.',
-      errEmpty: 'Question {0} khaali hai.',
-      errOptions: 'Question {0}: kam se kam {1} options bharo.',
-      errCorrect: 'Question {0}: sahi option chuno (woh bhare hue options mein se hona chahiye), ya answer sheet jodo.',
-      errModel: 'Question {0}: model answer jodo.',
-      titleLabel: 'Test title',
-      titlePlaceholder: 'jaise: Unit 3 Mock Test',
-      durationLabel: 'Duration (min, 0 = no timer)',
-      topicLabel: 'Topic / Subject',
-      topicPlaceholder: 'jaise: Organic Chemistry',
-      addMcq: 'MCQ Question jodo',
-      addSubjective: 'Subjective Question jodo',
-      bulkImport: 'Bulk Import',
-      saveBank: 'Save Question Bank',
-      saveChanges: 'Save Changes',
-      saveTest: 'Save Test',
-      cancel: 'Cancel',
-      closeBulk: 'Bulk import band karo',
-      bulkHintBefore: 'Jitne chahe utne questions ek ke baad ek paste karo, beech mein sirf ',
-      bulkHintAfter: ' wali ek line rakho.',
-      hideExample: 'Format example chhupao',
-      showExample: 'Format example dikhao',
-      bulkPlaceholder: 'Apne questions yahan paste karo...',
-      importQuestions: 'Questions Import karo',
-      mcq: 'MCQ',
-      subjective: 'Subjective',
-      moveUp: 'Upar le jao',
-      moveDown: 'Neeche le jao',
-      removeQuestion: 'Question hatao',
-      questionPlaceholder: 'Question text',
-      optionsHint: 'Options · sahi answer chuno',
-      setCorrectAria: 'Option {0} ko sahi answer banao',
-      correct: 'Sahi',
-      setCorrect: 'Sahi chuno',
-      optionAria: 'Option {0} ka text',
-      optionPlaceholder: 'Option {0} likho',
-      removeOptionAria: 'Option {0} hatao',
-      addOption: 'Option jodo',
-      radioHint: 'Sahi option ke paas wala radio button chuno. {0}–{1} options rakh sakte ho; save karte waqt khaali options hat jaate hain.',
-      modelAnswerPlaceholder: 'Model answer (submit karne ke baad aapko dikhega, khud check karne ke liye)',
-      explanationPlaceholder: 'Explanation (optional, results mein dikhega)',
-      marks: 'Marks',
-      negativeMarks: 'Negative marks',
-    },
-    liveJoin: {
-      errNotAllowed: 'Yeh number test ki list mein nahi hai ya pehle se kisi doosre device se juda hai. Ise check karo ya apne host se madad maango.',
-      errOtherDevice: 'Yeh number pehle se kisi doosre device par use ho raha hai. Apne host se ise unlock karne ko kaho.',
-      errJoin: 'Join nahi ho paaye. Apna internet check karo aur dobara try karo.',
-      errName: 'Kripya apna poora naam likho.',
-      errPhone: 'Kripya sahi 10 digit ka phone number likho.',
-      errStart: 'Shuru nahi ho paaya. Apna internet check karo aur dobara try karo.',
-      unanswered: '{0} question(s) bina answer ke hain. Phir bhi submit karein?',
-      submitNow: 'Kya abhi test submit karein?',
-      loading: 'Loading...',
-      notFound: 'Test nahi mila',
-      checkCode: 'Code ya link ({0}) check karo aur dobara try karo.',
-      noCode: 'koi code nahi',
-      submitted: 'Submit ho gaya ✓',
-      alreadyRecorded: 'Aapke answers pehle hi record ho chuke hain (ya test band ho gaya hai). ',
-      recorded: 'Aapke answers record ho gaye hain. ',
-      rankingNote: 'Ranking aapka host share karega. Ab aap is page ko aaram se band kar sakte ho.',
-      makeOwn: 'Apne khud ke practice tests banao — free',
-      alreadyEnded: 'Yeh test pehle hi khatam ho chuka hai.',
-      liveTest: 'Live test',
-      questionsCount: '{0} questions',
-      questionsMinutes: '{0} questions · {1} min',
-      namePlaceholder: 'Aapka poora naam',
-      phonePlaceholder: 'Phone number (10 digits)',
-      joining: 'Join ho rahe hain...',
-      joinTest: 'Test join karo',
-      hostClosed: 'Host ne yeh test band kar diya hai.',
-      ready: 'Ready ho, {0}?',
-      timerStarts: '{0} minutes — timer "Start" dabane par chalu hoga',
-      noTimer: 'No timer',
-      onlyOnce: 'Yeh test aap sirf ek baar de sakte ho',
-      keepOpen: 'Submit karne tak is page ko khula rakho',
-      starting: 'Shuru ho raha hai...',
-      startTest: 'Test shuru karo',
-      hostEnded: 'Host ne yeh test khatam kar diya hai.',
-      loadingTest: 'Test load ho raha hai...',
-      sending: 'Aapke answers bheje ja rahe hain...',
-      sendFailed: 'Aapke answers nahi bheje ja sake. Apna internet check karo.',
-      retry: 'Retry',
-      submit: 'Submit',
-      keepWorking: 'Likhte raho',
-    },
-    liveHost: {
-      errKey: 'Answer key load nahi ho saki.',
-      errCreate: 'Session nahi ban saka.',
-      errEnd: 'Test khatam nahi ho paaya. Apna internet check karo aur dobara try karo.',
-      confirmTaking: '{0} student(s) abhi bhi test de rahe hain. Test khatam karne par unke na bheje gaye answers kho jaayenge. Phir bhi khatam karein?',
-      confirmNotTaken: 'List mein {0} student(s) ne test nahi diya hai. Khatam karne ke baad koi join nahi kar paayega. Abhi khatam karein?',
-      confirmEnd: 'Test khatam karke ranking dikhayein?',
-      back: 'Tests pe wapas',
-      title: 'Live Test · {0}',
-      intro: 'Ek test, ek hi time par kai log. End mein sabki ranking marks ke hisaab se hoti hai.',
-      loading: 'Loading...',
-      loadingSession: 'Session load ho raha hai...',
-      willUse: '{0} question(s) use honge',
-      timerAll: 'Timer: sabke liye {0} min.',
-      noTimerEnd: 'No timer — test aap khud khatam karte ho.',
-      leftOut: '{0} question(s) chhode gaye: unki answer key nahi hai, ya woh short-answer questions hain jinhe khud check karna padta hai.',
-      creating: 'Ban raha hai...',
-      create: 'Live session banao',
-      noGradable: 'Is test mein abhi koi auto-gradable question nahi hai.',
-      live: 'LIVE — list ke students aapke test khatam karne tak kabhi bhi test de sakte hain',
-      joinCode: 'Join code',
-      copyCode: 'Code copy karo',
-      joinLink: 'Join link (WhatsApp / screen par share karo)',
-      copyLink: 'Link copy karo',
-      timerEach: 'Har student ko us pal se {0} min milte hain jab WOH khud "Start" dabata hai.',
-      noTimerEach: 'No timer — har student submit karne par khatam karta hai.',
-      onList: 'List mein',
-      takingNow: 'Abhi de rahe hain',
-      submitted: 'Submit kiye',
-      endShow: 'Test khatam karo aur ranking dikhao',
-      calculating: 'Ranking nikali ja rahi hai...',
-      enrolled: 'Enrolled',
-      topScore: 'Top score',
-      downloadPdf: 'Ranking PDF download karo',
-      rank: 'Rank',
-      name: 'Naam',
-      phone: 'Phone',
-      marks: 'Marks',
-      time: 'Time',
-      notSubmitted: 'Submit nahi kiya',
-      newSession: 'Is test ke liye naya live session shuru karo',
-      noValid: 'Koi sahi 10 digit number nahi mila ({0} line(s) chhodi gayi).',
-      typeFirst: 'Pehle phone numbers type ya paste karo.',
-      added: '{0} add hue.',
-      addedInvalid: '{0} add hue, {1} galat number chhode gaye.',
-      errSaveNumbers: 'Numbers save nahi ho paaye. Apna internet check karo aur dobara try karo.',
-      allowedTitle: 'Allowed students · {0} add hue · {1} join hue',
-      allowedHint: 'Sirf yahi phone numbers join kar sakte hain, aur har number test sirf ek baar de sakta hai.',
-      numbersPlaceholder: 'Ek line mein ek — number, ya "Name, number"\n9876543210\nRavi Kumar, 98765 43211',
-      adding: 'Add ho rahe hain...',
-      addNumbers: 'Numbers add karo',
-      statusSubmitted: 'Submit kiya',
-      statusJoined: 'Join hua',
-      statusNotJoined: 'Join nahi hua',
-      unlockTitle: 'Is number ko unlock karo taaki student doosre phone se phir join kar sake',
-      removeTitle: 'List se hatao',
-    },
-    focusPlayer: {
-      errLoad: 'Videos load nahi ho paaye',
-      errNone: 'Koi video nahi mila. Koi simple topic try karo.',
-      errGeneric: 'Kuch gadbad ho gayi. Dobara try karo.',
-      skippedEarn: 'Skip ho gaya! +{0} min aur kuch Shorts aapke bank mein save ho gaye 💰',
-      skippedFull: 'Skip ho gaya! Aapka Shorts bank full hai 💰',
-      breakTitle: 'Shandaar focus! Ab apne shorts ka time?',
-      breakBody: '{0} min. Aapka video ruka hua hai aur yahin se phir chalega.',
-      startShorts: 'Shorts shuru karo',
-      skip: 'Skip',
-      approaching: 'Aapka break paas aa raha hai',
-      back: '← Back',
-      timelineLoading: 'Is video ke concepts dhoondhe ja rahe hain…',
-      timelineNone: 'Is video ke liye concept timeline available nahi hai.',
-      reason: 'Wajah: {0}',
-      nowTeaching: 'Abhi sikha rahe hain',
-      addNote: '+ Note',
-      hideConcepts: 'Concepts chhupao',
-      allConcepts: 'Saare concepts ({0})',
-      addAll: 'Saare concepts mere notes mein jodo',
-      myNotes: 'Mere notes',
-      addTime: '+ Time',
-      notesPlaceholder: 'Jo seekho woh yahan likho…',
-      savedAuto: 'Apne aap save ho jaata hai',
-      title: 'Focus Player',
-      subtitle: 'Ek topic. Teen videos. Koi distraction nahi.',
-      close: 'Close',
-      topicPlaceholder: 'Aap kya seekhna chahte ho?',
-      langAny: 'Koi bhi language',
-      langHi: 'Hindi',
-      langEn: 'English',
-      finding: 'Dhoondh rahe hain…',
-      showMe: 'Dikhao',
-      yourBank: 'Aapka Shorts bank',
-      minutes: '{0} min',
-      skippedToday: 'Aaj skip kiye: ',
-      savedOpen: '{0} Shorts saved · Kholo →',
-      locked: 'Har {0} min ke focus ke baad Shorts break, har break {1} min ka.',
-      lockedNote: 'Yeh aapne ek baar set kiya hai, isliye steady rehta hai.',
-      breakEvery: 'Shorts break har',
-      noBreaks: 'Koi break nahi',
-      minOfFocus: '{0} min ke focus ke baad',
-      eachBreak: 'Har break kitne ka',
-      chooseOnce: 'Ise aap sirf ek baar chun sakte ho.',
-      pickAtLeast: 'Break chalu karne ke liye kam se kam 1 interest chuno (max 3)',
-      pickUpTo: 'Apni break feed ke liye max 3 interests chuno',
-      pickN: 'Pick {0}',
     },
   },
 };

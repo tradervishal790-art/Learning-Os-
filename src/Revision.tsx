@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { RotateCcw, Route, FileText, Flame, TriangleAlert, CalendarDays, Star, LayoutGrid, Target, PenLine, Check, Play, Sprout, PartyPopper, Gauge } from 'lucide-react';
 import type { ReactNode } from 'react';
 import NotesToRevise from './NotesToRevise';
-import { getRevisionStats, getRevisionDataForGoals, getDueRevisionItems } from './revisionData';
+import { getRevisionStats, getRevisionDataForGoals } from './revisionData';
 import { markDayReviewed, hydrateRevisionFromCloud } from './revisionstore';
 import { getRecallAccuracy, getRecallTrend, hydrateRecallScoresFromCloud, saveRecallRating, type RecallRating, type RecallTrendPoint } from './revisionRecallStore';
 import { markTopicFinished } from './roadmapData';
@@ -11,14 +11,8 @@ import type { RevisionStatus, RevisionDifficulty, RevisionItem, Goal } from './t
 import { useTranslation } from './i18n/LanguageContext';
 import { format } from './i18n/format';
 import StudyPlan from './StudyPlan';
-import BreakFeed from './BreakFeed';
-import { startRevisionTimer } from './revisionTimeStore';
-import { loadBreakInterests } from './focusStore';
 import { studyPlanText } from './studyPlanText';
 import { useLanguage } from './i18n/LanguageContext';
-import { contributeRevisionPattern } from './sharedLearningPatterns';
-import SharedLearningInsights from './SharedLearningInsights';
-import { getResume, setResume, clearResume } from './resumeStore';
 
 const statusIcons: Record<RevisionStatus, ReactNode> = {
   'due-today': <Flame className="w-3 h-3" strokeWidth={2} />,
@@ -29,7 +23,6 @@ const statusIcons: Record<RevisionStatus, ReactNode> = {
 
 const FILTER_ICONS: Record<FilterId, typeof Flame> = {
   all: LayoutGrid,
-  due: Flame,
   'due-today': Flame,
   overdue: TriangleAlert,
   upcoming: CalendarDays,
@@ -42,7 +35,7 @@ const difficultyConfig: Record<RevisionDifficulty, string> = {
   Hard: 'text-gray-700 dark:text-white/80',
 };
 
-type FilterId = 'all' | 'due' | RevisionStatus;
+type FilterId = 'all' | RevisionStatus;
 
 interface RevisionProps {
   /** All goals — used to pull spaced-repetition items from EVERY active
@@ -67,7 +60,7 @@ export default function Revision({ goals = [] }: RevisionProps) {
     Medium: t.revision.difficultyLabels.medium,
     Hard: t.revision.difficultyLabels.hard,
   };
-  const [filter, setFilter] = useState<FilterId>('due');
+  const [filter, setFilter] = useState<FilterId>('all');
   // Live-computed from the actual roadmap(s) (see revisionData.ts) — held in
   // state (not recomputed on every render) so "Mark Done" can trigger a
   // real refresh after persisting to revisionStore.
@@ -75,32 +68,6 @@ export default function Revision({ goals = [] }: RevisionProps) {
   const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [recallAccuracy, setRecallAccuracy] = useState<number | null>(() => getRecallAccuracy());
   const [recallTrend, setRecallTrend] = useState<RecallTrendPoint[]>(() => getRecallTrend());
-  // Check-ins done in this visit; once the due queue is cleared they earn ONE short in-app break.
-  const [reviewedNow, setReviewedNow] = useState(0);
-  const [breakOpen, setBreakOpen] = useState(false);
-  // Active time on this screen counts as study time (see revisionTimeStore.ts).
-  useEffect(() => startRevisionTimer(), []);
-
-  // Remember which card is open, so Home → Continue learning (or coming back later) reopens the same one.
-  useEffect(() => {
-    if (!reviewingId) return;
-    const open = items.find((i) => i.id === reviewingId);
-    if (open) setResume({ kind: 'revision', itemId: open.id, title: open.topic, at: Date.now() });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reviewingId]);
-  // On arrival: reopen the card that was left half-done (if it is still due), else forget it.
-  useEffect(() => {
-    const saved = getResume();
-    if (saved?.kind !== 'revision') return;
-    const target = items.find((i) => i.id === saved.itemId);
-    if (!target || (target.status !== 'overdue' && target.status !== 'due-today')) { clearResume('revision'); return; }
-    setFilter('due');
-    setReviewingId(target.id);
-    requestAnimationFrame(() => {
-      document.getElementById(`revision-item-${encodeURIComponent(target.id)}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   // ON-DEMAND CLOUD HYDRATION: only pulled down when the Revision page is
   // actually opened, not upfront on sign-in. No-op if this device already
@@ -120,10 +87,9 @@ export default function Revision({ goals = [] }: RevisionProps) {
   const handleMarkDone = (item: RevisionItem & { goalId?: string }) => {
     if (item.status === 'mastered') return;
     markDayReviewed(item.topicId, item.day);
-    setReviewedNow((n) => n + 1);
     const refreshed = getRevisionDataForGoals(t.revisionTasks, goals);
     setItems(refreshed);
-    if (reviewingId === item.id) { setReviewingId(null); clearResume('revision'); }
+    if (reviewingId === item.id) setReviewingId(null);
 
     // If that was the last checkpoint, the topic is now fully mastered —
     // propagate that to the roadmap so the next locked step unlocks too.
@@ -139,53 +105,28 @@ export default function Revision({ goals = [] }: RevisionProps) {
 
   const handleRecallRating = (item: RevisionItem & { goalId?: string }, rating: RecallRating) => {
     saveRecallRating(item.topicId, item.day, rating);
-    void contributeRevisionPattern(item.day);
     setRecallAccuracy(getRecallAccuracy());
     setRecallTrend(getRecallTrend());
     handleMarkDone(item);
   };
 
   const stats = getRevisionStats(items);
-  const dueItems = getDueRevisionItems(items);
-  const nextReviewItem = dueItems[0];
-  const breakInterests = reviewedNow > 0 ? loadBreakInterests() : [];
-  const earnedBreak = reviewedNow > 0 && dueItems.length === 0 && breakInterests.length > 0;
 
-  const filteredItems = filter === 'all'
-    ? items
-    : filter === 'due'
-      ? dueItems
-      : items.filter((i) => i.status === filter);
-
-  const handleStartDailyReview = () => {
-    if (!nextReviewItem) return;
-    setFilter('due');
-    setReviewingId(nextReviewItem.id);
-    requestAnimationFrame(() => {
-      document.getElementById(`revision-item-${encodeURIComponent(nextReviewItem.id)}`)
-        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    });
-  };
+  const filteredItems = filter === 'all' ? items : items.filter((i) => i.status === filter);
 
   return (
-    <div className="dark">
-    <div className="relative mx-auto max-w-6xl overflow-hidden rounded-none bg-[#080d19] px-4 pb-4 pt-2 text-slate-100 md:mb-4 md:mt-0 md:rounded-3xl md:px-8 md:pb-8 md:pt-3">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute -left-32 -top-40 h-[420px] w-[420px] rounded-full bg-emerald-500/[0.08] blur-[120px]" />
-        <div className="absolute -right-24 top-1/3 h-[380px] w-[380px] rounded-full bg-violet-600/[0.12] blur-[120px]" />
-      </div>
-      <div className="relative">
+    <div className="p-4 md:p-8 max-w-6xl mx-auto text-black dark:text-white">
       {/* Header */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="mb-5 md:mb-8">
         <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-200"><RotateCcw className="h-5 w-5" strokeWidth={1.75} /></span>
-          <h1 className="text-2xl md:text-4xl font-semibold tracking-tight">{t.revision.header.title}</h1>
+          <RotateCcw className="w-6 h-6 md:w-8 md:h-8" strokeWidth={1.75} />
+          <h1 className="text-2xl md:text-4xl font-bold">{t.revision.header.title}</h1>
         </div>
         <p className="text-sm text-gray-500 dark:text-white/60 mt-1">{mode === 'files' ? sp.subtitle : t.revision.header.subtitle}</p>
       </motion.div>
 
       {/* Source switch: roadmap topics vs the learner's own files */}
-      <div className="mb-5 flex gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1 md:mb-6 md:w-fit">
+      <div className="flex border-b border-gray-200 dark:border-white/10 mb-5 md:mb-6">
         {([['roadmap', sp.tabRoadmap, Route], ['files', sp.tabFiles, FileText]] as const).map(([id, text, Icon]) => (
           <button
             key={id}
@@ -193,50 +134,17 @@ export default function Revision({ goals = [] }: RevisionProps) {
             aria-label={text}
             title={text}
             aria-pressed={mode === id}
-            className={`inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300 md:flex-none md:px-5 ${
+            className={`flex-1 h-12 flex items-center justify-center gap-2 border-b-2 transition ${
               mode === id
-                ? 'bg-violet-500 text-white shadow-[0_0_18px_rgba(139,92,246,.45)]'
-                : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400'
+                : 'border-transparent text-gray-400 dark:text-white/40 hover:text-black dark:hover:text-white'
             }`}
           >
-            <Icon className="h-5 w-5" strokeWidth={mode === id ? 2.2 : 1.75} />
+            <Icon className="w-6 h-6" strokeWidth={mode === id ? 2.2 : 1.75} />
             <span className="hidden md:inline text-sm font-medium">{text}</span>
           </button>
         ))}
       </div>
-
-      {mode === 'roadmap' && (
-        <section className="mx-auto mb-5 rounded-2xl border border-violet-300/25 bg-gradient-to-br from-violet-500/[0.12] to-transparent p-4 shadow-[0_0_28px_rgba(139,92,246,.10)] md:p-5" aria-label={t.revision.filters.needsReview}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-gray-500 dark:text-white/60">
-                <span>{t.revision.filters.needsReview}</span>
-                <span>·</span>
-                <span>{stats.overdue} {t.revision.filters.overdue.toLowerCase()}</span>
-                <span>·</span>
-                <span>{stats.dueToday} {t.revision.filters.dueToday.toLowerCase()}</span>
-              </div>
-              <h2 className="mt-1 text-base font-semibold">
-                {nextReviewItem?.topic ?? (items.length === 0 ? t.revision.emptyState.noRevisionTitle : t.revision.emptyState.allCaughtUpTitle)}
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-gray-500 dark:text-white/60">
-                {nextReviewItem?.task ?? t.revision.emptyState.allCaughtUpBody}
-              </p>
-            </div>
-            {nextReviewItem && (
-              <button
-                type="button"
-                onClick={handleStartDailyReview}
-                className="inline-flex min-h-10 flex-shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-500 px-4 py-2.5 text-sm font-medium text-white shadow-[0_0_18px_rgba(139,92,246,.4)] transition hover:bg-violet-400 active:scale-[0.98]"
-              >
-                <Play className="h-4 w-4" />
-                {t.revision.card.reviewNowCta}
-                <span className="rounded-full bg-white/15 px-1.5 py-0.5 text-xs tabular-nums">{dueItems.length}</span>
-              </button>
-            )}
-          </div>
-        </section>
-      )}
 
       {mode === 'files' ? (
         <StudyPlan />
@@ -244,59 +152,34 @@ export default function Revision({ goals = [] }: RevisionProps) {
         <>
       <NotesToRevise />
       {/* Top stats — one surface, icon-first on phones */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.5 }} className="rounded-2xl card overflow-hidden grid grid-cols-2 sm:grid-cols-4 divide-x divide-y sm:divide-y-0 divide-gray-200 dark:divide-white/10 mb-5 md:mb-8">
+      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1, duration: 0.5 }} className="rounded-2xl card overflow-hidden grid grid-cols-4 divide-x divide-gray-200 dark:divide-white/10 mb-5 md:mb-8">
         {[
-          { label: t.revision.stats.dueToday, value: String(stats.dueToday), Icon: Flame, tone: 'text-amber-300' },
-          { label: t.revision.stats.overdue, value: String(stats.overdue), Icon: TriangleAlert, tone: 'text-red-300' },
-          { label: t.revision.stats.mastered, value: String(stats.mastered), Icon: Star, tone: 'text-emerald-300' },
-          { label: t.revision.recall.accuracy, value: recallAccuracy === null ? '—' : `${recallAccuracy}%`, Icon: Gauge, tone: 'text-cyan-300' },
-        ].map(({ label, value, Icon, tone }) => (
+          { label: t.revision.stats.dueToday, value: String(stats.dueToday), Icon: Flame },
+          { label: t.revision.stats.overdue, value: String(stats.overdue), Icon: TriangleAlert },
+          { label: t.revision.stats.mastered, value: String(stats.mastered), Icon: Star },
+          { label: 'Recall accuracy', value: recallAccuracy === null ? '—' : `${recallAccuracy}%`, Icon: Gauge },
+        ].map(({ label, value, Icon }) => (
           <div key={label} title={label} aria-label={`${label}: ${value}`} className="px-2 md:px-4 py-3 md:py-4 text-center md:text-left min-w-0">
             <Icon className="md:hidden w-5 h-5 mx-auto mb-1 text-gray-500 dark:text-white/50" strokeWidth={1.75} />
             <div className="hidden md:block text-xs text-gray-400 dark:text-white/40 uppercase tracking-wider mb-1">{label}</div>
-            <div className={`text-xl md:text-3xl font-semibold tabular-nums ${tone}`}>{value}</div>
+            <div className="text-xl md:text-3xl font-bold tabular-nums">{value}</div>
           </div>
         ))}
       </motion.div>
 
-      {earnedBreak && (
-        <section className="mx-auto mb-5 rounded-2xl border border-emerald-300/25 bg-gradient-to-br from-emerald-500/[0.12] to-transparent p-4 md:p-5" aria-label={t.revision.emptyState.earnedBreakTitle}>
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <div className="min-w-0">
-              <h2 className="text-sm font-semibold">{t.revision.emptyState.earnedBreakTitle}</h2>
-              <p className="mt-1 text-xs text-gray-500 dark:text-white/60">{t.revision.emptyState.earnedBreakBody}</p>
-            </div>
-            <button type="button" onClick={() => setBreakOpen(true)} className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-emerald-400 px-5 text-sm font-semibold text-black transition hover:bg-emerald-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-200">
-              {t.revision.emptyState.earnedBreakCta}
-            </button>
-          </div>
-        </section>
-      )}
-      {breakOpen && (
-        <BreakFeed
-          interests={breakInterests}
-          minutes={2}
-          bankSec={0}
-          onSpend={() => {}}
-          onDone={() => { setBreakOpen(false); setReviewedNow(0); }}
-        />
-      )}
-
-      <SharedLearningInsights kind="revision" />
-
       {/* Observed recall trend — blank days are intentionally not treated as failures. */}
-      <section className="rounded-2xl card border border-gray-200 dark:border-white/10 p-4 mb-5 md:mb-6" aria-label={t.revision.recall.trendTitle}>
+      <section className="rounded-2xl card border border-gray-200 dark:border-white/10 p-4 mb-5 md:mb-6" aria-label="Seven-day recall trend">
         <div className="flex items-center justify-between gap-3 mb-3">
-          <h2 className="text-sm font-semibold">{t.revision.recall.trendTitle}</h2>
-          <span className="text-xs text-gray-400 dark:text-white/50">{t.revision.recall.trendHint}</span>
+          <h2 className="text-sm font-semibold">7-day recall trend</h2>
+          <span className="text-xs text-gray-400 dark:text-white/50">Based on your ratings</span>
         </div>
         <div className="grid grid-cols-7 gap-2 items-end">
           {recallTrend.map((point) => (
             <div key={point.date} className="min-w-0 text-center">
               <div className="h-12 flex items-end justify-center mb-1">
                 <div
-                  title={point.accuracy === null ? t.revision.recall.noRatings : format(t.revision.recall.trendTooltip, point.accuracy, point.attempts)}
-                  className={`w-full max-w-8 rounded-t-md ${point.accuracy === null ? 'bg-gray-200 dark:bg-white/10' : 'bg-gradient-to-t from-violet-500 to-cyan-300 shadow-[0_0_10px_rgba(139,92,246,.4)]'}`}
+                  title={point.accuracy === null ? 'No ratings' : `${point.accuracy}% recall accuracy · ${point.attempts} rating(s)`}
+                  className={`w-full max-w-8 rounded-t-md ${point.accuracy === null ? 'bg-gray-200 dark:bg-white/10' : 'bg-indigo-500 dark:bg-indigo-400'}`}
                   style={{ height: point.accuracy === null ? '4px' : `${Math.max(6, Math.round(point.accuracy * 0.44))}px` }}
                 />
               </div>
@@ -311,8 +194,8 @@ export default function Revision({ goals = [] }: RevisionProps) {
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2, duration: 0.5 }} className="flex gap-2 mb-4 md:mb-6 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {(
           [
-            { id: 'due', label: t.revision.filters.needsReview, count: stats.dueToday + stats.overdue },
             { id: 'all', label: t.revision.filters.all, count: stats.total },
+            { id: 'due-today', label: t.revision.filters.dueToday, count: stats.dueToday },
             { id: 'overdue', label: t.revision.filters.overdue, count: stats.overdue },
             { id: 'upcoming', label: t.revision.filters.upcoming, count: stats.upcoming },
             { id: 'mastered', label: t.revision.filters.mastered, count: stats.mastered },
@@ -328,7 +211,7 @@ export default function Revision({ goals = [] }: RevisionProps) {
             aria-pressed={filter === tab.id}
             className={`flex-shrink-0 h-11 px-4 inline-flex items-center gap-2 rounded-full text-sm font-medium whitespace-nowrap transition-all border ${
               filter === tab.id
-                ? 'bg-violet-500 text-white border-transparent shadow-[0_0_16px_rgba(139,92,246,.45)]'
+                ? 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white border-transparent'
                 : 'card border-transparent text-gray-500 dark:text-white/60 hover:bg-gray-50 dark:hover:bg-white/10'
             }`}
           >
@@ -349,7 +232,6 @@ export default function Revision({ goals = [] }: RevisionProps) {
             const isReviewing = reviewingId === item.id;
             return (
               <motion.div
-                id={`revision-item-${encodeURIComponent(item.id)}`}
                 key={item.id}
                 layout
                 initial={{ opacity: 0, x: -20 }}
@@ -357,7 +239,7 @@ export default function Revision({ goals = [] }: RevisionProps) {
                 exit={{ opacity: 0, x: 20 }}
                 transition={{ delay: i * 0.05, duration: 0.3 }}
                 className={`p-4 md:p-5 rounded-2xl border card transition-all ${
-                  isReviewing ? 'border-violet-400/60 shadow-[0_0_28px_rgba(139,92,246,.2)]' : 'border-transparent hover:shadow-[0_0_24px_rgba(139,92,246,.14)]'
+                  isReviewing ? 'border-indigo-400 dark:border-indigo-400/60' : 'border-transparent'
                 }`}
               >
                 <div className="flex items-center gap-3 md:gap-4">
@@ -381,7 +263,7 @@ export default function Revision({ goals = [] }: RevisionProps) {
                         • {difficultyLabels[item.difficulty]}
                       </span>
                       {isReviewing && (
-                        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-violet-500 text-white">
+                        <span className="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white">
                           {t.revision.card.reviewingNow}
                         </span>
                       )}
@@ -391,14 +273,14 @@ export default function Revision({ goals = [] }: RevisionProps) {
                       <p className="flex items-center gap-1.5 text-xs text-gray-500 dark:text-white/60 mb-1"><PenLine className="w-3.5 h-3.5 flex-shrink-0" strokeWidth={1.75} /><span className="min-w-0">{item.task}</span></p>
                     )}
                     {isReviewing && item.status !== 'mastered' && (
-                      <div className="mt-3 flex flex-wrap gap-2" aria-label={t.revision.recall.prompt}>
-                        <span className="w-full text-xs text-gray-500 dark:text-white/60">{t.revision.recall.prompt}</span>
+                      <div className="mt-3 flex flex-wrap gap-2" aria-label="How well did you recall this topic?">
+                        <span className="w-full text-xs text-gray-500 dark:text-white/60">How well did you remember it?</span>
                         {([
-                          ['forgot', t.revision.recall.forgot],
-                          ['partial', t.revision.recall.partial],
-                          ['remembered', t.revision.recall.remembered],
+                          ['forgot', 'Forgot'],
+                          ['partial', 'Some of it'],
+                          ['remembered', 'Remembered'],
                         ] as [RecallRating, string][]).map(([rating, label]) => (
-                          <button key={rating} onClick={() => handleRecallRating(item, rating)} className="rounded-full border border-gray-200 dark:border-white/15 px-3 py-1.5 text-xs font-medium hover:bg-violet-500/15 transition">
+                          <button key={rating} onClick={() => handleRecallRating(item, rating)} className="rounded-full border border-gray-200 dark:border-white/15 px-3 py-1.5 text-xs font-medium hover:bg-indigo-50 dark:hover:bg-indigo-500/15 transition">
                             {label}
                           </button>
                         ))}
@@ -415,7 +297,7 @@ export default function Revision({ goals = [] }: RevisionProps) {
                         initial={{ width: 0 }}
                         animate={{ width: `${item.retention}%` }}
                         transition={{ delay: 0.2 + i * 0.05, duration: 0.8 }}
-                        className="h-full rounded-full bg-gradient-to-r from-violet-400 to-cyan-300"
+                        className="h-full bg-black dark:bg-white rounded-full"
                       />
                     </div>
                   </div>
@@ -429,22 +311,22 @@ export default function Revision({ goals = [] }: RevisionProps) {
                     ) : (
                       <>
                         <button
-                          onClick={() => handleReviewNow(item.id)}
-                          aria-label={isReviewing ? t.revision.card.reviewingCta : t.revision.card.reviewNowCta}
-                          title={isReviewing ? t.revision.card.reviewingCta : t.revision.card.reviewNowCta}
-                          className="w-11 h-11 md:w-auto md:h-auto md:px-3 md:py-1.5 flex items-center justify-center rounded-full md:rounded-lg text-xs font-medium transition-all border border-transparent bg-violet-500 text-white shadow-[0_0_14px_rgba(139,92,246,.35)] hover:bg-violet-400"
-                        >
-                          <Play className="w-5 h-5 md:hidden" strokeWidth={1.75} fill={isReviewing ? 'currentColor' : 'none'} />
-                          <span className="hidden md:inline">{isReviewing ? t.revision.card.reviewingCta : t.revision.card.reviewNowCta}</span>
-                        </button>
-                        <button
                           onClick={() => handleMarkDone(item)}
                           aria-label={t.revision.card.doneCta}
                           title={t.revision.card.doneCta}
-                          className="w-11 h-11 md:w-auto md:h-auto md:px-3 md:py-1.5 flex items-center justify-center rounded-full md:rounded-lg border border-gray-200 dark:border-white/10 text-gray-600 dark:text-white/70 text-xs font-medium hover:bg-gray-100 dark:hover:bg-white/10 transition"
+                          className="w-11 h-11 md:w-auto md:h-auto md:px-3 md:py-1.5 flex items-center justify-center rounded-full md:rounded-lg text-xs font-medium transition-all border bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white border-transparent hover:opacity-80"
                         >
                           <Check className="w-5 h-5 md:hidden" strokeWidth={2.2} />
                           <span className="hidden md:inline">{t.revision.card.doneCta}</span>
+                        </button>
+                        <button
+                          onClick={() => handleReviewNow(item.id)}
+                          aria-label={isReviewing ? t.revision.card.reviewingCta : t.revision.card.reviewNowCta}
+                          title={isReviewing ? t.revision.card.reviewingCta : t.revision.card.reviewNowCta}
+                          className="w-11 h-11 md:w-auto md:h-auto md:px-3 md:py-1.5 flex items-center justify-center rounded-full md:rounded-lg border border-gray-200 dark:border-white/10 text-gray-600 dark:text-white/70 text-xs font-medium hover:bg-gray-100 dark:hover:bg-white/10 transition"
+                        >
+                          <Play className="w-5 h-5 md:hidden" strokeWidth={1.75} fill={isReviewing ? 'currentColor' : 'none'} />
+                          <span className="hidden md:inline">{isReviewing ? t.revision.card.reviewingCta : t.revision.card.reviewNowCta}</span>
                         </button>
                       </>
                     )}
@@ -472,8 +354,6 @@ export default function Revision({ goals = [] }: RevisionProps) {
       )}
         </>
       )}
-      </div>
-    </div>
     </div>
   );
 }

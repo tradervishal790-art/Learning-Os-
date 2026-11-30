@@ -5,13 +5,11 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { getPersonalityProfile } from './personalityProfileStore';
 import { buildDailyHabit } from './personalityBrief';
-import { useTranslation } from './i18n/LanguageContext';
 
 const KEY = 'learning_os_daily_habit_hidden';
 const dateKey = () => new Date().toLocaleDateString('en-CA'); // local YYYY-MM-DD
 
 export default function DailyHabit() {
-  const t = useTranslation().dailyHabit;
   const [hidden, setHidden] = useState(() => {
     try { return localStorage.getItem(KEY) === dateKey(); } catch { return false; }
   });
@@ -35,9 +33,9 @@ export default function DailyHabit() {
       animate={{ opacity: 1, y: 0 }}
       className="p-5 rounded-2xl border border-purple-200 dark:border-purple-500/20 bg-purple-50 dark:bg-purple-500/5"
     >
-      <p className="text-[11px] uppercase tracking-widest text-purple-500">{t.title}</p>
+      <p className="text-[11px] uppercase tracking-widest text-purple-500">Today's habit</p>
       {done ? (
-        <p className="text-sm font-medium mt-1">{t.niceOne}</p>
+        <p className="text-sm font-medium mt-1">Nice one. See you tomorrow.</p>
       ) : (
         <>
           <p className="text-sm font-medium mt-1 leading-relaxed">{habit}</p>
@@ -46,10 +44,10 @@ export default function DailyHabit() {
               onClick={() => close(true)}
               className="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white"
             >
-              {t.done}
+              Done
             </button>
             <button onClick={() => close(false)} className="px-4 py-2 rounded-xl text-sm text-gray-500 dark:text-white/50">
-              {t.notToday}
+              Not today
             </button>
           </div>
         </>

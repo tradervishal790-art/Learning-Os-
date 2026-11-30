@@ -24,23 +24,21 @@ html, body, #root {
 }
 
 
-/* Current Affairs: dark glowing page scoped to this screen. The in-app article reader below stays a light
-   reading surface (publishers' pages are white). */
+/* Current Affairs: light, calm reading surface scoped to this page only. */
 .ca-theme {
-  color: #e2e8f0;
-  background: #080d19;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #0b132b;
+  background: #f2f7ff;
+  border: 1px solid rgba(49, 91, 255, 0.08);
   border-radius: 24px;
   min-height: 70vh;
 }
 .ca-theme .card {
-  background: rgba(255, 255, 255, 0.04);
-  color: #e2e8f0;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: none;
+  background: #ffffff;
+  color: #0b132b;
+  border: 1px solid rgba(11, 19, 43, 0.06);
+  box-shadow: 0 5px 18px rgba(20, 48, 92, 0.045);
 }
-.ca-theme h1, .ca-theme h2 { color: #f8fafc; }
-.ca-theme .ca-reader-panel h2 { color: #0b132b; }
+.ca-theme h1, .ca-theme h2 { color: #0b132b; }
 .ca-theme button { -webkit-tap-highlight-color: transparent; }
 .ca-theme .ca-reader-backdrop {
   position: fixed;
@@ -164,138 +162,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   }
 }
 
-/* Subtle, composable hover feedback.
-   Use the independent CSS translate property so Tailwind and Framer Motion transforms never fight. */
+/* Subtle lift on hover: gives clickable controls a tactile, premium feel.
+   Keep touch devices and reduced-motion preferences calm. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   button:not(:disabled),
   a[href],
   [role="button"]:not([aria-disabled="true"]) {
-    transition-property: translate, transform, box-shadow, background-color, border-color, color;
+    transition-property: transform, box-shadow, background-color, border-color, color;
     transition-duration: 180ms;
     transition-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
   }
+
   button:not(:disabled):hover,
   a[href]:hover,
-  [role="button"]:not([aria-disabled="true"]):hover { translate: 0 -1px; }
+  [role="button"]:not([aria-disabled="true"]):hover {
+    transform: translateY(-2px);
+  }
+
   button:not(:disabled):active,
   a[href]:active,
-  [role="button"]:not([aria-disabled="true"]):active { translate: 0 0; }
-}
-
-/* Primary indigo actions stay clear without making every action visually shout. */
-button[class~="bg-indigo-600"],
-button[class~="bg-indigo-500"],
-button[class~="dark:bg-indigo-500"] { background-color: #625fdb; }
-button[class~="bg-indigo-600"]:hover,
-button[class~="bg-indigo-500"]:hover,
-button[class~="dark:bg-indigo-500"]:hover { background-color: #5956d1; }
-
-/* Dialogs with long copy remain fully reachable on short screens and small tablets. */
-.dialog-surface {
-  max-height: min(88vh, 44rem);
-  max-height: min(88dvh, 44rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-/* Keep the mobile More sheet inside short screens and scroll it as one surface. */
-.mobile-more-menu {
-  max-height: calc(100vh - 5.5rem - env(safe-area-inset-bottom) - 1rem);
-  max-height: calc(100dvh - 5.5rem - env(safe-area-inset-bottom) - 1rem);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-}
-@media (prefers-reduced-motion: reduce) {
-  .page-content-transition { animation: none !important; transition: none !important; }
-}
-
-
-/* Learning OS light interface — recovered from the original dashboard design.
-   Keep this scoped to the authenticated app so the public landing page is unchanged. */
-:root:not(.dark) .learning-light-ui {
-  color-scheme: light;
-  color: #0b132b !important;
-  background: #f4f6ff !important;
-}
-:root:not(.dark) .learning-light-ui .dark {
-  color-scheme: light;
-  color: #0b132b;
-}
-
-/* Convert the dark page shells used by the individual learning tools into
-   the same soft white/lavender surfaces as the original Home screen. */
-:root:not(.dark) .learning-light-ui [class*="bg-[#080d19]"],
-:root:not(.dark) .learning-light-ui [class*="bg-[#0b1221]"],
-:root:not(.dark) .learning-light-ui [class*="bg-[#101a2b]"],
-:root:not(.dark) .learning-light-ui [class*="bg-[#111827]"],
-:root:not(.dark) .learning-light-ui [class*="bg-[#171c2a]"],
-:root:not(.dark) .learning-light-ui [class*="bg-[#0a0a0a]"] {
-  background-color: #ffffff !important;
-}
-:root:not(.dark) .learning-light-ui [class*="bg-[#080d19]"] {
-  background-color: #f4f6ff !important;
-}
-:root:not(.dark) .learning-light-ui [class*="bg-white/[0.035]"],
-:root:not(.dark) .learning-light-ui [class*="bg-white/[0.04]"],
-:root:not(.dark) .learning-light-ui [class*="bg-white/[0.045]"],
-:root:not(.dark) .learning-light-ui [class*="bg-white/[0.05]"],
-:root:not(.dark) .learning-light-ui [class*="bg-white/[0.06]"],
-:root:not(.dark) .learning-light-ui [class*="bg-white/5"],
-:root:not(.dark) .learning-light-ui [class*="bg-white/10"] {
-  background-color: #ffffff !important;
-}
-:root:not(.dark) .learning-light-ui [class*="border-white"] {
-  border-color: #e6edf7 !important;
-}
-:root:not(.dark) .learning-light-ui [class*="text-slate-100"],
-:root:not(.dark) .learning-light-ui [class*="text-slate-200"],
-:root:not(.dark) .learning-light-ui [class*="text-slate-300"],
-:root:not(.dark) .learning-light-ui [class*="text-slate-400"] {
-  color: #334155 !important;
-}
-:root:not(.dark) .learning-light-ui [class*="text-slate-500"],
-:root:not(.dark) .learning-light-ui [class*="text-slate-600"] {
-  color: #64748b !important;
-}
-:root:not(.dark) .learning-light-ui [class*="text-white"] {
-  color: #0b132b !important;
-}
-
-/* The original indigo action colour is retained across all learning tools. */
-:root:not(.dark) .learning-light-ui [class*="bg-violet-600"],
-:root:not(.dark) .learning-light-ui [class*="bg-violet-500"],
-:root:not(.dark) .learning-light-ui [class*="bg-indigo-600"],
-:root:not(.dark) .learning-light-ui [class*="bg-indigo-500"],
-:root:not(.dark) .learning-light-ui [class*="bg-cyan-300"] {
-  background-color: #4f46e5 !important;
-  color: #ffffff !important;
-}
-:root:not(.dark) .learning-light-ui [class*="text-violet-"],
-:root:not(.dark) .learning-light-ui [class*="text-indigo-"],
-:root:not(.dark) .learning-light-ui [class*="text-cyan-"] {
-  color: #4f46e5 !important;
-}
-:root:not(.dark) .learning-light-ui [class*="from-violet-"],
-:root:not(.dark) .learning-light-ui [class*="via-violet-"],
-:root:not(.dark) .learning-light-ui [class*="to-violet-"],
-:root:not(.dark) .learning-light-ui [class*="from-indigo-"],
-:root:not(.dark) .learning-light-ui [class*="to-indigo-"] {
-  --tw-gradient-from: #eef2ff var(--tw-gradient-from-position) !important;
-  --tw-gradient-to: rgb(238 242 255 / 0) var(--tw-gradient-to-position) !important;
-  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important;
-}
-:root:not(.dark) .learning-light-ui input,
-:root:not(.dark) .learning-light-ui textarea,
-:root:not(.dark) .learning-light-ui select {
-  color: #0b132b;
-  background-color: #ffffff;
-  border-color: #e2e8f0;
-}
-:root:not(.dark) .learning-light-ui input::placeholder,
-:root:not(.dark) .learning-light-ui textarea::placeholder {
-  color: #94a3b8;
-}
-:root:not(.dark) .learning-light-ui button:disabled {
-  opacity: .55;
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: translateY(0) scale(0.99);
+  }
 }

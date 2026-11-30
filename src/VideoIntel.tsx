@@ -1,5 +1,4 @@
-import { useState, useRef, useEffect, useLayoutEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, Play, CheckCircle, ThumbsUp, ThumbsDown, SkipForward, MessageCircle, Link2, X as CloseIcon } from 'lucide-react';
 import type { Video, VideoWatchData, WatchHistoryEntry, EngagementSession, FeedbackValue, Topic, TopicBridge } from './types';
@@ -13,14 +12,14 @@ import { useNavigate } from 'react-router-dom';
 import { MENTOR_PREFILL_KEY } from './mentorPrefill';
 import Notes from './Notes';
 import Research from './Research';
+import HintBubble from './HintBubble';
 import { getCachedConnectorFacts } from './conceptVideoPool';
+import { useOnborda } from './OnbordaContext';
+import { hasSeenTour, markTourSeen } from './tourStore';
 import { useTranslation } from './i18n/LanguageContext';
 import { format } from './i18n/format';
 import { authFetch } from './apiFetch';
 import { pullSharedSearch, pushSharedSearch } from './sharedVideoCache';
-import { contributeSharedVideoSignal, getSharedVideoLearningSummary, type SharedVideoLearningSummary } from './sharedLearningIntelligence';
-import { saveVideoPosition, getVideoSeekSeconds, clearResume } from './resumeStore';
-import { useDock, setDockSlot, mountDockPlayer, setDockPlaying } from './miniPlayer';
 
 declare global {
   interface Window {
@@ -254,6 +253,7 @@ interface VideoIntelProps {
 
 export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicId, allGoalIds }: VideoIntelProps = {}) {
   const t = useTranslation();
+  const { startOnborda } = useOnborda();
   // Every active goal, active-tab first (checked first so ties resolve in
   // the learner's favor) — deduped in case activeGoalId is also in the list.
   const goalIdsToCheck = Array.from(
@@ -283,7 +283,7 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
   // dismissible, and NOT re-shown for fallback/"Next" videos within the same
   // topic — it's a topic-to-topic bridge, not a per-video one.
   const [activeBridge, setActiveBridge] = useState<TopicBridge | null>(null);
-  const [, setWatchStats] = useState({
+  const [watchStats, setWatchStats] = useState({
     watchedDuration: 0,
     totalDuration: 0,
     watchPercentage: 0,
@@ -291,17 +291,6 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
     rewindCount: 0,
     playbackSpeed: 1,
   });
-  const [sharedLearningSummary, setSharedLearningSummary] = useState<SharedVideoLearningSummary | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    setSharedLearningSummary(null);
-    if (!selectedVideo) return () => { active = false; };
-    void getSharedVideoLearningSummary(selectedVideo.id).then((summary) => {
-      if (active) setSharedLearningSummary(summary);
-    });
-    return () => { active = false; };
-  }, [selectedVideo?.id]);
 
   // YouTube's pagination token from the last search for the CURRENT query —
   // lets us fetch the next fresh batch of results instead of re-fetching
@@ -324,7 +313,6 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
   const sessionRef = useRef<EngagementSession | null>(null);
   const playStartTimeRef = useRef<number | null>(null);
   const hasEndedRef = useRef(false);
-  const advancingRef = useRef(false);
   const hasSavedProgressRef = useRef<string | null>(null);
   const lastTimeRef = useRef(0);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -477,19 +465,28 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
   useEffect(() => {
     if (!initialPlaylist?.primary) return;
     finalizeAndSaveSession();
-    setVideos([initialPlaylist.primary, ...(initialPlaylist.fallbacks ?? [])]);
+    setVideos([initialPlaylist.primary, ...initialPlaylist.fallbacks]);
     setSelectedVideo(initialPlaylist.primary);
     void verifyBridgeForVideo(initialPlaylist.primary);
 
+    // First time a learner ever gets a 3-video (primary + fallbacks) picker,
+    // explain that all 3 teach the SAME concept in different styles — pick
+    // one, not all three — before it reads as a bug ("why 3 of the same
+    // thing?"). See personalityEngine.ts for why there are always 3.
+    if (initialPlaylist.fallbacks.length > 0 && !hasSeenTour('video-picker-intro')) {
+      const timer = setTimeout(() => {
+        startOnborda('video-picker-intro');
+        markTourSeen('video-picker-intro');
+      }, 500);
+      return () => clearTimeout(timer);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialPlaylist?.primary?.id]);
+  }, [initialPlaylist?.primary.id]);
 
   const finalizeAndSaveSession = () => {
     if (!sessionRef.current) return;
     const completeSession = withComputedSignal(sessionRef.current);
     upsertEngagementSession(completeSession);
-    // Cross-user sharing is strictly opt-in; the server rules enforce one contribution per account/video.
-    void contributeSharedVideoSignal(completeSession);
 
     // Rolling-window implicit profile update — silent, no UI notification
     // by design (see /areas/learning-os.md). No-ops until enough consistent
@@ -520,12 +517,6 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
         watchDataRef.current.watchedDuration = currentTime;
         watchDataRef.current.totalDuration = duration;
         watchDataRef.current.watchPercentage = duration ? (currentTime / duration) * 100 : 0;
-
-        // Remember where the learner is, so Home → Continue learning reopens this video at this second.
-        if (activeTopicId && Math.floor(currentTime) % 5 === 0) {
-          if (watchDataRef.current.watchPercentage >= LEARNING_TO_COMPLETED_THRESHOLD) clearResume('video');
-          else saveVideoPosition({ goalId: activeGoalId ?? null, topicId: activeTopicId, videoId: selectedVideo.id, seconds: currentTime, title: selectedVideo.title });
-        }
 
         if (sessionRef.current) {
           sessionRef.current.watchedSeconds = currentTime;
@@ -561,10 +552,6 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
-      // Final position when the learner leaves the page (not only every 5 s).
-      if (activeTopicId && lastTimeRef.current > 0 && watchDataRef.current.watchPercentage < LEARNING_TO_COMPLETED_THRESHOLD) {
-        saveVideoPosition({ goalId: activeGoalId ?? null, topicId: activeTopicId, videoId: selectedVideo.id, seconds: lastTimeRef.current, title: selectedVideo.title });
-      }
     };
   }, [selectedVideo]);
 
@@ -581,11 +568,6 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
       playbackSpeed: 1,
     };
     lastTimeRef.current = 0;
-    // Resume where the learner stopped last time (same video + topic only).
-    const resumeAt = getVideoSeekSeconds(activeTopicId, selectedVideo.id);
-    if (resumeAt > 0) {
-      try { event.target.seekTo(resumeAt, true); lastTimeRef.current = resumeAt; } catch { /* player not ready: start from 0 */ }
-    }
     hasEndedRef.current = false;
     hasSavedProgressRef.current = null;
     playStartTimeRef.current = null;
@@ -633,12 +615,8 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
       // button (moves within the current batch, or fetches a fresh batch
       // once it's exhausted). If nothing's left, handleNextVideo just
       // surfaces the "no more videos" error and stays on this one.
-      // Auto-play the next video straight away (like YouTube) — also works while the
-      // learner is in the floating mini player on another screen.
-      if (!advancingRef.current) {
-        advancingRef.current = true;
-        void handleNextVideo().finally(() => { advancingRef.current = false; });
-      }
+      // Recall check first (skippable) — it calls handleNextVideo when done.
+      setRecallFor(selectedVideo?.id ?? null);
     }
   };
 
@@ -652,15 +630,6 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
       sessionRef.current.feedback = value;
       upsertEngagementSession(withComputedSignal(sessionRef.current));
     }
-  };
-
-  const handlePrevVideo = () => {
-    if (!selectedVideo) return;
-    const i = videos.findIndex((v) => v.id === selectedVideo.id);
-    if (i <= 0) return;
-    finalizeAndSaveSession();
-    setActiveBridge(null);
-    setSelectedVideo(videos[i - 1]);
   };
 
   const handleNextVideo = async () => {
@@ -724,21 +693,6 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
 
     setLoading(true);
     setErrorMessage('');
-    // A new search is a new learning choice. Stop showing/playing the previous
-    // result immediately so the list and player can never describe different queries.
-    setSelectedVideo(null);
-    setVideos([]);
-    setActiveBridge(null);
-    setRecallFor(null);
-    setShowResearch(false);
-    setWatchStats({
-      watchedDuration: 0,
-      totalDuration: 0,
-      watchPercentage: 0,
-      pauseCount: 0,
-      rewindCount: 0,
-      playbackSpeed: 1,
-    });
     nextPageTokenRef.current = null; // fresh query — start pagination over
 
     try {
@@ -839,6 +793,13 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
     }
   };
 
+  const formatTime = (s: number) => {
+    if (!s || Number.isNaN(s)) return '0:00';
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m}:${sec.toString().padStart(2, '0')}`;
+  };
+
   // Pulled from the learner's own roadmap topics instead of a fixed generic
   // list — so suggestions are always relevant to what they're actually
   // learning, whatever subject that is. Must scope to the currently active
@@ -867,12 +828,13 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
         <div className="p-4 md:p-8">
           <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-5 md:mb-8">
             <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2">{t.videos.header.title}</h1>
+            <p className="text-sm md:text-base text-gray-500 dark:text-white/60">{t.videos.header.subtitle}</p>
           </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* LEFT: SEARCH */}
-            <div className={`order-2 lg:order-1 lg:col-span-1 ${selectedVideo ? 'mt-4 lg:mt-0' : ''}`}>
-              <div className="flex flex-col gap-2 mb-4 sm:flex-row">
+            <div className="lg:col-span-1">
+              <div className="flex gap-2 mb-4">
                 <div className="flex-1 relative">
                   <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400 dark:text-white/40" />
                   <input
@@ -884,13 +846,13 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                       setErrorMessage('');
                     }}
                     onKeyDown={(e) => e.key === 'Enter' && searchVideos()}
-                    className="w-full min-h-11 card border-0 rounded-xl pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                    className="w-full card border-0 rounded-xl pl-10 pr-4 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-400"
                   />
                 </div>
                 <button
                   onClick={searchVideos}
                   disabled={loading}
-                  className="min-h-11 w-full px-5 py-2.5 bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white disabled:opacity-40 rounded-lg font-semibold transition sm:w-auto"
+                  className="px-5 py-2.5 bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white disabled:opacity-40 rounded-lg font-semibold transition"
                 >
                   {loading ? '...' : t.videos.searchCta}
                 </button>
@@ -921,6 +883,9 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                 ))}
               </div>
 
+              {videos.length > 1 && (
+                <HintBubble id="video-picker" text="3 styles, same topic — pick the one that clicks, you don't need all 3." />
+              )}
               <div className="space-y-3 max-h-[600px] overflow-y-auto pr-2">
                 {videos.length === 0 ? (
                   <div className="text-center py-8 md:py-12 text-gray-400 dark:text-white/60">
@@ -931,11 +896,9 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                   videos.map((video, i) => {
                     const watched = watchHistory.find((w) => w.videoId === video.id);
                     return (
-                      <motion.button
-                        type="button"
+                      <motion.div
                         key={video.id}
                         id={i === 0 ? 'onborda-video-primary' : i === 1 ? 'onborda-video-fallback' : undefined}
-                        aria-pressed={selectedVideo?.id === video.id}
                         initial={{ opacity: 0, x: -20 }}
                         animate={{ opacity: 1, x: 0 }}
                         transition={{ delay: i * 0.04 }}
@@ -946,7 +909,7 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                           // picked — primary or fallback — not always primary.
                           void verifyBridgeForVideo(video);
                         }}
-                        className={`w-full p-3 text-left rounded-lg cursor-pointer transition border ${
+                        className={`p-3 rounded-lg cursor-pointer transition border ${
                           selectedVideo?.id === video.id
                             ? 'border-black dark:border-white bg-gray-50 dark:bg-white/10'
                             : 'border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/10'
@@ -965,7 +928,7 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                             {watched && <span className="text-xs text-gray-500 dark:text-white/60">{format(t.videos.score, watched.aiScore)}</span>}
                           </div>
                         </div>
-                      </motion.button>
+                      </motion.div>
                     );
                   })
                 )}
@@ -973,7 +936,7 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
             </div>
 
             {/* RIGHT: PLAYER */}
-            <div className={`order-1 lg:order-2 lg:col-span-2 ${selectedVideo ? '' : 'hidden lg:block'}`}>
+            <div className="lg:col-span-2">
               {selectedVideo ? (
                 <motion.div key={selectedVideo.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
                   {/* verified === false means Gemini actually checked the two videos'
@@ -1011,10 +974,7 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                   )}
                   <div className="bg-black rounded-2xl overflow-hidden border border-gray-200 dark:border-white/10">
                     <YouTubePlayer
-                      video={selectedVideo}
-                      canPrev={videos.findIndex((v) => v.id === selectedVideo.id) > 0}
-                      onNext={handleNextVideo}
-                      onPrev={handlePrevVideo}
+                      videoId={selectedVideo.id}
                       playerRef={playerRef}
                       onReady={onPlayerReady}
                       onStateChange={onPlayerStateChange}
@@ -1032,30 +992,17 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                     />
                   )}
 
-                  <div className="card rounded-xl p-4 sm:p-6">
-                    {sharedLearningSummary && (
-                      <div className="rounded-xl border border-indigo-200/60 dark:border-indigo-400/20 bg-indigo-50/50 dark:bg-indigo-400/5 p-3 mb-4">
-                        <p className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 mb-1">
-                          Community learning signal · 10+ accounts
-                        </p>
-                        <p className="text-sm text-gray-700 dark:text-white/80">
-                          {sharedLearningSummary.completedRate >= 65
-                            ? 'Most contributing accounts reached the end of this video.'
-                            : sharedLearningSummary.earlyDropRate >= 45
-                              ? 'Many contributing accounts stopped in the early part of this video.'
-                              : 'Learner outcomes are mixed for this video.'}
-                        </p>
-                        <p className="text-[11px] text-gray-500 dark:text-white/40 mt-1">
-                          {sharedLearningSummary.completedRate}% completed · {sharedLearningSummary.earlyDropRate}% stopped early. This is a group signal, not a prediction of your result.
-                        </p>
-                      </div>
-                    )}
+                  <div className="card rounded-xl p-6">
+                    <div className="mb-4">
+                      <h2 className="text-2xl font-bold mb-1">{selectedVideo.title}</h2>
+                      <p className="text-gray-500 dark:text-white/60">{selectedVideo.channel}</p>
+                    </div>
 
                     {/* Feedback + Next controls */}
-                    <div className="flex flex-wrap items-center gap-2 mb-4">
+                    <div className="flex items-center gap-3 mb-4">
                       <button
                         onClick={() => handleFeedback('like')}
-                        className={`inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition border ${
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition border ${
                           feedbackGiven === 'like'
                             ? 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white border-transparent'
                             : 'border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10'
@@ -1065,7 +1012,7 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                       </button>
                       <button
                         onClick={() => handleFeedback('dislike')}
-                        className={`inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition border ${
+                        className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition border ${
                           feedbackGiven === 'dislike'
                             ? 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white border-transparent'
                             : 'border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10'
@@ -1084,7 +1031,7 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                           }
                           navigate('/dashboard/mentor');
                         }}
-                        className="inline-flex min-h-11 items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium transition border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10"
+                        className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10"
                       >
                         <MessageCircle className="w-4 h-4" /> Ask Mentor
                       </button>
@@ -1093,11 +1040,45 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                         <button
                           onClick={handleNextVideo}
                           disabled={loadingMore}
-                          className="ml-auto inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white hover:opacity-80 transition disabled:opacity-50"
+                          className="ml-auto flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white hover:opacity-80 transition disabled:opacity-50"
                         >
                           {loadingMore ? t.videos.loadingNextCta : t.videos.nextCta} <SkipForward className="w-4 h-4" />
                         </button>
                       )}
+                    </div>
+
+                    <div className="border border-gray-200 dark:border-white/10 rounded-lg p-4 mb-4">
+                      <h3 className="font-semibold mb-3">{t.videos.watchProgress.title}</h3>
+                      <div className="flex justify-between text-sm mb-2">
+                        <span>{t.videos.watchProgress.watched}</span>
+                        <span className="text-gray-500 dark:text-white/60">
+                          {formatTime(watchStats.watchedDuration)} / {formatTime(watchStats.totalDuration)}
+                        </span>
+                      </div>
+                      <div className="w-full bg-gray-100 dark:bg-white/10 rounded-full h-2 mb-4">
+                        <div
+                          className="h-full bg-black dark:bg-white rounded-full transition-all"
+                          style={{ width: `${watchStats.watchPercentage}%` }}
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2 text-sm">
+                        <div className="flex justify-between">
+                          <span>{t.videos.watchProgress.pauses}</span>
+                          <span className="text-gray-500 dark:text-white/60">{watchStats.pauseCount}x</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>{t.videos.watchProgress.rewinds}</span>
+                          <span className="text-gray-500 dark:text-white/60">{watchStats.rewindCount}x</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>{t.videos.watchProgress.speed}</span>
+                          <span className="text-gray-500 dark:text-white/60">{watchStats.playbackSpeed}x</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span>{t.videos.watchProgress.complete}</span>
+                          <span className="text-gray-500 dark:text-white/60">{Math.round(watchStats.watchPercentage)}%</span>
+                        </div>
+                      </div>
                     </div>
 
                     <div className="flex gap-2">
@@ -1141,138 +1122,58 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
 }
 
 function YouTubePlayer({
-  video,
-  canPrev,
-  onNext,
-  onPrev,
+  videoId,
   playerRef,
   onReady,
   onStateChange,
   onPlaybackRateChange,
 }: {
-  video: Video;
-  canPrev: boolean;
-  onNext: () => void;
-  onPrev: () => void;
+  videoId: string;
   playerRef: React.MutableRefObject<any>;
   onReady: (e: any) => void;
   onStateChange: (e: any) => void;
   onPlaybackRateChange: (e: any) => void;
 }) {
-  // The page only owns an empty "slot"; the real iframe lives in the global PlayerHost
-  // (see PlayerHost.tsx) so it keeps playing, as a floating mini player, when the learner
-  // leaves this page.
-  const slotRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { host } = useDock();
-  const videoId = video.id;
-
-  const handlers = useRef({ onReady, onStateChange, onPlaybackRateChange, onNext, onPrev });
-  handlers.current = { onReady, onStateChange, onPlaybackRateChange, onNext, onPrev };
-
-  useLayoutEffect(() => {
-    setDockSlot(slotRef.current);
-    return () => setDockSlot(null);
-  }, []);
-
-  useEffect(
-    () =>
-      mountDockPlayer(
-        { id: video.id, title: video.title, channel: video.channel, canPrev },
-        {
-          play: () => playerRef.current?.playVideo?.(),
-          pause: () => playerRef.current?.pauseVideo?.(),
-          seekBy: (d: number) => {
-            const p = playerRef.current;
-            if (!p?.getCurrentTime) return;
-            const dur = p.getDuration?.() || Infinity;
-            p.seekTo(Math.min(Math.max(0, p.getCurrentTime() + d), dur), true);
-          },
-          next: () => handlers.current.onNext(),
-          prev: () => handlers.current.onPrev(),
-        },
-      ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [video.id, video.title, video.channel, canPrev],
-  );
+  const elementId = `yt-player-${videoId}`;
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!host || !container) return undefined;
     let cancelled = false;
-    const previousReady = window.onYouTubeIframeAPIReady;
 
     const createPlayer = () => {
       if (cancelled || !containerRef.current) return;
-      try {
-        playerRef.current?.destroy?.();
-      } catch {
-        /* already gone */
-      }
-      container.innerHTML = '';
-      const div = document.createElement('div');
-      container.appendChild(div);
 
-      playerRef.current = new window.YT.Player(div, {
-        height: '100%',
+      if (playerRef.current?.destroy) {
+        playerRef.current.destroy();
+      }
+      containerRef.current.innerHTML = '';
+      const div = document.createElement('div');
+      div.id = elementId;
+      containerRef.current.appendChild(div);
+
+      playerRef.current = new window.YT.Player(elementId, {
+        height: '400',
         width: '100%',
         videoId,
-        // playsinline: stay inside the page on iPhones (no forced native fullscreen),
-        // so the same iframe can shrink into the mini player.
-        playerVars: { autoplay: 1, controls: 1, modestbranding: 1, rel: 0, playsinline: 1, fs: 1 },
-        events: {
-          onReady: (e: any) => {
-            try {
-              // Make sure YouTube's own fullscreen button is allowed to work inside our page.
-              const f = e.target.getIframe();
-              f.setAttribute('allowfullscreen', '');
-              f.setAttribute('allow', 'autoplay; fullscreen; encrypted-media; picture-in-picture; accelerometer; gyroscope');
-            } catch {
-              /* ignore */
-            }
-            handlers.current.onReady(e);
-          },
-          onStateChange: (e: any) => {
-            setDockPlaying(e.data === 1 || e.data === 3);
-            handlers.current.onStateChange(e);
-          },
-          onPlaybackRateChange: (e: any) => handlers.current.onPlaybackRateChange(e),
-        },
+        playerVars: { autoplay: 1, controls: 1, modestbranding: 1, rel: 0 },
+        events: { onReady, onStateChange, onPlaybackRateChange },
       });
     };
 
     if (window.YT && window.YT.Player) {
       createPlayer();
     } else {
-      window.onYouTubeIframeAPIReady = () => {
-        try {
-          previousReady?.();
-        } catch {
-          /* not ours */
-        }
-        createPlayer();
-      };
+      window.onYouTubeIframeAPIReady = createPlayer;
     }
 
     return () => {
       cancelled = true;
-      try {
-        playerRef.current?.destroy?.();
-      } catch {
-        /* already gone */
-      }
-      playerRef.current = null;
-      if (window.onYouTubeIframeAPIReady !== previousReady && !(window.YT && window.YT.Player)) {
-        window.onYouTubeIframeAPIReady = previousReady;
+      if (playerRef.current?.destroy) {
+        playerRef.current.destroy();
+        playerRef.current = null;
       }
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [videoId, host]);
+  }, [videoId]);
 
-  return (
-    <>
-      <div ref={slotRef} className="aspect-video w-full" />
-      {host && createPortal(<div ref={containerRef} className="h-full w-full" />, host)}
-    </>
-  );
+  return <div ref={containerRef} className="w-full" />;
 }

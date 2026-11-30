@@ -26,7 +26,7 @@ export default function NotesToRevise() {
 
   if (openId)
     return (
-      <Suspense fallback={<div className="rounded-2xl border border-gray-200 dark:border-white/10 p-4 text-sm text-gray-500 dark:text-white/60" role="status" aria-live="polite">Opening your revision sheet…</div>}>
+      <Suspense fallback={null}>
         <RevisionSheet id={openId} onBack={() => setOpenId(null)} />
       </Suspense>
     );

@@ -3,11 +3,7 @@ import { getRoadmapData } from './roadmapData';
 import { getEngagementSessions } from './engagementStore';
 import { getRevisionDataForGoals, getRevisionStats } from './revisionData';
 import { getRecallRecords } from './revisionRecallStore';
-import { getTestAttempts } from './testStore';
-import { combineTopicMasteryScore, getTopicTestEvidence } from './topicMastery';
 import type { TranslationShape } from './i18n/translations';
-import { calculateCurrentStreak, normalizeActiveDays, summarizeEngagementTime } from './progressMetrics';
-import { readRevisionSecondsByDay } from './revisionTimeStore';
 
 // ============================================================
 // progressData.ts
@@ -32,18 +28,23 @@ export interface StreakStats {
 }
 
 export function getStreakStats(): StreakStats {
-  let activeDays: unknown = [];
+  let activeDays: string[] = [];
   try {
     const saved = localStorage.getItem(ACTIVE_DAYS_STORAGE_KEY);
-    activeDays = saved ? JSON.parse(saved) : [];
+    activeDays = saved ? (JSON.parse(saved) as string[]) : [];
   } catch {
     activeDays = [];
   }
-  const normalizedDays = normalizeActiveDays(activeDays);
-  return {
-    currentStreak: calculateCurrentStreak(normalizedDays),
-    totalActiveDays: normalizedDays.length,
-  };
+  const activeSet = new Set(activeDays);
+  let streak = 0;
+  const cursor = new Date();
+  while (true) {
+    const key = cursor.toISOString().slice(0, 10);
+    if (!activeSet.has(key)) break;
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return { currentStreak: streak, totalActiveDays: activeDays.length };
 }
 
 // ---------- Completion % (merged across every active goal) ----------
@@ -81,9 +82,42 @@ export interface TimeStats {
   sessionCount: number;
 }
 
+function isSameDay(iso: string, day: Date): boolean {
+  const d = new Date(iso);
+  return d.toDateString() === day.toDateString();
+}
 
 export function getTimeStats(sessions: EngagementSession[] = getEngagementSessions()): TimeStats {
-  return summarizeEngagementTime(sessions, new Date(), readRevisionSecondsByDay());
+  const totalSeconds = sessions.reduce((sum, s) => sum + (s.watchedSeconds || 0), 0);
+  const totalHours = Math.round((totalSeconds / 3600) * 10) / 10;
+
+  const today = new Date();
+  const todaySeconds = sessions
+    .filter((s) => isSameDay(s.sessionTimestamp, today))
+    .reduce((sum, s) => sum + (s.watchedSeconds || 0), 0);
+
+  const dailyMinutes: { label: string; minutes: number }[] = [];
+  let last7DaysSeconds = 0;
+  for (let i = 6; i >= 0; i--) {
+    const day = new Date();
+    day.setDate(day.getDate() - i);
+    const daySeconds = sessions
+      .filter((s) => isSameDay(s.sessionTimestamp, day))
+      .reduce((sum, s) => sum + (s.watchedSeconds || 0), 0);
+    last7DaysSeconds += daySeconds;
+    dailyMinutes.push({
+      label: day.toLocaleDateString('en-US', { weekday: 'short' }),
+      minutes: Math.round(daySeconds / 60),
+    });
+  }
+
+  return {
+    totalHours,
+    todayMinutes: Math.round(todaySeconds / 60),
+    last7DaysMinutes: Math.round(last7DaysSeconds / 60),
+    dailyMinutes,
+    sessionCount: sessions.length,
+  };
 }
 
 // ---------- Mastery heatmap + Weak areas (topic-level, driven by roadmap status + real watch signal) ----------
@@ -101,9 +135,6 @@ export interface TopicMastery {
   /** Latest observed recall score from the learner's explicit revision ratings; null means not measured. */
   observedRecall: number | null;
   recallAttempts: number;
-  /** Accuracy across the five most recent scored tests for this exact topic. */
-  testAccuracy: number | null;
-  testAttempts: number;
   goalTitle?: string;
 }
 
@@ -129,7 +160,6 @@ export function getMasteryHeatmap(goals: Goal[], sessions: EngagementSession[] =
       : [{ roadmap: getRoadmapData() }];
 
   const result: TopicMastery[] = [];
-  const testAttempts = getTestAttempts();
 
   for (const { roadmap, goalTitle } of roadmapEntries) {
     for (const topic of roadmap.children ?? []) {
@@ -142,20 +172,15 @@ export function getMasteryHeatmap(goals: Goal[], sessions: EngagementSession[] =
         ? Math.round(topicRecallRecords.reduce((sum, record) => sum + (record.rating === 'remembered' ? 100 : record.rating === 'partial' ? 50 : 0), 0) / topicRecallRecords.length)
         : null;
 
-      let engagementAdjusted = baseline;
+      let adjusted = observedRecall ?? baseline;
       if (topicSessions.length > 0) {
         const avgSignalPoints =
           topicSessions.reduce((sum, s) => sum + SIGNAL_POINTS[s.signal], 0) / topicSessions.length;
-        engagementAdjusted = Math.max(0, Math.min(100, Math.round(baseline + avgSignalPoints)));
+        adjusted = Math.max(0, Math.min(100, Math.round(baseline + avgSignalPoints)));
       }
-      const testEvidence = getTopicTestEvidence(topic.title, testAttempts);
-      // Explicit recall remains strongest; scored tests add a measured signal gradually.
-      const adjusted = combineTopicMasteryScore(
-        engagementAdjusted,
-        observedRecall,
-        testEvidence.accuracy,
-        testEvidence.attempts,
-      );
+
+      // Prefer explicit recall ratings over inferred status/engagement when available.
+      if (observedRecall !== null) adjusted = observedRecall;
 
       result.push({
         topicId: topic.id,
@@ -166,8 +191,6 @@ export function getMasteryHeatmap(goals: Goal[], sessions: EngagementSession[] =
         sessionCount: topicSessions.length,
         observedRecall,
         recallAttempts: topicRecallRecords.length,
-        testAccuracy: testEvidence.accuracy,
-        testAttempts: testEvidence.attempts,
         goalTitle,
       });
     }

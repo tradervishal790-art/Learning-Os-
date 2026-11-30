@@ -3,7 +3,6 @@ import type { Editor } from '@tiptap/react';
 import { ArrowLeft, Check, Loader2, Save, ChevronDown, FileDown, History, Keyboard, ChevronUp, Copy, Download, Eye, EyeOff, FilePlus, HelpCircle, LayoutGrid, Maximize2, MoveHorizontal, Minimize2, PenTool, Plus, Presentation, RotateCcw, Sparkles, Star, Trash2, Video, VideoOff, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { useLanguage, useTranslation } from './i18n/LanguageContext';
 import { format } from './i18n/format';
-import { markStudyDay, hasWrittenContent } from './studyDay';
 import { loadNoteContent, saveNoteContent, getIndex, type InkStroke, type NotePage, type NoteVideo, type PageAttachment } from './notebookStore';
 import { TEXT_REF_WIDTH, inLayers } from './inkEngine';
 import { useInkPrefs, type InkMode } from './inkPrefs';
@@ -44,7 +43,6 @@ import MomentList from './MomentList';
 import { newMomentId, parseYouTubeUrl, timestampUrl, type MomentKind } from './videoTime';
 import { cloneAttachment } from './attachClone';
 import { getImage, getPdf, newAttachId, putPdf } from './attachStore';
-import { putAudio } from './audioStore';
 import { compressImage, blobToDataUrl } from './imageTools';
 import type { NoteAiOp } from './noteAiTypes';
 import { askConfirm } from './dialogApi';
@@ -165,7 +163,6 @@ export default function NoteEditor({ id, onBack }: { id: string; onBack: (untouc
     clearTimeout(timer.current);
     if (!dirty.current) return;
     dirty.current = false;
-    if (hasWrittenContent(latest.current.pages)) markStudyDay(); // the learner edited a note with real content
     // Autosave keeps a draft on THIS device (nothing is lost if the tab dies); Save sends it to the account.
     void saveNoteContent(id, latest.current.title, latest.current.pages, latest.current.video, { cloud: false });
     // Version history: at most one automatic snapshot every 10 minutes (and never when nothing changed).
@@ -215,7 +212,6 @@ export default function NoteEditor({ id, onBack }: { id: string; onBack: (untouc
       }
       if (unsavedRef.current) void saveVersion(id, { title: snap.title, pages: snap.pages, ...(snap.video ? { video: snap.video } : {}) }, 'manual').catch(() => undefined);
       baseline.current = snap;
-      if (hasWrittenContent(snap.pages)) markStudyDay();
       if (rev.current === at) {
         unsavedRef.current = false;
         setUnsaved(false);
@@ -946,27 +942,6 @@ export default function NoteEditor({ id, onBack }: { id: string; onBack: (untouc
   // Where the next page goes while the "choose a page type" dialog is open (null = dialog closed).
   const [addAfter, setAddAfter] = useState<{ afterId: string | null } | null>(null);
 
-  /**
-   * The student left the note (or the page closed) while a recording was running. Keep what was recorded: it is saved
-   * on the page it was started on, so it is there the next time the note is opened. Uses the editor's latest content
-   * (a ref), so it still works after this screen is gone and never overwrites the newest text.
-   */
-  const recoverRecording = (pageId: string, r: { blob: Blob; mime: string; durationSec: number; bookmarks: number[] }): void => {
-    void (async () => {
-      try {
-        const audioId = newAttachId('au');
-        await putAudio(audioId, r.blob, { mime: r.mime, durationSec: r.durationSec, bookmarks: r.bookmarks, createdAt: new Date().toISOString() });
-        const cur = latest.current;
-        if (!cur.pages.some((p) => p.id === pageId)) return;
-        const pages = patchPage(cur.pages, pageId, { attachments: [...(cur.pages.find((p) => p.id === pageId)?.attachments ?? []), { id: audioId, kind: 'audio', name: t.attach.audioName ?? 'Recording' }] });
-        latest.current = { ...cur, pages };
-        await saveNoteContent(id, cur.title, pages, cur.video, { cloud: false });
-      } catch {
-        /* storage full: nothing more can be done here */
-      }
-    })();
-  };
-
   const addPageAt = (afterId: string | null, template?: string, paper?: string) => {
     const page = blankPage({ template, paper });
     inkRef.current = { ...inkRef.current, [page.id]: [] };
@@ -1080,10 +1055,10 @@ export default function NoteEditor({ id, onBack }: { id: string; onBack: (untouc
   const { zoom, fitWidth, zoomIn, zoomOut } = useZoom(scrollerRef);
   const scroller = useElementSize(scrollerEl);
   const [ribbonTab, setRibbonTab] = useState<NoteTabId>('home');
-  const [ribbonOpen, setRibbonOpen] = useState(isDesktop); // phone: start folded so the page gets the room; tap a tab to open tools
+  const [ribbonOpen, setRibbonOpen] = useState(true);
   const [ribbonH, setRibbonH] = useState(0);
   // desktop: page fills the screen above the app's bottom edge; phone: above the ribbon
-  useFillHeight(scrollerEl, isDesktop ? (focusMode ? 8 : 64) : ribbonH + 6, isDesktop ? 320 : 120);
+  useFillHeight(scrollerEl, isDesktop ? (focusMode ? 8 : 64) : ribbonH + 6);
 
   // While a note is open the greeting + notes tabs hide; fullscreen also hides the bottom bar. Esc exits fullscreen.
   useEffect(() => {
@@ -1172,7 +1147,7 @@ export default function NoteEditor({ id, onBack }: { id: string; onBack: (untouc
     [t]
   );
 
-  const columnW = Math.round(Math.min(Math.max(scroller.w - (isDesktop ? 24 : 8), 200), COLUMN_MAX) * zoom);
+  const columnW = Math.round(Math.min(Math.max(scroller.w - 24, 200), COLUMN_MAX) * zoom);
 
   const thumbs = (
     <PageThumbnails
@@ -1250,7 +1225,7 @@ export default function NoteEditor({ id, onBack }: { id: string; onBack: (untouc
         {/* The pages scroll inside their own box, so zooming (and scrolling sideways when zoomed in) never moves the toolbar. */}
         <div
           ref={setScroller}
-          className="flex-1 min-w-0 overflow-auto md:rounded-2xl md:border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.02]"
+          className="flex-1 min-w-0 overflow-auto rounded-2xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/[0.02]"
           style={{ touchAction: 'pan-x pan-y' }}
         >
           <div className="py-3" style={{ width: Math.max(scroller.w, columnW + 24) }}>
@@ -1294,7 +1269,6 @@ export default function NoteEditor({ id, onBack }: { id: string; onBack: (untouc
                     zoom={zoom}
                     selectedIds={selection?.pageId === p.id ? selection.ids : []}
                     onSelect={selectOn}
-                    onRecordingLost={recoverRecording}
                     onEditor={(pageId, ed) => (editors.current[pageId] = ed)}
                     onChange={changePage}
                     onActive={(ed, pageId) => {
