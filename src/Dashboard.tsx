@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState, lazy, Suspense } from 'react';
 import type { ComponentType } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Search, Film, BookOpen, ClipboardCheck, Newspaper, Lock, Settings as SettingsIcon, Bell, X as CloseIcon, Target, RotateCcw, Flame, Check, ChevronRight, ArrowLeft } from 'lucide-react';
+import { Search, BookOpen, ClipboardCheck, Newspaper, Lock, Settings as SettingsIcon, Target, RotateCcw, Check, ChevronRight, ArrowLeft } from 'lucide-react';
 import PagePlaceholder from './PagePlaceholder';
 import BottomNav from './BottomNav';
 import { useImmersive, useNoteOpen } from './immersive';
@@ -14,13 +14,9 @@ import GrowthEdgesCard from './GrowthEdgesCard';
 import PersonalityReportCard from './PersonalityReportCard';
 import { computeGrowthEdges } from './growthEdges';
 import { getBehaviourStats } from './behaviourStats';
-import WelcomeBack from './WelcomeBack';
-import CurrentAffairsChip from './CurrentAffairsChip';
-import DailyHabit from './DailyHabit';
 import { analyzeAttempt, analyzeHistory } from './testAnalytics';
 import { getTestAttempts } from './testStore';
-import { getLearningProfile, saveLearningProfile, clearLearningProfile } from './learningProfileStore';
-import { getEngagementSessions } from './engagementStore';
+import { getLearningProfile, saveLearningProfile } from './learningProfileStore';
 import { pushToCloud, pullFromCloud } from './cloudSync';
 import { buildCandidatePoolForConcept } from './conceptVideoPool';
 import { selectPlaylistForConcept, analyzedVideoToVideo } from './PlaylistBuilder';
@@ -173,34 +169,6 @@ interface Blueprint {
   };
 }
 
-// Simple two-tone "bell" using Web Audio API — no audio file/asset needed,
-// so it works offline and doesn't add anything to the bundle.
-function playReminderBell() {
-  try {
-    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-    if (ctx.state === 'suspended') ctx.resume();
-    const playTone = (freq: number, startAt: number, duration: number) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, ctx.currentTime + startAt);
-      gain.gain.exponentialRampToValueAtTime(0.2, ctx.currentTime + startAt + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + startAt + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(ctx.currentTime + startAt);
-      osc.stop(ctx.currentTime + startAt + duration);
-    };
-    playTone(880, 0, 0.35);
-    playTone(1108.73, 0.15, 0.4);
-  } catch {
-    // Audio blocked (autoplay policy / unsupported) — reminder banner still shows silently.
-  }
-}
-
 // Pages that need a real account. Guests (no sign-up yet) can use the home page,
 // the Mind Blueprint, Videos and Dictionary; everything below asks them to sign in.
 // (The server enforces the same split for AI endpoints — see api/_lib/auth.ts.)
@@ -220,8 +188,6 @@ function getSidebarItems(t: ReturnType<typeof useTranslation>): { id: DashboardP
     { id: 'current-affairs', label: t.dashboard.sidebar.currentAffairs, icon: Newspaper },
   ];
 }
-
-const STAT_ICONS = { target: Target, refresh: RotateCcw, streak: Flame } as const;
 
 const roleOptions = ['student', 'developer', 'researcher', 'business', 'exam', 'creator'];
 const languageOptions = ['hindi', 'english', 'hinglish', 'any'];
@@ -332,7 +298,6 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   const immersive = useImmersive(); // true while a full-attention flow (e.g. a timed test) hides the bottom bar
   // Bell + sound reminder — computed once when the app/home page opens (not
   // only on navigating into the Revision tab), so nothing due gets missed.
-  const [revisionAlert, setRevisionAlert] = useState<{ dueToday: number; overdue: number } | null>(null);
   const [showLearningQuiz, setShowLearningQuiz] = useState(false);
   // Alternative onboarding path — does NOT replace showLearningQuiz above,
   // both remain independently reachable from the home page.
@@ -376,28 +341,6 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   }, []);
 
   useEffect(() => {
-    const stats = getRevisionStats(getRevisionDataForGoals(t.revisionTasks, goals));
-    if (stats.dueToday + stats.overdue > 0) {
-      setRevisionAlert({ dueToday: stats.dueToday, overdue: stats.overdue });
-      // The banner shows every time, but the chime only rings once every few hours:
-      // this effect runs on every page load, and hearing the same bell on each
-      // refresh quickly turns a helpful reminder into an annoyance.
-      const BELL_KEY = 'learning_os_bell_last';
-      const BELL_GAP_MS = 3 * 60 * 60 * 1000;
-      let ring = true;
-      try {
-        const last = Number(localStorage.getItem(BELL_KEY) ?? 0);
-        if (Date.now() - last < BELL_GAP_MS) ring = false;
-        else localStorage.setItem(BELL_KEY, String(Date.now()));
-      } catch {
-        /* storage unavailable -> just ring */
-      }
-      if (ring) playReminderBell();
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
     setSettingsName(userData?.name ?? '');
     setSettingsRole(userData?.role ?? '');
     setSettingsGoal(userData?.goal ?? '');
@@ -415,11 +358,6 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
     // mergeLearningProfile internally — this just syncs Dashboard's own
     // state so the home page's Learning Style card reflects it immediately.
     setLearningProfile(profile);
-  };
-
-  const handleClearProfile = () => {
-    clearLearningProfile();
-    setLearningProfile(null);
   };
 
   const handleLaunchPlaylist = (payload: { primary: Video; fallbacks: Video[]; bridge?: TopicBridge; previousVideoId?: string | null; topicId: string }) => {
@@ -627,34 +565,6 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   // matter in the right order — each check reads real existing state
   // (no new store needed), so it disappears on its own once genuinely
   // done, and never lies about progress.
-  const hasLearningProfile = learningProfile !== null;
-  const hasRoadmap = goals.length > 0;
-  const hasWatchedVideo = getEngagementSessions().length > 0;
-  const onboardingSteps = [
-    {
-      done: hasLearningProfile,
-      title: t.dashboard.checklist.steps[0].title,
-      subtitle: t.dashboard.checklist.steps[0].subtitle,
-      action: () => setShowLearningQuiz(true),
-      cta: t.dashboard.checklist.steps[0].cta,
-    },
-    {
-      done: hasRoadmap,
-      title: t.dashboard.checklist.steps[1].title,
-      subtitle: t.dashboard.checklist.steps[1].subtitle,
-      action: () => setActivePage('roadmap'),
-      cta: t.dashboard.checklist.steps[1].cta,
-    },
-    {
-      done: hasWatchedVideo,
-      title: t.dashboard.checklist.steps[2].title,
-      subtitle: t.dashboard.checklist.steps[2].subtitle,
-      action: () => setActivePage('videos'),
-      cta: t.dashboard.checklist.steps[2].cta,
-    },
-  ];
-  const showOnboardingChecklist = onboardingSteps.some((s) => !s.done);
-
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour < 5) return t.dashboard.greeting.night;
@@ -865,151 +775,39 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
             </section>
             {/* Secondary destinations remain available from the navigation menu. */}
 
-            <WelcomeBack goals={goals} revisionTasks={t.revisionTasks} onOpen={setActivePage} />
-            <DailyHabit />
-            <CurrentAffairsChip onOpen={() => setActivePage('current-affairs')} />
-            {showOnboardingChecklist && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="p-4 md:p-5 rounded-2xl card"
-              >
-                <h3 className="font-semibold mb-0.5">{t.dashboard.checklist.heading}</h3>
-                <p className="text-xs text-gray-400 dark:text-white/40 mb-2">
-                  {t.dashboard.checklist.subheading}
-                </p>
-                <div className="divide-y divide-gray-100 dark:divide-white/10">
-                  {onboardingSteps.map((step, i) => (
-                    <div
-                      key={step.title}
-                      className={`flex items-center gap-3 py-3 ${step.done ? 'opacity-50' : ''}`}
-                    >
-                      <div
-                        className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-medium flex-shrink-0 ${
-                          step.done
-                            ? 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white'
-                            : 'border border-gray-300 dark:border-white/30 text-gray-400 dark:text-white/40'
-                        }`}
-                      >
-                        {step.done ? <Check className="w-3.5 h-3.5" strokeWidth={2.5} /> : i + 1}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="text-sm font-medium truncate">{step.title}</div>
-                        <div className="text-xs text-gray-400 dark:text-white/40 truncate">{step.subtitle}</div>
-                      </div>
-                      {!step.done && (
-                        <button
-                          onClick={step.action}
-                          className="px-3 py-1.5 rounded-full bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white text-xs font-medium hover:opacity-80 transition flex-shrink-0"
-                        >
-                          {step.cta}
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-
-            <AnimatePresence>
-              {revisionAlert && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -10 }}
-                  className="p-4 rounded-2xl border border-black/10 dark:border-white/20 bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white flex items-center gap-3 flex-wrap"
-                >
-                  <Bell className="w-5 h-5 flex-shrink-0" strokeWidth={1.75} />
-                  <div className="flex-1 min-w-[200px]">
-                    <div className="font-semibold text-sm">
-                      {revisionAlert.overdue > 0
-                        ? format(t.dashboard.home.revisionBanner.overdueTitle, revisionAlert.dueToday + revisionAlert.overdue, revisionAlert.overdue)
-                        : format(t.dashboard.home.revisionBanner.dueTitle, revisionAlert.dueToday)}
-                    </div>
-                    <div className="text-xs opacity-70">{t.dashboard.home.revisionBanner.subtitle}</div>
+            {(() => {
+              const due = getRevisionDataForGoals(t.revisionTasks, goals).filter((i) => i.status === 'overdue' || i.status === 'due-today');
+              return (
+                <section className="rounded-2xl card p-4 md:p-5">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="font-semibold">Revise today</h3>
+                    <span className="min-w-6 rounded-full bg-indigo-600 px-2 py-0.5 text-center text-xs font-semibold text-white dark:bg-indigo-500">{due.length}</span>
                   </div>
-                  <button
-                    onClick={() => {
-                      setRevisionAlert(null);
-                      setActivePage('revision');
-                    }}
-                    className="px-4 py-2 rounded-full bg-white text-black dark:bg-black dark:text-white text-sm font-medium hover:opacity-80 transition whitespace-nowrap"
-                  >
-                    View Revision
-                  </button>
-                  <button
-                    onClick={() => setRevisionAlert(null)}
-                    aria-label="Dismiss"
-                    className="px-3 py-2 rounded-full text-sm opacity-70 hover:opacity-100 transition"
-                  >
-                    <CloseIcon className="w-4 h-4" />
-                  </button>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            <div className="hidden md:grid rounded-2xl card overflow-hidden grid-cols-3 divide-x divide-gray-100 dark:divide-white/10">
-              {statsCards.map((card) => {
-                const StatIcon = STAT_ICONS[card.icon as keyof typeof STAT_ICONS];
-                return (
-                <button
-                  key={card.title}
-                  onClick={card.onClick}
-                  aria-label={card.title}
-                  className="text-center md:text-left px-2 md:px-5 py-4 md:py-5 hover:bg-gray-50 dark:hover:bg-white/5 active:bg-gray-100 dark:active:bg-white/10 transition-colors"
-                >
-                  <StatIcon className="md:hidden w-5 h-5 mx-auto mb-1.5 text-gray-500 dark:text-white/50" strokeWidth={1.75} />
-                  <div className="hidden md:block text-xs text-gray-500 dark:text-white/50 mb-1">{card.title}</div>
-                  <div className="text-sm md:text-xl font-semibold tabular-nums line-clamp-2 md:line-clamp-1">{card.value}</div>
-                  <div className="hidden md:block text-sm text-gray-500 dark:text-white/50">{card.subtitle}</div>
-                </button>
-                );
-              })}
-            </div>
-
-            <button
-              onClick={() => setActivePage('videos')}
-              className="hidden md:block px-5 py-2.5 rounded-full bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white text-sm font-medium hover:opacity-85 active:opacity-70 transition-opacity"
-            >
-              {t.dashboard.home.suggestion.watchCta}
-            </button>
-
-            <section className="pt-6 border-t border-gray-200 dark:border-white/10">
-              <h3 className="font-semibold mb-1">{learningProfile ? t.dashboard.home.learningStyleCard.titleReady : t.dashboard.home.learningStyleCard.titleNotReady}</h3>
-              <p className="text-sm text-gray-500 dark:text-white/50 mb-2">
-                {learningProfile
-                  ? t.dashboard.home.learningStyleCard.subtitleReady
-                  : t.dashboard.home.learningStyleCard.subtitleNotReady}
-              </p>
-              {learningProfile && (
-                <p className="text-sm text-gray-500 dark:text-white/50 mb-2">
-                  {t.dashboard.home.learningStyleCard.detailReady}
-                </p>
-              )}
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4">
-                <button
-                  onClick={() => setShowLearningQuiz(true)}
-                  className="px-4 py-2 rounded-full border border-gray-300 dark:border-white/20 text-sm font-medium hover:bg-gray-100 dark:hover:bg-white/10 transition-colors"
-                >
-                  {learningProfile ? t.dashboard.home.learningStyleCard.retakeCta : t.dashboard.home.learningStyleCard.startCta}
-                </button>
-                <button
-                  onClick={() => setShowTasteOnboarding(true)}
-                  className="flex items-center gap-2 text-sm font-medium underline-offset-4 hover:underline"
-                >
-                  <Film className="w-4 h-4" strokeWidth={1.75} />
-                  {t.dashboard.home.learningStyleCard.analyzeVideosCta}
-                </button>
-                {learningProfile && (
-                  <button
-                    onClick={handleClearProfile}
-                    className="text-sm text-gray-400 dark:text-white/40 hover:text-red-500 dark:hover:text-red-400 transition-colors"
-                  >
-                    Clear my profile
-                  </button>
-                )}
-              </div>
-            </section>
+                  {due.length === 0 ? (
+                    <div className="mt-3 flex items-center gap-2 text-sm text-gray-500 dark:text-white/50"><Check className="h-4 w-4" strokeWidth={2.2} />Done</div>
+                  ) : (
+                    <div className="mt-2 divide-y divide-gray-100 dark:divide-white/10">
+                      {due.slice(0, 5).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setActivePage('revision')}
+                          className="flex w-full items-center gap-3 py-3 text-left"
+                        >
+                          <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.topic}</span>
+                          <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {due.length > 5 && (
+                    <button type="button" onClick={() => setActivePage('revision')} className="mt-1 flex items-center gap-1 text-sm font-medium text-indigo-600 dark:text-indigo-300">
+                      +{due.length - 5}<ChevronRight className="h-4 w-4" />
+                    </button>
+                  )}
+                </section>
+              );
+            })()}
           </div>
         )}
 
