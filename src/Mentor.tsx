@@ -25,7 +25,6 @@ import MentorText from './MentorText';
 import { Renderer, createParser } from '@openuidev/react-lang';
 import { mentorUiLibrary } from './mentorUiLibrary';
 
-const WELCOME_ID = 'welcome';
 
 interface Message {
   id: string;
@@ -121,14 +120,7 @@ const stripEmoji = (label: string) => label.replace(/^[\p{Extended_Pictographic}
 export default function Mentor() {
   const t = useTranslation();
   const { locale } = useLanguage();
-  const welcome = (): Message => ({
-    id: WELCOME_ID,
-    role: 'mentor',
-    content: t.mentor.welcomeMessage,
-    timestamp: new Date(),
-  });
   const withWelcome = (id: string): Message[] => [
-    welcome(),
     ...loadChat(id).map((m) => ({ ...m, timestamp: new Date(m.timestamp) })),
   ];
 
@@ -158,15 +150,12 @@ export default function Mentor() {
   useEffect(() => () => setImmersive(false), []);
 
   useEffect(() => {
-    // Only follow the conversation once it has started — scrolling on the lone welcome
-    // message pushed the page header off-screen when Mentor opened.
-    if (messages.length > 1) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    // Persist everything except the localized welcome (rebuilt on every open).
+    // Only follow the conversation once it has started.
+    if (messages.length > 0) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
     // An empty chat is not stored, so "New chat" never leaves blank history entries.
     saveChat(
       chatId,
       messages
-        .filter((m) => m.id !== WELCOME_ID)
         .map((m) => ({ id: m.id, role: m.role, content: m.content, timestamp: m.timestamp.toISOString(), ui: m.ui }))
     );
   }, [messages, chatId]);
@@ -193,7 +182,7 @@ export default function Mentor() {
     };
     // History sent to the API = everything BEFORE this message, minus the
     // canned welcome. The new message travels separately as `userMessage`.
-    const priorHistory = messages.filter((m) => m.id !== WELCOME_ID);
+    const priorHistory = messages;
     const originId = chatId;
     setMessages([...messages, userMsg]);
     setInput('');
@@ -223,14 +212,14 @@ export default function Mentor() {
   const switchTo = (id: string, isNew: boolean) => {
     chatIdRef.current = id;
     setChatId(id);
-    setMessages(isNew ? [welcome()] : withWelcome(id));
+    setMessages(isNew ? [] : withWelcome(id));
     setActiveChatId(isNew ? null : id);
     setInput('');
     setHistoryOpen(false);
   };
 
   // A chat with no question yet is already "new" — don't stack empty ones.
-  const isFresh = messages.every((m) => m.id === WELCOME_ID);
+  const isFresh = messages.length === 0;
   const startNewChat = () => {
     if (!isFresh) switchTo(newChatId(), true);
     setHistoryOpen(false);

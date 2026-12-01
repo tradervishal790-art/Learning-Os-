@@ -287,7 +287,6 @@ export default function Test() {
       {stage !== 'taking' && (
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-5 md:mb-8">
           <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2">Tests</h1>
-          <p className="text-gray-500 dark:text-white/60">Take official tests, or build your own for practice.</p>
         </motion.div>
       )}
 
@@ -440,9 +439,7 @@ function TestList({
         <Plus className="w-4 h-4" /> Create New Test
       </button>
 
-      {papers.length === 0 ? (
-        <p className="text-center text-gray-400 dark:text-white/40 mb-10">You haven't created any tests yet — add your own questions above.</p>
-      ) : (
+      {papers.length === 0 ? null : (
         <div className="space-y-3 mb-10">
           {papers.map((p) => (
             <div

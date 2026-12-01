@@ -122,7 +122,7 @@ export default function Revision({ goals = [] }: RevisionProps) {
           <RotateCcw className="w-6 h-6 md:w-8 md:h-8" strokeWidth={1.75} />
           <h1 className="text-2xl md:text-4xl font-bold">{t.revision.header.title}</h1>
         </div>
-        <p className="text-sm text-gray-500 dark:text-white/60 mt-1">{mode === 'files' ? sp.subtitle : t.revision.header.subtitle}</p>
+        {mode === 'files' && <p className="text-sm text-gray-500 dark:text-white/60 mt-1">{sp.subtitle}</p>}
       </motion.div>
 
       {/* Source switch: roadmap topics vs the learner's own files */}
@@ -341,8 +341,6 @@ export default function Revision({ goals = [] }: RevisionProps) {
       {filteredItems.length === 0 && items.length === 0 && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-8 md:p-12 text-center">
           <Sprout className="w-12 h-12 mx-auto mb-4 text-gray-400 dark:text-white/40" strokeWidth={1.5} />
-          <h3 className="text-xl font-semibold mb-2">{t.revision.emptyState.noRevisionTitle}</h3>
-          <p className="text-gray-400 dark:text-white/60">{t.revision.emptyState.noRevisionBody}</p>
         </motion.div>
       )}
       {filteredItems.length === 0 && items.length > 0 && (

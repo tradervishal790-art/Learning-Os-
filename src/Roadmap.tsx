@@ -394,7 +394,6 @@ export default function Roadmap({
           <Route className="w-6 h-6 md:w-8 md:h-8" strokeWidth={1.75} />
           <h1 className="text-2xl md:text-4xl font-bold">{t.roadmap.header.title}</h1>
         </div>
-        <p className="text-sm text-gray-500 dark:text-white/60">{t.roadmap.header.subtitle}</p>
       </motion.div>
 
       {/* Goal tabs — up to MAX_ACTIVE_GOALS active goals at once */}
@@ -462,10 +461,6 @@ export default function Roadmap({
               className="bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/10 rounded-2xl max-w-sm w-full p-6 text-black dark:text-white"
               onClick={(e) => e.stopPropagation()}
             >
-              <h3 className="text-lg font-bold mb-2">{t.roadmap.endGoalModal.title}</h3>
-              <p className="text-sm text-gray-500 dark:text-white/50 mb-5">
-                {format(t.roadmap.endGoalModal.body, roadmap.title)}
-              </p>
               <div className="flex gap-3">
                 <button
                   onClick={() => setConfirmEndGoal(false)}
@@ -522,8 +517,8 @@ export default function Roadmap({
           <div className="flex items-start gap-3 md:gap-4">
             <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white flex items-center justify-center flex-shrink-0"><Target className="w-6 h-6" strokeWidth={1.75} /></div>
             <div className="min-w-0">
-              <h2 className="text-base md:text-xl font-bold leading-snug">{roadmap.title}</h2>
-              <p className="text-sm text-gray-500 dark:text-white/50 line-clamp-3 md:line-clamp-none mt-1">{roadmap.description}</p>
+              {roadmap.title && <h2 className="text-base md:text-xl font-bold leading-snug">{roadmap.title}</h2>}
+              {roadmap.description && <p className="text-sm text-gray-500 dark:text-white/50 line-clamp-3 md:line-clamp-none mt-1">{roadmap.description}</p>}
               <span className="inline-block mt-2 text-xs px-3 py-1 rounded-full bg-indigo-50 text-indigo-600 dark:bg-white/10 dark:text-white/70">
                 {roadmap.difficulty}
               </span>
@@ -570,9 +565,6 @@ export default function Roadmap({
                 placeholder={t.roadmap.generateForm.examPlaceholder}
                 className="w-full px-4 py-2.5 rounded-lg text-sm border border-gray-200 dark:border-white/10 bg-white dark:bg-black/30 focus:outline-none focus:border-black dark:focus:border-white"
               />
-              <p className="text-[11px] text-gray-400 dark:text-white/40 mt-1.5">
-                {t.roadmap.generateForm.examHint}
-              </p>
             </div>
 
             <div className="mt-4">
@@ -595,9 +587,6 @@ export default function Roadmap({
                 <span>1 hr</span>
                 <span>40 hrs</span>
               </div>
-              <p className="text-[11px] text-gray-400 dark:text-white/40 mt-1.5">
-                {t.roadmap.generateForm.weeklyTimeHint}
-              </p>
             </div>
 
             <div className="mt-4">

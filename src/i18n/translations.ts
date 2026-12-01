@@ -26,9 +26,6 @@ export interface TranslationShape {
     getStarted: string;
     dashboard: string;
     demo: string;
-    tagline: string;
-    /** Four hero words rendered as separate animated spans, in order. */
-    heroWords: [string, string, string, string];
   };
   demo: {
     title: string;
@@ -76,7 +73,6 @@ export interface TranslationShape {
     };
     checklist: {
       heading: string;
-      subheading: string;
       steps: [
         { title: string; subtitle: string; cta: string },
         { title: string; subtitle: string; cta: string },
@@ -84,7 +80,7 @@ export interface TranslationShape {
       ];
     };
     home: {
-      revisionBanner: { overdueTitle: string; dueTitle: string; subtitle: string }; // overdueTitle: "{0} ... {1}", dueTitle: "{0}"
+      revisionBanner: {dueTitle: string; subtitle: string }; // overdueTitle: "{0} ... {1}", dueTitle: "{0}"
       learnerFallback: string;
       statsCards: {
         goal: string;
@@ -100,16 +96,9 @@ export interface TranslationShape {
         keepGoing: string;
         startToday: string;
       };
-      suggestion: { label: string; customCta: string; watchCta: string };
+      suggestion: { label: string;watchCta: string };
       learningStyleCard: {
-        titleReady: string;
-        titleNotReady: string;
-        subtitleReady: string;
-        subtitleNotReady: string;
-        detailReady: string;
-        retakeCta: string;
         startCta: string;
-        analyzeVideosCta: string;
       };
     };
   };
@@ -146,7 +135,6 @@ export interface TranslationShape {
       };
     };
     saveCta: string;
-    deadlineNone: string;
     accountSection: {
       label: string;
       signedInAs: string; // "Signed in as {0}"
@@ -223,8 +211,6 @@ export interface TranslationShape {
     genericAuthError: string;
   };
   authScreen: {
-    signOutBtn: string; // "Sign out ({0})"
-    subtitleCreate: string;
     subtitleSignin: string;
     namePlaceholder: string;
     emailPlaceholder: string;
@@ -248,8 +234,6 @@ export interface TranslationShape {
     lockedTitle: string;
     lockedBody: string; // "{0} needs a free account..."
     lockedCta: string;
-    roadmapPending: string;
-    guestBadge: string;
     guestAccountNote: string;
   };
   loadingScreen: { loading: string; slow: string; retry: string };
@@ -291,7 +275,7 @@ export interface TranslationShape {
   revisionTasks: { day1: string; day3: string; day5: string; day7: string; day15: string; fallback: string };
   revisionAdd: { add: string; added: string };
   roadmap: {
-    header: { title: string; subtitle: string };
+    header: { title: string;};
     goalTabs: {
       newGoal: string;
       addGoal: string;
@@ -299,8 +283,6 @@ export interface TranslationShape {
       endGoal: string;
     };
     endGoalModal: {
-      title: string;
-      body: string; // "{0}" = roadmap title
       cancel: string;
       confirm: string;
     };
@@ -314,9 +296,7 @@ export interface TranslationShape {
       examLabel: string;
       examOptional: string;
       examPlaceholder: string;
-      examHint: string;
       weeklyTimeLabel: string;
-      weeklyTimeHint: string;
       timeLimitLabel: string;
       deadlineLabel: string;
       generateFailed: string;
@@ -340,7 +320,7 @@ export interface TranslationShape {
     };
   };
   revision: {
-    header: { title: string; subtitle: string };
+    header: { title: string;};
     stats: { dueToday: string; overdue: string; mastered: string; retention: string };
     filters: { all: string; dueToday: string; overdue: string; upcoming: string; mastered: string };
     difficultyLabels: { easy: string; medium: string; hard: string };
@@ -354,8 +334,6 @@ export interface TranslationShape {
       reviewingCta: string;
     };
     emptyState: {
-      noRevisionTitle: string;
-      noRevisionBody: string;
       allCaughtUpTitle: string;
       allCaughtUpBody: string;
     };
@@ -408,7 +386,6 @@ export interface TranslationShape {
     select: string;
     selected: string;
     cancel: string;
-    moveHere: string;
     rootFolder: string;
     moveTitle: string;
     newSubfolder: string;
@@ -514,8 +491,6 @@ export interface TranslationShape {
       chHue: string;
       chSat: string;
       chVal: string;
-      savedColors: string;
-      saveColor: string;
       laserPointer: string;
       laserInk: string;
       laserDelay: string;
@@ -541,7 +516,6 @@ export interface TranslationShape {
       penType: string;
       color: string;
       colorAuto: string;
-      customColor: string;
       recentColors: string;
       thickness: string;
       smoothing: string;
@@ -630,7 +604,6 @@ export interface TranslationShape {
       link: string;
       linkPrompt: string;
       fontDefault: string;
-      removeLink: string;
       table: string;
       addRow: string;
       addColumn: string;
@@ -643,10 +616,7 @@ export interface TranslationShape {
       alignRight: string;
       clearFormat: string;
       fontSize: string;
-      sizeSmall: string;
       sizeNormal: string;
-      sizeLarge: string;
-      sizeHuge: string;
       fontFamily: string;
       increaseSize: string;
       decreaseSize: string;
@@ -672,11 +642,10 @@ export interface TranslationShape {
       stopReading: string;
       shortcuts: string;
       shortcutsTitle: string;
-      pageHint: string;
     };
   };
   notes: {
-    header: { title: string; subtitle: string };
+    header: { title: string;};
     topicPlaceholder: string;
     deepDiveCta: string;
     linkPlaceholder: string;
@@ -699,13 +668,11 @@ export interface TranslationShape {
     sourceVideoLink: string;
     transcriptSourceNote: string;
     metadataSourceNote: string;
-    emptyState: { title: string; subtitle: string };
   };
   videos: {
-    header: { title: string; subtitle: string };
+    header: { title: string;};
     searchPlaceholder: string;
     searchCta: string;
-    noResultsYet: string;
     backToVideo: string;
     score: string; // "{0}" = score number
     helpfulCta: string;
@@ -728,7 +695,6 @@ export interface TranslationShape {
   };
   mentor: {
     header: { title: string; subtitle: string };
-    welcomeMessage: string;
     suggestedPrompts: [
       { icon: string; label: string; prompt: string },
       { icon: string; label: string; prompt: string },
@@ -767,20 +733,17 @@ export interface TranslationShape {
     weakAreas: { title: string; noneFound: string };
   };
   research: {
-    header: { title: string; subtitle: string };
-    searchPlaceholder: string;
+    header: { title: string;};
     searchCta: string;
     notGroundedNote: string;
     genericError: string;
     embedded: { title: string; hint: string };
     closeAria: string;
-    emptyState: { title: string; subtitle: string };
   };
   currentAffairs: {
     title: string;
     subtitle: string;
-    streak: string; // "{0}-day streak"
-    previousDays: string;
+    streak: string;
     today: string;
     loading: string;
     retry: string;
@@ -788,24 +751,16 @@ export interface TranslationShape {
     tabs: { all: string; national: string; international: string; economy: string; sports: string; scitech: string };
     sourceLabel: string;
     aiNote: string;
-    quizTitle: string;
-    quizSubtitle: string;
     correct: string;
     wrong: string;
-    scoreLine: string; // "You scored {0} / {1}"
-    streakDone: string;
-    mistakesTitle: string;
-    correctAnswerLabel: string;
   };
   channelDigest: {
     switchNews: string;
     switchChannels: string;
-    subtitle: string;
     addPlaceholder: string;
     addButton: string;
     adding: string;
-    limitReached: string; // "You can add up to {0} channels."
-    noChannels: string;
+    limitReached: string;
     removeAria: string; // "Remove {0}"
     dayLabel: string; // "Yesterday ({0}) — every video, 12 AM to 12 AM"
     loading: string;
@@ -829,8 +784,6 @@ export const translations: Record<Locale, TranslationShape> = {
       getStarted: 'Get Started',
       dashboard: 'Dashboard',
       demo: 'Demo',
-      tagline: 'A learning system that adapts to your mind — not the other way around.',
-      heroWords: ['Learn', 'How', 'You', 'Think'],
     },
     demo: {
       title: 'How It Works',
@@ -989,7 +942,6 @@ export const translations: Record<Locale, TranslationShape> = {
       },
       checklist: {
         heading: 'Get Started',
-        subheading: 'Follow these 3 steps in order for the best result',
         steps: [
           {
             title: 'Set your learning style',
@@ -1010,7 +962,6 @@ export const translations: Record<Locale, TranslationShape> = {
       },
       home: {
         revisionBanner: {
-          overdueTitle: '{0} topics need revision — {1} overdue!',
           dueTitle: '{0} topics to revise today',
           subtitle: "Don't forget — do it now",
         },
@@ -1029,17 +980,9 @@ export const translations: Record<Locale, TranslationShape> = {
           keepGoing: 'Keep going',
           startToday: 'Start today',
         },
-        suggestion: { label: 'Suggestion', customCta: 'Custom', watchCta: 'Watch' },
+        suggestion: { label: 'Suggestion',watchCta: 'Watch' },
         learningStyleCard: {
-          titleReady: 'Learning Style',
-          titleNotReady: 'Find Your Style',
-          subtitleReady: 'Profile ready — full report is in Settings',
-          subtitleNotReady: 'Short quiz for better matches',
-          detailReady:
-            '8 learning dimensions set — pace, depth, structure and more. See the full breakdown in Settings → "Learning Profile Report".',
-          retakeCta: 'Retake Blueprint Interview',
           startCta: 'Start Blueprint Interview',
-          analyzeVideosCta: "Analyze Videos I've Watched",
         },
       },
     },
@@ -1076,7 +1019,6 @@ export const translations: Record<Locale, TranslationShape> = {
         },
       },
       saveCta: 'Save',
-      deadlineNone: 'None',
       accountSection: {
         label: 'Account',
         signedInAs: 'Signed in as {0}',
@@ -1418,8 +1360,6 @@ export const translations: Record<Locale, TranslationShape> = {
       genericAuthError: 'Something went wrong, please try again.',
     },
     authScreen: {
-      signOutBtn: 'Sign out ({0})',
-      subtitleCreate: 'Create a new account',
       subtitleSignin: 'Sign in to your account',
       namePlaceholder: 'Name',
       emailPlaceholder: 'Email',
@@ -1442,8 +1382,6 @@ export const translations: Record<Locale, TranslationShape> = {
       lockedTitle: 'Sign in to continue',
       lockedBody: '{0} needs a free account. Your Mind Blueprint, video searches and everything else you did as a guest will be kept.',
       lockedCta: 'Sign in or create account',
-      roadmapPending: 'Your roadmap will be created as soon as you sign in.',
-      guestBadge: 'Guest',
       guestAccountNote: "You're using Learning OS as a guest. Sign in to unlock roadmap, notes, tests, mentor and more.",
     },
     loadingScreen: {
@@ -1515,7 +1453,7 @@ export const translations: Record<Locale, TranslationShape> = {
     },
     revisionAdd: { add: 'Revise', added: 'Added' },
     roadmap: {
-      header: { title: 'Your Roadmap', subtitle: 'Foundation-first order — follow it for best results' },
+      header: { title: 'Your Roadmap',},
       goalTabs: {
         newGoal: 'New Goal',
         addGoal: '+ Add Goal',
@@ -1523,8 +1461,6 @@ export const translations: Record<Locale, TranslationShape> = {
         endGoal: 'End this goal',
       },
       endGoalModal: {
-        title: 'End this goal?',
-        body: '"{0}" will end — progress stays safe, and a slot frees up for a new goal.',
         cancel: 'Cancel',
         confirm: 'End Goal',
       },
@@ -1538,9 +1474,7 @@ export const translations: Record<Locale, TranslationShape> = {
         examLabel: 'For a specific exam/board?',
         examOptional: '(optional)',
         examPlaceholder: 'e.g. CBSE Class 10, JEE, NEET — leave blank for general learning',
-        examHint: "If you tell us, the roadmap will follow that exam's syllabus order and marks-weightage.",
         weeklyTimeLabel: 'Weekly time available',
-        weeklyTimeHint: "This makes the roadmap's topics and depth accurate to your available time.",
         timeLimitLabel: 'Time limit',
         deadlineLabel: 'Deadline',
         generateFailed: "Couldn't generate the roadmap — try again.",
@@ -1569,7 +1503,7 @@ export const translations: Record<Locale, TranslationShape> = {
       },
     },
     revision: {
-      header: { title: 'Revision', subtitle: 'Comes back to you on a schedule — 1, 3, 5, 7, 15 days' },
+      header: { title: 'Revision',},
       stats: { dueToday: 'Due Today', overdue: 'Overdue', mastered: 'Mastered', retention: 'Retention' },
       filters: { all: 'All', dueToday: 'Due Today', overdue: 'Overdue', upcoming: 'Upcoming', mastered: 'Mastered' },
       difficultyLabels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
@@ -1583,8 +1517,6 @@ export const translations: Record<Locale, TranslationShape> = {
         reviewingCta: 'Reviewing…',
       },
       emptyState: {
-        noRevisionTitle: 'No revisions yet',
-        noRevisionBody: 'Start a topic on your roadmap or watch a video — a revision schedule will build itself here.',
         allCaughtUpTitle: 'All caught up!',
         allCaughtUpBody: 'No items in this category right now.',
       },
@@ -1748,7 +1680,6 @@ export const translations: Record<Locale, TranslationShape> = {
         pdfExportFail: "Could not export this PDF.",
         pdfMissing: "The PDF file is not on this device, so this page cannot be shown here.",
         pdfPage: "{0} · page {1}",
-        record_: "Record",
         pause: "Pause",
         resume: "Resume",
         stop: "Stop",
@@ -1836,7 +1767,6 @@ export const translations: Record<Locale, TranslationShape> = {
         summary: "{0} highlights",
         recallOn: "Recall mode: highlights hidden",
         recallOff: "Recall mode off",
-        tapReveal: "Tap a highlight to see it",
         recall: "Recall",
         tabHighlights: "Highlights",
         tabMistakes: "Mistakes",
@@ -1911,7 +1841,6 @@ export const translations: Record<Locale, TranslationShape> = {
       },
       polish: {
         more: "More",
-        colorMore: "More colours",
         menuTitle: "Note menu",
         menuExport: "Export & share",
         menuVersions: "Version history",
@@ -2016,7 +1945,6 @@ export const translations: Record<Locale, TranslationShape> = {
       select: "Select",
       selected: "{0} selected",
       cancel: "Cancel",
-      moveHere: "Move here",
       rootFolder: "No folder (top level)",
       moveTitle: "Move to...",
       newSubfolder: "New subfolder",
@@ -2108,8 +2036,6 @@ export const translations: Record<Locale, TranslationShape> = {
         modePen: "Pen",
         modeHighlighter: "Highlighter",
         ocrSolve: "Solve maths ({0})",
-        savedColors: "Saved colours",
-        saveColor: "Save this colour",
         editColors: "Edit colors",
         basicColors: "Basic colors",
         customColors: "Custom colors",
@@ -2149,7 +2075,6 @@ export const translations: Record<Locale, TranslationShape> = {
         penType: "Pen type",
         color: "Colour",
         colorAuto: "Black / white (follows theme)",
-        customColor: "Custom colour",
         recentColors: "Recent colours",
         thickness: "Thickness",
         smoothing: "Smoothing",
@@ -2238,7 +2163,6 @@ export const translations: Record<Locale, TranslationShape> = {
         link: "Link",
         linkPrompt: "Link address (https://...)",
         fontDefault: "Default",
-        removeLink: "Remove link",
         table: "Insert table",
         addRow: "Add row",
         addColumn: "Add column",
@@ -2251,10 +2175,7 @@ export const translations: Record<Locale, TranslationShape> = {
         alignRight: "Align right",
         clearFormat: "Clear formatting",
         fontSize: "Text size",
-        sizeSmall: "Small",
         sizeNormal: "Normal",
-        sizeLarge: "Large",
-        sizeHuge: "Huge",
         fontFamily: "Font",
         increaseSize: "Increase font size",
         decreaseSize: "Decrease font size",
@@ -2280,11 +2201,10 @@ export const translations: Record<Locale, TranslationShape> = {
         stopReading: "Stop reading",
         shortcuts: "Keyboard shortcuts",
         shortcutsTitle: "Shortcuts",
-        pageHint: "Page",
       },
     },
     notes: {
-      header: { title: 'Deep Learning Notes', subtitle: "Auto-generated from the video — edit anything, they're yours" },
+      header: { title: 'Deep Learning Notes',},
       topicPlaceholder: 'Topic for deep learning...',
       deepDiveCta: 'Deep Dive',
       linkPlaceholder: 'Link',
@@ -2307,16 +2227,11 @@ export const translations: Record<Locale, TranslationShape> = {
       sourceVideoLink: 'Watch source video',
       transcriptSourceNote: 'Notes generated from the video transcript',
       metadataSourceNote: 'Transcript wasn\u2019t available — generated from title/description only',
-      emptyState: {
-        title: 'Enter a topic for comprehensive, deep learning notes',
-        subtitle: 'Goes beyond basics - covers WHY, HOW, and WHERE',
-      },
     },
     videos: {
-      header: { title: 'Videos', subtitle: 'Search • Watch • Personalized recommendations' },
+      header: { title: 'Videos',},
       searchPlaceholder: 'Search videos...',
       searchCta: 'Search',
-      noResultsYet: 'Start with a search',
       backToVideo: '← Back to Video',
       score: 'Score: {0}/100',
       helpfulCta: 'Helpful',
@@ -2346,8 +2261,6 @@ export const translations: Record<Locale, TranslationShape> = {
     },
     mentor: {
       header: { title: 'AI Mentor', subtitle: "Stuck? Ask here — it knows what you're learning right now" },
-      welcomeMessage:
-        "Hello! I'm your AI Mentor.\n\nYou can ask me anything:\n• Explain concepts\n• Real-world analogies\n• Take a quiz\n• Project ideas\n• Common mistakes\n\nTry a suggestion below, or type your own question!",
       suggestedPrompts: [
         { icon: '', label: 'Explain simply', prompt: 'Explain this concept simply' },
         { icon: '', label: 'Deep dive', prompt: 'Explain this in depth with examples' },
@@ -2390,21 +2303,18 @@ export const translations: Record<Locale, TranslationShape> = {
       weakAreas: { title: 'Weak Areas', noneFound: 'No weak topics found — everything is going well.' },
     },
     research: {
-      header: { title: 'Research', subtitle: 'Search any topic — from the internet, for deeper reading' },
-      searchPlaceholder: 'What do you want to know?',
+      header: { title: 'Research',},
       searchCta: 'Search',
       notGroundedNote:
         "Couldn't find a live search source this time — the answer below is from general knowledge, double-check it for anything current",
       genericError: 'Research failed',
       embedded: { title: 'Research (alongside the video)', hint: 'Search for anything — the video keeps playing.' },
       closeAria: 'Close research panel',
-      emptyState: { title: 'Search any topic', subtitle: 'You can also open this alongside a video — from the Videos page' },
     },
     currentAffairs: {
       title: 'Current Affairs',
       subtitle: "Today's key news for competitive exams, in short points",
       streak: '{0}-day streak',
-      previousDays: 'Previous days',
       today: 'Today',
       loading: "Preparing today's Current Affairs…",
       retry: 'Try again',
@@ -2412,24 +2322,16 @@ export const translations: Record<Locale, TranslationShape> = {
       tabs: { all: 'All', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech' },
       sourceLabel: 'Source',
       aiNote: 'Summarised from public news by AI. For anything important, check the original source.',
-      quizTitle: 'Quick quiz',
-      quizSubtitle: '5 questions from today\'s points',
       correct: 'Correct!',
       wrong: 'Not quite.',
-      scoreLine: 'You scored {0} / {1}',
-      streakDone: "Today's Current Affairs done",
-      mistakesTitle: 'Questions you missed',
-      correctAnswerLabel: 'Correct answer',
     },
     channelDigest: {
       switchNews: 'Newspapers',
       switchChannels: 'YouTube channels',
-      subtitle: "What your channels reported yesterday, video by video and topic by topic",
       addPlaceholder: 'Channel link, @handle or name',
       addButton: 'Add channel',
       adding: 'Adding…',
       limitReached: 'You can add up to {0} channels.',
-      noChannels: "Add a YouTube channel to get a written summary of all its videos from yesterday.",
       removeAria: 'Remove {0}',
       dayLabel: 'Yesterday ({0}) — every video, 12 AM to 12 AM',
       loading: "Finding yesterday's videos…",
@@ -2452,8 +2354,6 @@ export const translations: Record<Locale, TranslationShape> = {
       getStarted: 'शुरू करें',
       dashboard: 'डैशबोर्ड',
       demo: 'डेमो',
-      tagline: 'एक लर्निंग सिस्टम जो आपके दिमाग के अनुसार ढलता है — इसके उलट नहीं।',
-      heroWords: ['सीखें', 'जैसा', 'आप', 'सोचते हैं'],
     },
     demo: {
       title: 'यह कैसे काम करता है',
@@ -2612,7 +2512,6 @@ export const translations: Record<Locale, TranslationShape> = {
       },
       checklist: {
         heading: 'शुरू करें',
-        subheading: 'सबसे अच्छे नतीजे के लिए इन 3 चरणों को इसी क्रम में पूरा करें',
         steps: [
           {
             title: 'अपनी लर्निंग स्टाइल सेट करें',
@@ -2633,7 +2532,6 @@ export const translations: Record<Locale, TranslationShape> = {
       },
       home: {
         revisionBanner: {
-          overdueTitle: '{0} टॉपिक का रिवीजन बाकी है — {1} ओवरड्यू!',
           dueTitle: 'आज {0} टॉपिक रिवाइज करने हैं',
           subtitle: 'भूलिए मत — अभी कर लीजिए',
         },
@@ -2652,17 +2550,9 @@ export const translations: Record<Locale, TranslationShape> = {
           keepGoing: 'चलते रहें',
           startToday: 'आज शुरू करें',
         },
-        suggestion: { label: 'सुझाव', customCta: 'कस्टम', watchCta: 'देखें' },
+        suggestion: { label: 'सुझाव',watchCta: 'देखें' },
         learningStyleCard: {
-          titleReady: 'लर्निंग स्टाइल',
-          titleNotReady: 'अपनी स्टाइल जानें',
-          subtitleReady: 'प्रोफ़ाइल तैयार है — पूरी रिपोर्ट Settings में है',
-          subtitleNotReady: 'बेहतर मैच के लिए छोटा क्विज़',
-          detailReady:
-            '8 लर्निंग डाइमेंशन सेट हैं — पेस, गहराई, संरचना और बाकी। पूरा ब्रेकडाउन Settings → "Learning Profile Report" में देखें।',
-          retakeCta: 'ब्लूप्रिंट इंटरव्यू दोबारा लें',
           startCta: 'ब्लूप्रिंट इंटरव्यू शुरू करें',
-          analyzeVideosCta: 'देखे गए वीडियो एनालाइज़ करें',
         },
       },
     },
@@ -2699,7 +2589,6 @@ export const translations: Record<Locale, TranslationShape> = {
         },
       },
       saveCta: 'सेव करें',
-      deadlineNone: 'कोई नहीं',
       accountSection: {
         label: 'अकाउंट',
         signedInAs: '{0} के रूप में साइन इन है',
@@ -3038,8 +2927,6 @@ export const translations: Record<Locale, TranslationShape> = {
       genericAuthError: 'कुछ गड़बड़ हो गई, दोबारा कोशिश करें।',
     },
     authScreen: {
-      signOutBtn: 'साइन आउट ({0})',
-      subtitleCreate: 'नया अकाउंट बनाएं',
       subtitleSignin: 'अपने अकाउंट से साइन इन करें',
       namePlaceholder: 'नाम',
       emailPlaceholder: 'ईमेल',
@@ -3062,8 +2949,6 @@ export const translations: Record<Locale, TranslationShape> = {
       lockedTitle: 'आगे बढ़ने के लिए साइन इन करें',
       lockedBody: '{0} के लिए फ्री अकाउंट चाहिए। आपका Mind Blueprint, वीडियो सर्च और गेस्ट के रूप में किया गया सब कुछ सुरक्षित रहेगा।',
       lockedCta: 'साइन इन करें या अकाउंट बनाएं',
-      roadmapPending: 'साइन इन करते ही आपका रोडमैप बन जाएगा।',
-      guestBadge: 'गेस्ट',
       guestAccountNote: 'आप Learning OS को गेस्ट के रूप में इस्तेमाल कर रहे हैं। रोडमैप, नोट्स, टेस्ट, मेंटर और बाकी सब खोलने के लिए साइन इन करें।',
     },
     loadingScreen: {
@@ -3134,7 +3019,7 @@ export const translations: Record<Locale, TranslationShape> = {
     },
     revisionAdd: { add: 'रिवाइज़', added: 'जुड़ गया' },
     roadmap: {
-      header: { title: 'आपका रोडमैप', subtitle: 'पहले बुनियाद — सबसे अच्छे नतीजे के लिए इसी क्रम में चलें' },
+      header: { title: 'आपका रोडमैप',},
       goalTabs: {
         newGoal: 'नया लक्ष्य',
         addGoal: '+ लक्ष्य जोड़ें',
@@ -3142,8 +3027,6 @@ export const translations: Record<Locale, TranslationShape> = {
         endGoal: 'यह लक्ष्य समाप्त करें',
       },
       endGoalModal: {
-        title: 'यह लक्ष्य समाप्त करें?',
-        body: '"{0}" समाप्त हो जाएगा — प्रगति सुरक्षित रहेगी, और नए लक्ष्य के लिए जगह खाली हो जाएगी।',
         cancel: 'रद्द करें',
         confirm: 'लक्ष्य समाप्त करें',
       },
@@ -3157,9 +3040,7 @@ export const translations: Record<Locale, TranslationShape> = {
         examLabel: 'किसी खास परीक्षा/बोर्ड के लिए?',
         examOptional: '(वैकल्पिक)',
         examPlaceholder: 'जैसे CBSE कक्षा 10, JEE, NEET — सामान्य पढ़ाई के लिए खाली छोड़ें',
-        examHint: 'बताने पर रोडमैप उस परीक्षा के सिलेबस-क्रम और अंक-भार (weightage) के हिसाब से बनेगा।',
         weeklyTimeLabel: 'साप्ताहिक उपलब्ध समय',
-        weeklyTimeHint: 'इससे रोडमैप के टॉपिक और उनकी गहराई आपके उपलब्ध समय के हिसाब से सटीक बनती है।',
         timeLimitLabel: 'समय सीमा',
         deadlineLabel: 'डेडलाइन',
         generateFailed: 'रोडमैप नहीं बन पाया — दोबारा कोशिश करें।',
@@ -3188,7 +3069,7 @@ export const translations: Record<Locale, TranslationShape> = {
       },
     },
     revision: {
-      header: { title: 'रिवीज़न', subtitle: '1, 3, 5, 7, 15 दिन के शेड्यूल पर वापस आता है' },
+      header: { title: 'रिवीज़न',},
       stats: { dueToday: 'आज देय', overdue: 'बकाया', mastered: 'महारत', retention: 'रिटेंशन' },
       filters: { all: 'सभी', dueToday: 'आज देय', overdue: 'बकाया', upcoming: 'आने वाला', mastered: 'महारत' },
       difficultyLabels: { easy: 'आसान', medium: 'मध्यम', hard: 'कठिन' },
@@ -3202,8 +3083,6 @@ export const translations: Record<Locale, TranslationShape> = {
         reviewingCta: 'रिव्यू हो रहा है…',
       },
       emptyState: {
-        noRevisionTitle: 'अभी कोई रिवीज़न नहीं',
-        noRevisionBody: 'रोडमैप में कोई टॉपिक शुरू करें या कोई वीडियो देखें — रिवीज़न शेड्यूल अपने आप यहां बन जाएगा।',
         allCaughtUpTitle: 'सब कुछ पूरा हो गया!',
         allCaughtUpBody: 'इस श्रेणी में अभी कोई आइटम नहीं है।',
       },
@@ -3367,7 +3246,6 @@ export const translations: Record<Locale, TranslationShape> = {
         pdfExportFail: "यह PDF निर्यात नहीं हो सकी।",
         pdfMissing: "PDF फ़ाइल इस डिवाइस पर नहीं है, इसलिए यह पृष्ठ यहाँ नहीं दिखाया जा सकता।",
         pdfPage: "{0} · पृष्ठ {1}",
-        record_: "Record",
         pause: "Pause",
         resume: "Resume",
         stop: "Stop",
@@ -3455,7 +3333,6 @@ export const translations: Record<Locale, TranslationShape> = {
         summary: "{0} चिह्नित अंश",
         recallOn: "स्मरण मोड: चिह्नित अंश छिपे हैं",
         recallOff: "स्मरण मोड बंद",
-        tapReveal: "चिह्नित अंश देखने के लिए उस पर टैप करें",
         recall: "Recall",
         tabHighlights: "Highlights",
         tabMistakes: "Mistakes",
@@ -3530,7 +3407,6 @@ export const translations: Record<Locale, TranslationShape> = {
       },
       polish: {
         more: "More",
-        colorMore: "More colours",
         menuTitle: "Note menu",
         menuExport: "Export & share",
         menuVersions: "Version history",
@@ -3635,7 +3511,6 @@ export const translations: Record<Locale, TranslationShape> = {
       select: "Select",
       selected: "{0} चयनित",
       cancel: "Cancel",
-      moveHere: "Move here",
       rootFolder: "No folder (top level)",
       moveTitle: "इसमें स्थानांतरित करें...",
       newSubfolder: "New subfolder",
@@ -3727,8 +3602,6 @@ export const translations: Record<Locale, TranslationShape> = {
         modePen: "Pen",
         modeHighlighter: "Highlighter",
         ocrSolve: "गणित हल करें ({0})",
-        savedColors: "सहेजे हुए रंग",
-        saveColor: "यह रंग सहेजें",
         editColors: "Edit colors",
         basicColors: "Basic colors",
         customColors: "Custom colors",
@@ -3768,7 +3641,6 @@ export const translations: Record<Locale, TranslationShape> = {
         penType: "Pen type",
         color: "Colour",
         colorAuto: "काला / सफ़ेद (थीम के अनुसार)",
-        customColor: "Custom colour",
         recentColors: "Recent colours",
         thickness: "Thickness",
         smoothing: "Smoothing",
@@ -3857,7 +3729,6 @@ export const translations: Record<Locale, TranslationShape> = {
         link: "Link",
         linkPrompt: "लिंक का पता (https://...)",
         fontDefault: "डिफ़ॉल्ट",
-        removeLink: "Remove link",
         table: "Insert table",
         addRow: "Add row",
         addColumn: "Add column",
@@ -3870,10 +3741,7 @@ export const translations: Record<Locale, TranslationShape> = {
         alignRight: "Align right",
         clearFormat: "Clear formatting",
         fontSize: "Text size",
-        sizeSmall: "Small",
         sizeNormal: "Normal",
-        sizeLarge: "Large",
-        sizeHuge: "Huge",
         fontFamily: "Font",
         increaseSize: "Increase font size",
         decreaseSize: "Decrease font size",
@@ -3899,11 +3767,10 @@ export const translations: Record<Locale, TranslationShape> = {
         stopReading: "Stop reading",
         shortcuts: "Keyboard shortcuts",
         shortcutsTitle: "Shortcuts",
-        pageHint: "Page",
       },
     },
     notes: {
-      header: { title: 'डीप लर्निंग नोट्स', subtitle: 'वीडियो से अपने आप बनते हैं — कुछ भी बदलो, ये तुम्हारे अपने हैं' },
+      header: { title: 'डीप लर्निंग नोट्स',},
       topicPlaceholder: 'डीप लर्निंग के लिए टॉपिक...',
       deepDiveCta: 'डीप डाइव',
       linkPlaceholder: 'लिंक',
@@ -3926,16 +3793,11 @@ export const translations: Record<Locale, TranslationShape> = {
       sourceVideoLink: 'मूल वीडियो देखें',
       transcriptSourceNote: 'ये नोट्स वीडियो की ट्रांसक्रिप्ट से बनाए गए हैं',
       metadataSourceNote: 'ट्रांसक्रिप्ट उपलब्ध नहीं थी — सिर्फ टाइटल/डिस्क्रिप्शन से बनाए गए',
-      emptyState: {
-        title: 'गहराई से सीखने के लिए एक टॉपिक डालें',
-        subtitle: 'बेसिक्स से आगे — WHY, HOW और WHERE कवर करता है',
-      },
     },
     videos: {
-      header: { title: 'वीडियो', subtitle: 'खोजें • देखें • व्यक्तिगत सुझाव' },
+      header: { title: 'वीडियो',},
       searchPlaceholder: 'वीडियो खोजें...',
       searchCta: 'खोजें',
-      noResultsYet: 'खोजकर शुरू करें',
       backToVideo: '← वीडियो पर वापस जाएं',
       score: 'स्कोर: {0}/100',
       helpfulCta: 'मददगार',
@@ -3965,8 +3827,6 @@ export const translations: Record<Locale, TranslationShape> = {
     },
     mentor: {
       header: { title: 'AI मेंटर', subtitle: 'अटक गए? यहां पूछें — इसे पता है आप अभी क्या सीख रहे हैं' },
-      welcomeMessage:
-        'नमस्ते! मैं आपका AI मेंटर हूं।\n\nआप मुझसे कुछ भी पूछ सकते हैं:\n• कॉन्सेप्ट समझाना\n• असल दुनिया की मिसालें\n• क्विज़ लेना\n• प्रोजेक्ट आइडिया\n• आम गलतियां\n\nनीचे दिए सुझाव आज़माएं, या अपना सवाल टाइप करें!',
       suggestedPrompts: [
         { icon: '', label: 'आसानी से समझाओ', prompt: 'यह कॉन्सेप्ट आसान भाषा में समझाओ' },
         { icon: '', label: 'गहराई से', prompt: 'इसे उदाहरणों के साथ विस्तार से समझाओ' },
@@ -4008,20 +3868,17 @@ export const translations: Record<Locale, TranslationShape> = {
       weakAreas: { title: 'कमजोर टॉपिक', noneFound: 'कोई कमजोर टॉपिक नहीं मिला — सब कुछ ठीक चल रहा है।' },
     },
     research: {
-      header: { title: 'रिसर्च', subtitle: 'कोई भी टॉपिक खोजें — इंटरनेट से, गहराई से पढ़ने के लिए' },
-      searchPlaceholder: 'क्या जानना है?',
+      header: { title: 'रिसर्च',},
       searchCta: 'खोजें',
       notGroundedNote: 'इस बार लाइव सर्च सोर्स नहीं मिला — नीचे दिया जवाब सामान्य जानकारी से है, हाल की किसी बात के लिए दोबारा जांच लें',
       genericError: 'रिसर्च नहीं हो पाई',
       embedded: { title: 'रिसर्च (वीडियो के साथ-साथ)', hint: 'कुछ भी खोजें — वीडियो चलती रहेगी।' },
       closeAria: 'रिसर्च पैनल बंद करें',
-      emptyState: { title: 'कोई भी टॉपिक खोजें', subtitle: 'वीडियो देखते हुए भी इसे साथ में खोल सकते हैं — Videos पेज से' },
     },
     currentAffairs: {
       title: 'करंट अफेयर्स',
       subtitle: 'प्रतियोगी परीक्षाओं के लिए आज की मुख्य खबरें, छोटे पॉइंट्स में',
       streak: '{0} दिन की स्ट्रीक',
-      previousDays: 'पिछले दिन',
       today: 'आज',
       loading: 'आज के करंट अफेयर्स तैयार हो रहे हैं…',
       retry: 'फिर कोशिश करें',
@@ -4029,24 +3886,16 @@ export const translations: Record<Locale, TranslationShape> = {
       tabs: { all: 'सभी', national: 'राष्ट्रीय', international: 'अंतरराष्ट्रीय', economy: 'अर्थव्यवस्था', sports: 'खेल', scitech: 'विज्ञान और तकनीक' },
       sourceLabel: 'स्रोत',
       aiNote: 'यह सार्वजनिक खबरों से AI द्वारा संक्षेप में तैयार किया गया है। ज़रूरी बात के लिए मूल स्रोत ज़रूर देखें।',
-      quizTitle: 'क्विक क्विज़',
-      quizSubtitle: 'आज के पॉइंट्स से 5 सवाल',
       correct: 'सही!',
       wrong: 'सही नहीं।',
-      scoreLine: 'आपका स्कोर {0} / {1}',
-      streakDone: 'आज के करंट अफेयर्स पूरे',
-      mistakesTitle: 'जो सवाल छूट गए',
-      correctAnswerLabel: 'सही उत्तर',
     },
     channelDigest: {
       switchNews: 'अखबार',
       switchChannels: 'YouTube चैनल',
-      subtitle: 'आपके चैनलों ने कल क्या बताया, वीडियो-दर-वीडियो और टॉपिक के हिसाब से',
       addPlaceholder: 'चैनल का लिंक, @handle या नाम',
       addButton: 'चैनल जोड़ें',
       adding: 'जोड़ रहे हैं…',
       limitReached: 'आप अधिकतम {0} चैनल जोड़ सकते हैं।',
-      noChannels: 'कोई YouTube चैनल जोड़ें और कल के उसके सभी वीडियो का लिखित सार पाएँ।',
       removeAria: '{0} हटाएँ',
       dayLabel: 'कल ({0}) — रात 12 से रात 12 तक के सभी वीडियो',
       loading: 'कल के वीडियो ढूँढे जा रहे हैं…',
@@ -4066,86 +3915,84 @@ export const translations: Record<Locale, TranslationShape> = {
 
   hinglish: {
     landing: {
-      getStarted: 'Shuru Karo',
+      getStarted: 'Get Started',
       dashboard: 'Dashboard',
       demo: 'Demo',
-      tagline: 'Ek learning system jo aapke dimaag ke hisaab se dhalta hai — ulta nahi.',
-      heroWords: ['Seekho', 'Jaise', 'Tum', 'Sochte Ho'],
     },
     demo: {
-      title: 'Ye Kaise Kaam Karta Hai',
-      subtitle: 'Learning OS jo bhi karta hai, ek hi jagah',
-      startCta: 'Shuru Karo →',
+      title: 'How It Works',
+      subtitle: 'Everything Learning OS does, in one walkthrough',
+      startCta: 'Start →',
       dashboardCta: 'Dashboard →',
       steps: [
         {
           icon: '',
-          title: '1. Batao tum kaun ho',
+          title: '1. Tell us who you are',
           description:
-            'Ek chhota onboarding tumhara role, goal, pasandida bhasha aur naam poochta hai.',
+            'A short onboarding captures your role, goal, preferred language, and your name.',
         },
         {
           icon: '',
-          title: '2. Apne hisaab se roadmap pao',
+          title: '2. Get a personalized roadmap',
           description:
-            'Generic course list ke bajaye, tumhe apne goal ke hisaab se bana topic sequence milta hai — ek "WHY layer" ke saath jo batata hai har topic kyun zaroori hai, aur JEE ya board jaisi exam prep ke liye exam-weightage badges bhi.',
+            'Instead of a generic course list, you get a topic sequence built around your goal — with a "WHY layer" explaining why each topic matters, and exam-weightage badges when you\'re prepping for something specific like JEE or board exams.',
         },
         {
           icon: '',
           title: '3. Video Intel',
           description:
-            'Har topic ke curated videos mein se pick karo ya apna video lock karo. Deep Notes transcript ko section-by-section breakdown mein badal deta hai taaki dobara dekhne ki zaroorat na pade.',
+            'Pick from curated videos per topic or lock in your own. Deep Notes analyzes the transcript into a structured, section-by-section breakdown so you don\'t have to re-watch to remember what mattered.',
         },
         {
           icon: '',
           title: '4. Notes',
           description:
-            'Tumne jo asal mein dekha usse bane auto-generated notes — insaan jaisi likhavat, AI bullet points ki deewar nahi.',
+            'Auto-generated notes from what you actually watched — human-style writing, not a wall of AI bullet points.',
         },
         {
           icon: '',
           title: '5. Revision Engine',
           description:
-            'Ek proven schedule pe spaced repetition (Day 1, 3, 5, 7, 15) taaki jo seekha wo asal mein yaad rahe, ek hafte mein bhoole nahi.',
+            'Spaced repetition on a proven schedule (Day 1, 3, 5, 7, 15) so what you learn actually sticks instead of fading in a week.',
         },
         {
           icon: '',
           title: '6. AI Mentor',
           description:
-            'Kahin atak gaye? Ek mentor se baat karo jo respect aur patience ke saath samjhata hai aur tumhare baat karne ke tarike ke hisaab se dhal jata hai.',
+            'Stuck on something? Chat with a mentor that explains in a respectful, patient tone and adapts to how you talk.',
         },
         {
           icon: '',
           title: '7. Research',
           description:
-            'Jab roadmap kaafi na lage, toh kisi bhi topic mein AI-assisted deep-dive research karo.',
+            'Go deeper on any topic with an AI-assisted research and deep-dive tool when the roadmap isn\'t enough.',
         },
         {
           icon: '',
           title: '8. Progress',
           description:
-            'Tumhari asal activity se real numbers — completion %, streak, watch time, retention, aur ek mastery heatmap jo bilkul dikhata hai tum kahan weak ho.',
+            'Real numbers from your real activity — completion %, streak, watch time, retention, and a mastery heatmap that shows exactly where you\'re weak.',
         },
         {
           icon: '',
           title: '9. Test',
           description:
-            'Timer aur question palette ke saath NTA/JEE-style exam mode. Haath se test banao, questions bulk-paste karo, ya apni textbook ke photo/PDF se import karo — AI sirf photo/PDF padhne ke liye use hota hai.',
+            'NTA/JEE-style exam mode with a timer and question palette. Build tests by hand, bulk-paste questions, or import from photos/PDFs of your textbook — AI is used only to read the photos/PDFs.',
         },
         {
           icon: '',
           title: '10. Dictionary',
           description:
-            'Pronunciation ke saath instant word lookup, app ke andar hi — matlab dekhne ke liye kahin aur jaane ki zaroorat nahi.',
+            'Instant word lookup with pronunciation, built right into the app so you never have to leave to check a meaning.',
         },
       ],
     },
     onboarding: {
       stepTitles: [
-        { title: 'Tum kaun ho?', subtitle: 'Ek chuno' },
-        { title: 'Tumhara goal?', subtitle: 'Ek chuno' },
-        { title: 'Language', subtitle: 'Ek chuno' },
-        { title: 'Tumhara naam', subtitle: 'Type karo' },
+        { title: 'Who are you?', subtitle: 'Pick one' },
+        { title: 'Your goal?', subtitle: 'Pick one' },
+        { title: 'Language', subtitle: 'Pick one' },
+        { title: 'Your name', subtitle: 'Type it' },
       ],
       roles: {
         student: 'Student',
@@ -4156,24 +4003,24 @@ export const translations: Record<Locale, TranslationShape> = {
         creator: 'Creator',
       },
       goals: {
-        job: 'Job Paana',
-        skill: 'Skill Seekhna',
+        job: 'Get a Job',
+        skill: 'Learn a Skill',
         research: 'Research',
-        startup: 'Startup Banana',
+        startup: 'Build a Startup',
         curiosity: 'Curiosity',
         mastery: 'Mastery',
-        teaching: 'Padhana',
+        teaching: 'Teaching',
       },
       languages: {
         hindi: 'Hindi',
         english: 'English',
         hinglish: 'Hinglish',
-        any: 'Koi Preference Nahi',
+        any: 'No Preference',
       },
-      namePlaceholder: 'Naam likho',
-      back: '← Peeche',
-      continue: 'Aage Badho →',
-      start: 'Shuru Karo →',
+      namePlaceholder: 'Type your name',
+      back: '← Back',
+      continue: 'Continue →',
+      start: 'Start →',
       stepOf: 'Step {0} of {1}',
     },
     dashboard: {
@@ -4200,59 +4047,57 @@ export const translations: Record<Locale, TranslationShape> = {
         dashboardIntro: [
           {
             title: 'Roadmap',
-            content: 'Yahan aapke topics order me hain — foundation-first, isi order me follow karna best rahega.',
+            content: 'Your topics are ordered here — foundation-first. Following this order works best.',
           },
           {
             title: 'Revision',
-            content: 'Jo topics due hain revise karne ke liye, wo yahan dikhte hain.',
+            content: 'Topics that are due for revision show up here.',
           },
           {
             title: 'Progress',
-            content: 'Apni streak aur overall progress yahan track kar sakte ho.',
+            content: 'Track your streak and overall progress here.',
           },
           {
             title: 'Settings',
-            content: 'Yahan se apna profile aur preferences badal sakte ho.',
+            content: 'Change your profile and preferences from here.',
           },
         ],
         videoPickerIntro: [
           {
-            title: 'Ye 3 videos — same topic hai',
+            title: 'These 3 videos — same topic',
             content:
-              'Teenon video ek hi concept sikhate hain, bas alag teaching style me (pace, examples, structure). Sirf ek chunkar dekhna hai jo aapko sabse suit kare — teeno dekhne ki zaroorat nahi.',
+              'All three videos teach the same concept, just in a different teaching style (pace, examples, structure). Pick whichever one suits you best — you don\u2019t need to watch all three.',
           },
           {
-            title: 'Alag style, wahi concept',
-            content: 'Ye doosra option hai — agar pehla wala suit na kare, to isse try kar sakte ho. Same cheez, bas presentation different.',
+            title: 'Different style, same concept',
+            content: 'This is the second option — try it if the first one didn\u2019t suit you. Same content, different presentation.',
           },
         ],
       },
       checklist: {
-        heading: 'Shuru karo',
-        subheading: 'Ye 3 steps follow karo — is order me best result milega',
+        heading: 'Get Started',
         steps: [
           {
-            title: 'Apna learning style set karo',
-            subtitle: 'Short AI interview — better video matches milenge',
+            title: 'Set your learning style',
+            subtitle: 'A short AI interview — you\u2019ll get better video matches',
             cta: 'Start',
           },
           {
-            title: 'Apna roadmap banao',
-            subtitle: 'Topics ka sahi order — kya pehle seekhna hai',
+            title: 'Build your roadmap',
+            subtitle: 'The right order for topics — what to learn first',
             cta: 'Generate',
           },
           {
-            title: 'Pehla video dekho',
-            subtitle: 'Roadmap ke pehle topic se shuru karo',
+            title: 'Watch your first video',
+            subtitle: 'Start with the first topic on your roadmap',
             cta: 'Watch',
           },
         ],
       },
       home: {
         revisionBanner: {
-          overdueTitle: '{0} topics ka revision baaki hai — {1} overdue!',
-          dueTitle: 'Aaj {0} topics revise karne hain',
-          subtitle: 'Bhooliye mat — abhi kar lijiye',
+          dueTitle: '{0} topics to revise today',
+          subtitle: "Don't forget — do it now",
         },
         learnerFallback: 'Learner',
         statsCards: {
@@ -4269,17 +4114,9 @@ export const translations: Record<Locale, TranslationShape> = {
           keepGoing: 'Keep going',
           startToday: 'Start today',
         },
-        suggestion: { label: 'Suggestion', customCta: 'Custom', watchCta: 'Watch' },
+        suggestion: { label: 'Suggestion',watchCta: 'Watch' },
         learningStyleCard: {
-          titleReady: 'Learning Style',
-          titleNotReady: 'Find Your Style',
-          subtitleReady: 'Profile ready — full report Settings me hai',
-          subtitleNotReady: 'Short quiz for better matches',
-          detailReady:
-            '8 learning dimensions set — pace, depth, structure aur baaki. Settings → "Learning Profile Report" me poora breakdown dekho.',
-          retakeCta: 'Retake Blueprint Interview',
           startCta: 'Start Blueprint Interview',
-          analyzeVideosCta: "Analyze Videos I've Watched",
         },
       },
     },
@@ -4289,19 +4126,19 @@ export const translations: Record<Locale, TranslationShape> = {
       nameLabel: 'Name',
       roleLabel: 'Role',
       topicLabel: 'Subject / Topic',
-      topicPlaceholder: 'Aap kya seekhna chahte ho?',
+      topicPlaceholder: 'What do you want to learn?',
       languageLabel: 'Language',
       roadmapSection: {
         label: 'Roadmap',
-        hint: 'Roadmap sirf ek baar banta hai. Agar topics bahut broad lag rahe hain ya learning style change kiya hai, dobara generate karo.',
+        hint: "The roadmap is generated once. If topics feel too broad or you've changed your learning style, regenerate it.",
         regenerateCta: 'Regenerate Roadmap',
         regeneratingCta: 'Regenerating...',
-        successMsg: 'Naya roadmap ban gaya.',
-        errorMsg: 'Kuch gadbad ho gayi, dobara try karo.',
+        successMsg: 'New roadmap generated.',
+        errorMsg: 'Something went wrong, try again.',
       },
       learningProfileSection: {
         label: 'Learning Profile Report',
-        hint: 'Yeh sirf request karne par dikhta hai — home page pe sirf ek short summary hoti hai.',
+        hint: 'This only shows when requested — the home page just has a short summary.',
         viewCta: 'View Full Report',
         hideCta: 'Hide Report',
         dims: {
@@ -4316,7 +4153,6 @@ export const translations: Record<Locale, TranslationShape> = {
         },
       },
       saveCta: 'Save',
-      deadlineNone: 'None',
       accountSection: {
         label: 'Account',
         signedInAs: 'Signed in as {0}',
@@ -4330,8 +4166,8 @@ export const translations: Record<Locale, TranslationShape> = {
       hoursLabel: 'Hours / week',
       deadlineLabel: 'Deadline',
       quickLabel: 'Quick:',
-      loadingCta: 'Dhundh raha hoon...',
-      noProfileHint: 'Pehle quiz complete karo for better matches',
+      loadingCta: 'Finding videos...',
+      noProfileHint: 'Complete the quiz first for better matches',
       generateCta: 'Generate',
       generatingCta: 'Generating...',
     },
@@ -4340,141 +4176,141 @@ export const translations: Record<Locale, TranslationShape> = {
       quickCheckBadge: 'Quick check',
       lastOneBadge: 'Last one',
       hintText: 'Answer honestly — this shapes which videos we pick for you.',
-      honestNote: 'Koi bhi answer galat nahi hai — bas honest raho.',
+      honestNote: 'No answer is wrong — just be honest.',
       questions: [
         {
           id: 'q1_pace',
-          prompt: 'Ek hi ghante mein ek naya topic seekhna hai exam ke liye. Kaunsa video choose karoge?',
+          prompt: 'You need to learn a new topic in one hour for an exam. Which video would you pick?',
           options: [
-            { key: 'A', text: 'Medium-length video jo thoda context deta hai, phir core points' },
-            { key: 'B', text: 'Detailed 45-min video — sab kuch samjhata hai, lekin poora dekhne ka time na mile' },
-            { key: 'C', text: 'Fast 15-min video — seedha core points, doubt aaya toh clarity nahi milegi' },
-            { key: 'D', text: 'Video ke bajaye ek chhota written summary padhna, jaldi khatam' },
+            { key: 'A', text: 'A medium-length video that gives some context, then the core points' },
+            { key: 'B', text: "A detailed 45-min video — explains everything, but you might not get time to finish it" },
+            { key: 'C', text: "A fast 15-min video — straight to the core points, but no clarity if a doubt comes up" },
+            { key: 'D', text: 'A short written summary instead of a video — quick to finish' },
           ],
         },
         {
           id: 'q2_theory_practical',
-          prompt: 'Naya concept seekhne ke liye kaunsa teacher choose karoge?',
+          prompt: 'Which teacher would you pick to learn a new concept?',
           options: [
-            { key: 'A', text: 'Thoda theory, phir seedha ek example — dono ka mix' },
-            { key: 'B', text: 'Seedha formula/method deta hai — turant kaam shuru, "kyun" khud figure out karna hoga' },
-            { key: 'C', text: 'Pehle poora "kyun" explain karta hai — confidence milega, shuru hone mein der lagegi' },
-            { key: 'D', text: 'Sirf practice problems deta hai, koi explanation nahi — trial and error se seekho' },
+            { key: 'A', text: 'A bit of theory, then straight into an example — a mix of both' },
+            { key: 'B', text: 'Gives you the formula/method directly — you start working right away, figure out the "why" yourself' },
+            { key: 'C', text: 'Explains the full "why" first — you\u2019ll feel confident, but it\u2019ll take longer to start' },
+            { key: 'D', text: 'Only gives practice problems, no explanation — learn by trial and error' },
           ],
         },
         {
           id: 'q3_structure',
-          prompt: 'Group study ke liye content choose karna hai.',
+          prompt: 'You need to pick content for a group study session.',
           options: [
-            { key: 'A', text: 'Fixed-order playlist — sabko same sequence follow karna hoga, koi flexibility nahi' },
-            { key: 'B', text: 'Ek loose roadmap hai, topics ka order thoda flexible' },
-            { key: 'C', text: 'Sirf ek playlist — jo interesting lage wahi pehle dekho, koi fixed order nahi' },
-            { key: 'D', text: 'Kuch bhi organized nahi hai — jahan curiosity le jaaye' },
+            { key: 'A', text: 'A fixed-order playlist — everyone follows the same sequence, no flexibility' },
+            { key: 'B', text: 'A loose roadmap — the topic order is somewhat flexible' },
+            { key: 'C', text: 'Just a playlist — watch whatever looks interesting first, no fixed order' },
+            { key: 'D', text: 'Nothing organized at all — wherever curiosity takes you' },
           ],
         },
         {
           id: 'q4_language',
-          prompt: 'Do teachers available hain same topic ke liye.',
+          prompt: 'Two teachers are available for the same topic.',
           options: [
-            { key: 'A', text: 'Bilkul simple everyday language — koi technical term nahi' },
-            { key: 'B', text: 'Technical/precise language — exact hai, extra effort lagta hai samajhne mein' },
-            { key: 'C', text: 'Simple language, lekin kabhi-kabhi ek technical term aata hai (explain karke)' },
-            { key: 'D', text: 'Jargon-heavy, professional/industry language, kam explanation ke saath' },
+            { key: 'A', text: 'Completely simple, everyday language — no technical terms' },
+            { key: 'B', text: 'Technical/precise language — exact, but takes extra effort to follow' },
+            { key: 'C', text: 'Simple language, but occasionally a technical term comes up (explained)' },
+            { key: 'D', text: 'Jargon-heavy, professional/industry language, with less explanation' },
           ],
         },
         {
           id: 'q5_repetition',
-          prompt: 'Exam se pehle revision strategy choose karni hai.',
+          prompt: 'Choose a revision strategy before an exam.',
           options: [
-            { key: 'A', text: 'Ek baar dekha hua topic dobara nahi chhuna, jab tak koi specific doubt na ho' },
-            { key: 'B', text: 'Kam naye topics, jo dekha hai usse 2-3 baar revise karo pakka karne ke liye' },
-            { key: 'C', text: 'Naye topics zyada cover karo — repeat mat karo jo ek baar dekh liya' },
-            { key: 'D', text: 'Har topic ko kai baar dohrana, chahe naye topics chhoot jaayein' },
+            { key: 'A', text: "Never touch a topic again once you've seen it, unless there's a specific doubt" },
+            { key: 'B', text: "Fewer new topics — revise what you've seen 2-3 times to lock it in" },
+            { key: 'C', text: "Cover more new topics — don't repeat what you've already seen once" },
+            { key: 'D', text: 'Revise every topic many times, even if it means missing new topics' },
           ],
         },
         {
           id: 'q6_depth',
-          prompt: 'Concept samajh aa gaya "kya" karna hai. Teacher pooch raha hai — aage badhein ya "kyun" wale part mein jaayein?',
+          prompt: 'You\u2019ve understood "what" to do for a concept. The teacher asks — move on, or go into the "why" part first?',
           options: [
-            { key: 'A', text: 'Thoda "kyun" dekh lo, phir aage badho' },
-            { key: 'B', text: 'Aage badho — kaam ho raha hai, "kyun" baad mein dekh lenge' },
-            { key: 'C', text: 'Jab tak root cause samajh na aaye, aage badhna hi nahi chahta/chahti' },
-            { key: 'D', text: '"Kyun" mein interest nahi, bas result chahiye jaldi' },
+            { key: 'A', text: 'See a bit of the "why", then move on' },
+            { key: 'B', text: 'Move on — it\u2019s working, look at "why" later' },
+            { key: 'C', text: "Don't want to move on until the root cause is understood" },
+            { key: 'D', text: 'Not interested in "why", just want the result quickly' },
           ],
         },
         {
           id: 'q7_storytelling',
-          prompt: 'Ek concept do tarike se explain ho sakta hai.',
+          prompt: 'A concept can be explained in two ways.',
           options: [
-            { key: 'A', text: 'Ek kahani/case-study ke through — concept dheere-dheere reveal hota hai' },
-            { key: 'B', text: 'Chhota real-life example ke saath, seedha point pe' },
-            { key: 'C', text: 'Ek analogy/story ke saath, jisme emotional connect bhi ho' },
-            { key: 'D', text: 'Seedha definition aur formula — direct, koi extra baatein nahi' },
+            { key: 'A', text: 'Through a story/case-study — the concept reveals itself gradually' },
+            { key: 'B', text: 'With a short real-life example, straight to the point' },
+            { key: 'C', text: 'With an analogy/story that also has an emotional connection' },
+            { key: 'D', text: 'Straight to the definition and formula — direct, no extra talk' },
           ],
         },
         {
           id: 'q8_prior_knowledge',
-          prompt: 'Bilkul naya subject start kar rahe ho jiske baare mein kuch nahi pata.',
+          prompt: 'You\u2019re starting a completely new subject you know nothing about.',
           options: [
-            { key: 'A', text: 'Thodi basic background pehle chahiye hoti hai — poori zero se nahi' },
-            { key: 'B', text: 'Generally kuch na kuch related pehle se pata hota hai jisse connect kar leta/leti hoon' },
-            { key: 'C', text: 'Zero se start karna comfortable lagta hai — koi jaldi nahi' },
-            { key: 'D', text: 'Zyadatar naye subjects mein bhi kuch overlap mil hi jaata hai purane knowledge se' },
+            { key: 'A', text: 'I need a bit of basic background first — not completely from zero' },
+            { key: 'B', text: 'I usually already know something related that I can connect it to' },
+            { key: 'C', text: 'Starting from zero feels comfortable — no rush' },
+            { key: 'D', text: 'There\u2019s usually some overlap with prior knowledge, even in new subjects' },
           ],
         },
         {
           id: 'q9_pace_check',
-          prompt: '2 online courses milte hain same topic ke — dono se same result milega.',
+          prompt: 'Two online courses are available for the same topic — both give the same result.',
           options: [
-            { key: 'A', text: 'Course B — 2 mahine ka, thorough — thorough hona zyada important hai' },
-            { key: 'B', text: 'Course A — 2 hafte ka, fast — jaldi khatam karna hai' },
-            { key: 'C', text: 'Beech ka koi option chahiye — na bahut fast, na bahut slow' },
-            { key: 'D', text: 'Koi bhi chalega, jab tak content achha ho' },
+            { key: 'A', text: 'Course B — 2 months, thorough — being thorough matters more' },
+            { key: 'B', text: 'Course A — 2 weeks, fast — need to finish it quickly' },
+            { key: 'C', text: 'Want something in between — not too fast, not too slow' },
+            { key: 'D', text: 'Either works, as long as the content is good' },
           ],
         },
         {
           id: 'q10_repetition_check',
-          prompt: 'Quiz mein galat answer aaya kisi concept pe jo "samajh mein aa gaya" laga tha.',
+          prompt: 'You got a quiz question wrong on a concept you thought you had "understood".',
           options: [
-            { key: 'A', text: 'Ruk ke wapas se poora concept dekhna padega' },
-            { key: 'B', text: 'Bas ek galti thi, aage badhta/badhti hoon' },
-            { key: 'C', text: 'Sirf wahi specific part dobara dekh lunga/lungi, poora nahi' },
-            { key: 'D', text: 'Kisi se puchh lunga/lungi, khud dobara nahi dekhunga/dekhungi' },
+            { key: 'A', text: 'Need to stop and go through the whole concept again' },
+            { key: 'B', text: 'It was just one mistake, moving on' },
+            { key: 'C', text: 'Will only revisit that specific part, not the whole thing' },
+            { key: 'D', text: "Will ask someone, won't go back and review it myself" },
           ],
         },
         {
           id: 'q11_language_check',
-          prompt: 'Article padhte waqt ek naya technical term aata hai jiska matlab context se guess ho sakta hai.',
+          prompt: 'While reading an article, a new technical term comes up whose meaning can be guessed from context.',
           options: [
-            { key: 'A', text: 'Thoda soch ke guess karta/karti hoon, phir confirm karne ki koshish karta/karti hoon' },
-            { key: 'B', text: 'Guess karke aage badh jaata/jaati hoon — flow important hai' },
-            { key: 'C', text: 'Ruk ke exact meaning dhoondta/dhoondti hoon pehle' },
-            { key: 'D', text: 'Us article ko chhod deta/deti hoon, koi aur source dhoondta/dhoondti hoon' },
+            { key: 'A', text: 'Think a bit and guess, then try to confirm it' },
+            { key: 'B', text: 'Guess and move on — flow matters' },
+            { key: 'C', text: 'Stop and look up the exact meaning first' },
+            { key: 'D', text: 'Skip that article, look for another source' },
           ],
         },
       ],
       honestyQuestion: {
-        prompt: 'Is quiz ko bharte waqt kya socha: "kaunsa answer mujhe zyada serious/advanced learner dikhayega"?',
+        prompt: 'While filling out this quiz, did you think about "which answer will make me look like a more serious/advanced learner"?',
         options: [
-          { value: 'A', label: 'Nahi, jo actually feel hua wahi choose kiya' },
-          { value: 'B', label: 'Thoda socha, lekin zyada tar honest raha' },
-          { value: 'C', label: 'Haan, thoda dhyaan mein tha' },
-          { value: 'D', label: 'Answer nahi dena chahta/chahti' },
+          { value: 'A', label: 'No, I chose whatever I actually felt' },
+          { value: 'B', label: 'Thought about it a little, but was mostly honest' },
+          { value: 'C', label: 'Yes, it was somewhat on my mind' },
+          { value: 'D', label: "Don't want to answer" },
         ],
       },
     },
     blueprintInterview: {
       headerTitle: 'AI Blueprint Interview',
-      progress: { complete: 'Complete!', analyzing: 'Analyzing your answers...', questionOf: 'Sawaal {0} / {1}' },
-      backCta: '← Pichla sawaal',
-      analyzingText: 'Aapke jawabon ko deeply analyze kar rahe hain...',
+      progress: { complete: 'Complete!', analyzing: 'Analyzing your answers...', questionOf: 'Question {0} / {1}' },
+      backCta: '← Previous question',
+      analyzingText: 'Deeply analyzing your answers...',
       resultSection: {
         mindMapTitle: 'Your Mind Map',
         mindScoreLabel: 'Mind Score',
-        reportTitle: 'Aapka Learning Blueprint',
+        reportTitle: 'Your Learning Blueprint',
       },
-      errorRetryCta: 'Phir try karein',
-      genericError: 'Analysis fail ho gaya.',
+      errorRetryCta: 'Try again',
+      genericError: 'Analysis failed.',
       doneCta: 'Done',
       dimensionLabels: {
         pace: 'Pace',
@@ -4489,298 +4325,293 @@ export const translations: Record<Locale, TranslationShape> = {
       questions: [
         {
           id: 'q1',
-          text: 'Koi bilkul nayi skill sikhni hai — pehle aap naturally kya karte hain?',
+          text: 'You need to learn a completely new skill — what do you naturally do first?',
           options: [
-            { key: 'A', text: 'Best video ya resource dhundta/dhundti hoon — visual explanation se seedha samajh aata hai' },
-            { key: 'B', text: 'Seedha ek chota kaam try karta/karti hoon — karte karte cheezein clear hoti hain' },
-            { key: 'C', text: 'Poora structure samajhta/samajhti hoon pehle — systematically move karna better lagta hai' },
-            { key: 'D', text: 'Kisi experienced insaan se baat karta/karti hoon — real experience se jo seekha woh books mein nahi milta' },
+            { key: 'A', text: 'I look for the best video or resource — a visual explanation makes it click right away' },
+            { key: 'B', text: 'I dive straight into a small task — things become clear as I do it' },
+            { key: 'C', text: 'I understand the full structure first — moving systematically feels better' },
+            { key: 'D', text: "I talk to someone experienced — what you learn from real experience isn't in books" },
           ],
         },
         {
           id: 'q2',
-          text: 'Bahut mehnat ke baad bhi result expected nahi aaya — aap kya karte hain?',
+          text: "Despite a lot of effort, the result wasn't what you expected — what do you do?",
           options: [
-            { key: 'A', text: 'Deeply analyze karta/karti hoon — exact point dhundta/dhundti hoon jahan cheez miss hui' },
-            { key: 'B', text: 'Thoda space leta/leti hoon — clear mind se wapas aana zyada effective hota hai' },
-            { key: 'C', text: 'Immediately different approach try karta/karti hoon — momentum banana zaroori hai' },
-            { key: 'D', text: 'Trusted insaan se baat karta/karti hoon — outside perspective helpful hota hai' },
+            { key: 'A', text: 'I analyze deeply — I look for the exact point where something was missed' },
+            { key: 'B', text: 'I take a bit of space — coming back with a clear mind is more effective' },
+            { key: 'C', text: 'I immediately try a different approach — keeping momentum matters' },
+            { key: 'D', text: 'I talk to someone I trust — an outside perspective helps' },
           ],
         },
         {
           id: 'q3',
-          text: 'Koi topic padhte waqt ek aisi cheez mili jo seedha kaam nahi aayegi — aap kya karte hain?',
+          text: "While studying a topic, you come across something that won't be directly useful — what do you do?",
           options: [
-            { key: 'A', text: 'Ruk ke samajhta/samajhti hoon — adhoori samajh ke saath aage badhna suit nahi karta' },
-            { key: 'B', text: 'Note karta/karti hoon — relevant time pe wapas aaunga/aaungi' },
-            { key: 'C', text: 'Us cheez ko deeper explore karna shuru karta/karti hoon — curiosity mujhe le jaati hai' },
-            { key: 'D', text: 'Focus goal pe rakhta/rakhti hoon — jo seedha kaam aaye woh pehle' },
+            { key: 'A', text: "I stop and understand it — moving ahead with incomplete understanding doesn't suit me" },
+            { key: 'B', text: "I note it down — I'll come back to it when it's relevant" },
+            { key: 'C', text: 'I start exploring it more deeply — curiosity takes me there' },
+            { key: 'D', text: "I keep the focus on the goal — whatever's directly useful comes first" },
           ],
         },
         {
           id: 'q4',
-          text: 'Important decision lena ho aur information incomplete ho — aap?',
+          text: 'You need to make an important decision and the information is incomplete — you?',
           options: [
-            { key: 'A', text: 'Pehle aur data gather karta/karti hoon — informed decision better hota hai' },
-            { key: 'B', text: 'Past patterns dekhta/dekhti hoon — similar situations ne kya suggest kiya' },
-            { key: 'C', text: 'Best available information se decide karta/karti hoon — perfect timing kabhi nahi aata' },
-            { key: 'D', text: 'Kisi trusted insaan ka perspective leta/leti hoon — blind spots cover hote hain' },
+            { key: 'A', text: 'I gather more data first — an informed decision is better' },
+            { key: 'B', text: 'I look at past patterns — what similar situations suggested' },
+            { key: 'C', text: 'I decide with the best available information — the perfect moment never comes' },
+            { key: 'D', text: "I get a trusted person's perspective — it covers my blind spots" },
           ],
         },
         {
           id: 'q5',
-          text: 'Koi complex concept samajh nahi aa raha — kaunsa approach aapke liye kaam karta hai?',
+          text: "You can't understand a complex concept — which approach works for you?",
           options: [
-            { key: 'A', text: 'Real life se connect karta/karti hoon — "yeh bilkul aise hai jaise..." se cheezein click karti hain' },
-            { key: 'B', text: 'Visual flow bana leta/leti hoon — diagram mein dekha toh clear ho jaata hai' },
-            { key: 'C', text: 'Khud experiment karta/karti hoon — hands-on hone ke baad theory settle hoti hai' },
-            { key: 'D', text: 'Multiple baar padhta/padhti hoon — repetition se deep clarity aati hai' },
+            { key: 'A', text: 'I connect it to real life — "it\u2019s just like..." makes things click' },
+            { key: 'B', text: 'I make a visual flow — seeing it as a diagram makes it clear' },
+            { key: 'C', text: 'I experiment myself — the theory settles in after being hands-on' },
+            { key: 'D', text: 'I read it multiple times — repetition brings deep clarity' },
           ],
         },
         {
           id: 'q6',
-          text: '2 ghante ka deep topic padh rahe hain — 45 minute baad naturally kya hota hai?',
+          text: "You're studying a deep topic for 2 hours — what naturally happens after 45 minutes?",
           options: [
-            { key: 'A', text: 'Flow mein hoon — focused rehna mujhe aata hai, time pata nahi chalta' },
-            { key: 'B', text: 'Short mental break leta/leti hoon — recharge karke wapas aata/aati hoon, productivity better rehti hai' },
-            { key: 'C', text: 'Topic switch karta/karti hoon — variety se energy maintain rehti hai meri' },
-            { key: 'D', text: 'Kaafi progress kar chuka/chuki hoon — efficient pace mein kaam karta/karti hoon' },
+            { key: 'A', text: "I'm in the flow — staying focused comes naturally, I lose track of time" },
+            { key: 'B', text: 'I take a short mental break — I come back recharged, productivity stays better' },
+            { key: 'C', text: 'I switch topics — variety keeps my energy up' },
+            { key: 'D', text: "I've already made good progress — I work at an efficient pace" },
           ],
         },
         {
           id: 'q7',
-          text: 'Koi nayi cheez seekhne ke liye ideal format kaunsa hai aapke liye?',
+          text: "What's the ideal format for learning something new, for you?",
           options: [
-            { key: 'A', text: 'Focused short videos — concise, to the point, time ki respect' },
-            { key: 'B', text: 'Detailed comprehensive video — ek jagah poora picture milna better lagta hai' },
-            { key: 'C', text: 'Written content — apni pace pe padhna zyada effective hai mere liye' },
-            { key: 'D', text: 'Project-based learning — seedha banate hue sikhna natural lagta hai' },
+            { key: 'A', text: 'Focused short videos — concise, to the point, respects my time' },
+            { key: 'B', text: 'A detailed, comprehensive video — getting the full picture in one place feels better' },
+            { key: 'C', text: 'Written content — reading at my own pace is more effective for me' },
+            { key: 'D', text: 'Project-based learning — learning by building directly feels natural' },
           ],
         },
         {
           id: 'q8',
-          text: 'Koi teacher video mein technical jargon use kar raha hai bina explain kiye — aap kya karte hain?',
+          text: 'A teacher in a video uses technical jargon without explaining it — what do you do?',
           options: [
-            { key: 'A', text: 'Turant ruk ke word ka matlab search karta/karti hoon — bina samjhe aage badhna sahi nahi lagta' },
-            { key: 'B', text: 'Context se hi matlab nikal leta/leti hoon aur aage badhta/badhti rehta/rehti hoon — jargon se problem nahi hoti' },
-            { key: 'C', text: 'Simpler resource dhoondh leta/leti hoon jahan easy language mein samjhaya ho' },
-            { key: 'D', text: 'Un words ko note kar leta/leti hoon, baad mein ek saath sabko clarify karta/karti hoon' },
+            {
+              key: 'A',
+              text: "I immediately pause and look up the word's meaning — moving ahead without understanding doesn't feel right",
+            },
+            { key: 'B', text: "I figure out the meaning from context and keep going — jargon isn't a problem" },
+            { key: 'C', text: 'I find a simpler resource that explains it in easy language' },
+            { key: 'D', text: 'I note down those words and clarify all of them together later' },
           ],
         },
         {
           id: 'q9',
-          text: 'Kisi ne ek naya concept aapko real-life story ya analogy ke through samjhaya — aapko kaisa lagta hai?',
+          text: 'Someone explained a new concept to you through a real-life story or analogy — how does that feel?',
           options: [
-            { key: 'A', text: 'Bahut helpful — story se concept hamesha ke liye yaad reh jaata hai' },
-            { key: 'B', text: 'Thoda helpful hai, lekin main directly technical/clear definition prefer karta/karti hoon' },
-            { key: 'C', text: 'Depends — agar story genuinely relevant hai tabhi kaam aati hai, warna time waste lagta hai' },
-            { key: 'D', text: 'Story yaad reh jaati hai lekin actual concept nahi — isliye main aisi cheezein avoid karta/karti hoon' },
+            { key: 'A', text: 'Very helpful — the story makes the concept stick forever' },
+            { key: 'B', text: 'Somewhat helpful, but I prefer a direct technical/clear definition' },
+            { key: 'C', text: "Depends — it only helps if the story is genuinely relevant, otherwise it feels like a waste of time" },
+            { key: 'D', text: 'The story stays in memory but not the actual concept — so I avoid these' },
           ],
         },
         {
           id: 'q10',
-          text: 'Ek mushkil concept seekhne ke ek hafte baad, aap usse naturally kitni baar revise karte hain?',
+          text: 'A week after learning a difficult concept, how often do you naturally revise it?',
           options: [
-            { key: 'A', text: 'Ek baar acche se samajh liya toh dobara zaroorat nahi padti' },
-            { key: 'B', text: '2-3 baar zaroor revise karta/karti hoon, tabhi confidence aata hai' },
-            { key: 'C', text: 'Sirf jab actually use karna ho tab revise karta/karti hoon, warna nahi' },
-            { key: 'D', text: 'Notes bana leta/leti hoon aur beech-beech mein glance maarta/maarti rehta/rehti hoon' },
+            { key: 'A', text: "Once I've understood it well, I don't need to revisit it" },
+            { key: 'B', text: 'I definitely revise 2-3 times, only then confidence comes' },
+            { key: 'C', text: 'I only revise when I actually need to use it, otherwise not' },
+            { key: 'D', text: 'I make notes and glance at them from time to time' },
           ],
         },
         {
           id: 'q11',
-          text: 'Naya topic start karte waqt, agar wo kisi purani cheez se related hai jo aap already jaante hain — aap kya karte hain?',
+          text: "When starting a new topic, if it's related to something you already know — what do you do?",
           options: [
-            { key: 'A', text: 'Turant connect karta/karti hoon — "yeh toh us jaisa hi hai" — naya seekhna aasaan ho jaata hai' },
-            { key: 'B', text: 'Purani knowledge ko side rakh ke bilkul fresh start karta/karti hoon, confusion se bachne ke liye' },
-            { key: 'C', text: 'Thoda connect karta/karti hoon lekin zyada dependent nahi hota — case by case' },
-            { key: 'D', text: 'Mujhe purana concept pehle revise karna padta hai, warna naya samajh nahi aata' },
+            { key: 'A', text: 'I connect it right away — "this is just like that" — makes the new thing easier to learn' },
+            { key: 'B', text: 'I set aside the old knowledge and start completely fresh, to avoid confusion' },
+            { key: 'C', text: "I connect a little but don't depend on it too much — case by case" },
+            { key: 'D', text: "I need to revise the old concept first, otherwise the new one doesn't make sense" },
           ],
         },
       ],
     },
     blueprintVerdicts: {
       pace: {
-        high: 'Aap fast-paced learner hain — lambi cheezein skim karke seedha essence pakadte hain.',
-        mid: 'Aapka pace balanced hai — na bahut slow, na bahut fast.',
-        low: 'Aapko thorough, slow-paced content chahiye — jaldi mein cheezein miss ho jaati hain.',
+        high: "You're a fast-paced learner — you skim long content and grasp the essence quickly.",
+        mid: 'Your pace is balanced — not too slow, not too fast.',
+        low: 'You need thorough, slow-paced content — things get missed when rushed.',
       },
       theoryVsPractical: {
-        high: 'Aap hands-on seekhte hain — pehle karke dekhna, phir samajhna aapka style hai.',
-        mid: 'Theory aur practical dono ka mix aapke liye kaam karta hai.',
-        low: 'Aapko pehle solid theory chahiye, uske baad hi practical mein confidence aata hai.',
+        high: 'You learn hands-on — doing first, then understanding, is your style.',
+        mid: 'A mix of theory and practical works for you.',
+        low: 'You need solid theory first — confidence in practice comes only after that.',
       },
       structureNeed: {
-        high: 'Aapko clear, step-by-step structure chahiye — flexible/random content confuse karta hai.',
-        mid: 'Thoda structure helpful hai, lekin poori rigidity zaroori nahi.',
-        low: 'Aap flexible learner hain — structure ki zyada zaroorat nahi padti.',
+        high: 'You need clear, step-by-step structure — flexible/random content confuses you.',
+        mid: "A bit of structure helps, but full rigidity isn't necessary.",
+        low: "You're a flexible learner — you don't need much structure.",
       },
       depth: {
-        high: 'Aapko root-cause tak jaana pasand hai — surface-level explanation satisfy nahi karta.',
-        mid: 'Aap zaroorat ke hisaab se depth mein jaate hain, hamesha nahi.',
-        low: 'Surface-level understanding aapke liye kaafi hai — deep-diving se pace slow hoti hai.',
+        high: "You like getting to the root cause — surface-level explanations don't satisfy you.",
+        mid: 'You go into depth when needed, not always.',
+        low: 'Surface-level understanding is enough for you — deep-diving slows your pace.',
       },
       languageComplexity: {
-        high: 'Technical jargon se aapko problem nahi — comfortable hain complex vocabulary ke saath.',
-        mid: 'Kuch jargon chalta hai, lekin bahut technical language confuse kar sakti hai.',
-        low: 'Aapko simple, everyday language mein samjhaya jaana chahiye — jargon se dooriyan.',
+        high: "Technical jargon isn't a problem for you — you're comfortable with complex vocabulary.",
+        mid: 'Some jargon is fine, but too much technical language can confuse you.',
+        low: 'You need things explained in simple, everyday language — you keep your distance from jargon.',
       },
       storytelling: {
-        high: 'Real-life stories aur analogies se concepts aapke mind mein permanently baith jaate hain.',
-        mid: 'Stories help karti hain, lekin zaroori nahi har jagah.',
-        low: 'Aapko direct, to-the-point explanation pasand hai — stories se distract ho sakte hain.',
+        high: 'Real-life stories and analogies make concepts stick permanently in your mind.',
+        mid: "Stories help, but aren't necessary everywhere.",
+        low: 'You prefer direct, to-the-point explanations — stories can distract you.',
       },
       repetitionNeed: {
-        high: 'Aapko multiple revisions chahiye deep clarity ke liye — ek baar padhna kaafi nahi.',
-        mid: 'Thoda revision helpful hota hai, lekin zyada zaroorat nahi.',
-        low: 'Ek baar samajh liya to dobara revise karne ki zaroorat kam hi padti hai.',
+        high: "You need multiple revisions for deep clarity — reading once isn't enough.",
+        mid: "A bit of revision helps, but you don't need much.",
+        low: 'Once you understand something, you rarely need to revise it again.',
       },
       priorKnowledgeComfort: {
-        high: 'Naye topics ko purani knowledge se connect karke aap jaldi seekhte hain.',
-        mid: 'Kabhi kabhi prior knowledge se connect karte hain, hamesha nahi.',
-        low: 'Aapko fresh start pasand hai — purani knowledge se connect karna zaroori nahi lagta.',
+        high: 'You learn quickly by connecting new topics to what you already know.',
+        mid: 'You sometimes connect to prior knowledge, not always.',
+        low: "You prefer a fresh start — connecting to prior knowledge doesn't feel necessary to you.",
       },
     },
     authErrors: {
-      sessionExpired: 'Session mil nahi rahi, dobara sign in karo.',
-      emailAlreadyInUse: 'Ye email pehle se registered hai — sign in karo.',
-      weakPassword: 'Password kam se kam 6 characters ka hona chahiye.',
-      invalidEmail: 'Email sahi format me nahi hai.',
-      wrongPassword: 'Galat password.',
-      userNotFound: 'Ye email registered nahi hai.',
-      operationNotAllowed: 'Email/Password sign-in Firebase Console me enable nahi hai.',
-      unauthorizedDomain: 'Ye website domain Firebase Console me authorized nahi hai.',
-      popupBlocked: 'Browser ne popup block kar diya — popup allow karo aur dobara try karo.',
-      popupClosedByUser: 'Google popup band ho gaya sign-in complete hone se pehle.',
-      genericAuthError: 'Kuch gadbad ho gayi, dobara try karo.',
+      sessionExpired: "Couldn't find your session, please sign in again.",
+      emailAlreadyInUse: 'This email is already registered — please sign in.',
+      weakPassword: 'Password must be at least 6 characters.',
+      invalidEmail: "That email isn't in a valid format.",
+      wrongPassword: 'Incorrect password.',
+      userNotFound: "This email isn't registered.",
+      operationNotAllowed: "Email/Password sign-in isn't enabled in the Firebase Console.",
+      unauthorizedDomain: "This website domain isn't authorized in the Firebase Console.",
+      popupBlocked: 'Your browser blocked the popup — allow popups and try again.',
+      popupClosedByUser: 'The Google popup was closed before sign-in completed.',
+      genericAuthError: 'Something went wrong, please try again.',
     },
     authScreen: {
-      signOutBtn: 'Sign out ({0})',
-      subtitleCreate: 'Naya account banao',
-      subtitleSignin: 'Apne account se sign in karo',
-      namePlaceholder: 'Naam',
+      subtitleSignin: 'Sign in to your account',
+      namePlaceholder: 'Name',
       emailPlaceholder: 'Email',
       passwordPlaceholder: 'Password',
       createAccountCta: 'Create Account',
       signInCta: 'Sign In',
       orDivider: 'OR',
       googleCta: 'Continue with Google',
-      switchToSignin: 'Pehle se account hai? Sign in karo',
-      switchToCreate: 'Naya user ho? Account banao',
-      validationEmailPassword: 'Sahi email aur kam se kam 6-character password daalo.',
-      validationName: 'Apna naam daalo.',
+      switchToSignin: 'Already have an account? Sign in',
+      switchToCreate: 'New user? Create an account',
+      validationEmailPassword: 'Enter a valid email and a password of at least 6 characters.',
+      validationName: 'Enter your name.',
     },
     authPrompt: {
       signInButton: 'Sign in',
-      guestTitle: 'Apna free account banao',
-      featureTitle: '{0} use karne ke liye sign in karo',
-      subtitle: 'Bas kuch second lagte hain. Guest ke roop mein jo bhi kiya, sab safe rahega.',
-      notNow: 'Abhi nahi',
-      lockedTitle: 'Aage badhne ke liye sign in karo',
-      lockedBody: '{0} ke liye free account chahiye. Tumhara Mind Blueprint, video search aur guest ke roop mein kiya hua sab kuch safe rahega.',
-      lockedCta: 'Sign in karo ya account banao',
-      roadmapPending: 'Sign in karte hi tumhara roadmap ban jayega.',
-      guestBadge: 'Guest',
-      guestAccountNote: 'Tum Learning OS guest ke roop mein use kar rahe ho. Roadmap, notes, tests, mentor aur baaki sab kholne ke liye sign in karo.',
+      guestTitle: 'Create your free account',
+      featureTitle: 'Sign in to use {0}',
+      subtitle: 'It takes a few seconds. Everything you did as a guest is kept.',
+      notNow: 'Not now',
+      lockedTitle: 'Sign in to continue',
+      lockedBody: '{0} needs a free account. Your Mind Blueprint, video searches and everything else you did as a guest will be kept.',
+      lockedCta: 'Sign in or create account',
+      guestAccountNote: "You're using Learning OS as a guest. Sign in to unlock roadmap, notes, tests, mentor and more.",
     },
     loadingScreen: {
-      loading: 'Load ho raha hai...',
-      slow: 'Is baar thoda zyada time lag raha hai. Apna internet connection check kar lijiye.',
-      retry: 'Phir se try karo',
+      loading: 'Loading...',
+      slow: 'This is taking longer than usual. Please check your internet connection.',
+      retry: 'Try again',
     },
     caChip: {
-      doneTitle: 'Aaj ke Current Affairs ho gaye — {0}/{1}',
-      pendingTitle: 'Aaj ke Current Affairs ready hain',
-      streak: '{0} din ki streak',
-      cta: 'Shuru karo',
+      doneTitle: "Today's Current Affairs done — {0}/{1}",
+      pendingTitle: "Today's Current Affairs is ready",
+      streak: '{0}-day streak',
+      cta: 'Start',
     },
     errorBoundary: {
-      title: 'Kuch galat ho gaya',
-      body: 'App mein ek error aa gaya. Reload try karo — agar problem rahe toh local data clear karke reload karo (progress/roadmap wapas nahi milega, isliye pehle sirf reload try karo).',
+      title: 'Something went wrong',
+      body: "The app ran into an error. Try reloading — if the problem persists, clear local data and reload (your progress/roadmap won't come back, so try just reloading first).",
       reloadCta: 'Reload',
-      clearDataCta: 'Local data clear karke reload karo',
-      clearWarn: 'Isse is device par saved sab kuch mit jayega: aapki notes ki list, daily-test ka question bank, revision progress aur settings. Sign-in account ka data cloud se wapas aa sakta hai, par sab kuch nahi. Pakka na ho toh pehle ek copy save kar lijiye.',
-      saveCopyCta: 'Mere data ki copy (file) save karo',
-      clearConfirmCta: 'Haan, mita kar reload karo',
+      clearDataCta: 'Clear local data and reload',
+      clearWarn: "This erases everything saved on this device: your notes list, daily-test question bank, revision progress and settings. Data from a signed-in account may come back from the cloud, but not everything. Save a copy first if you are unsure.",
+      saveCopyCta: 'Save a copy of my data (file)',
+      clearConfirmCta: 'Yes, erase and reload',
       cancelCta: 'Cancel',
     },
     deepDiveChat: {
       badge: 'Deep Dive · Optional',
-      questionOf: 'Sawaal {0} / {1}',
-      answerPlaceholder: 'Apna jawab yahan likho...',
+      questionOf: '{0} / {1}',
+      answerPlaceholder: 'Type your answer here...',
       submitCta: 'Submit',
       nextCta: 'Next',
-      processingText: 'Profile update ho raha hai...',
+      processingText: 'Updating your profile...',
       closeCta: 'Close',
       errors: {
-        noResponse: 'Response samajh nahi aaya, phir se try karo ya skip karo.',
-        noProfile: 'Pehle quiz complete karo.',
-        generic: 'Kuch gadbad ho gayi.',
+        noResponse: "Couldn't understand the response, try again or skip.",
+        noProfile: 'Complete the quiz first.',
+        generic: 'Something went wrong.',
       },
     },
     deepDiveQuestions: [
-      'Koi recent topic bataiye jo aapko samajhne mein dikkat hui — kya problem thi exactly?',
-      'Jab koi concept achhe se "click" ho jaata hai aapke liye, wo moment kaisa hota hai? Ek example dijiye.',
-      'Kal se ek bilkul naya subject start karna ho jisme kuch pata nahi — sabse pehla step kya lenge?',
+      'Tell us about a recent topic that was hard to understand — what exactly was the problem?',
+      'When a concept "clicks" well for you, what does that moment feel like? Give an example.',
+      "If you had to start a completely new subject tomorrow that you know nothing about — what would your very first step be?",
     ],
     tasteOnboarding: {
       badge: 'Video Taste · Alternative to quiz',
-      formTitle: 'Wo videos do jo aap pehle se pura dekh chuke ho',
+      formTitle: "Give us videos you've already watched in full",
       formSubtitle:
-        'Kam se kam {0} videos, har ek {1}+ min ka — kisi bhi topic pe. Isse aapka learning style quiz se nahi, real videos se samjha jaata hai.',
+        'At least {0} videos, each {1}+ min long — on any topic. This way your learning style is understood from real videos, not a quiz.',
       urlPlaceholder: 'https://youtube.com/watch?v=...',
-      watchedCheckbox: 'Maine yeh video pura dekha hai',
-      linkNotRecognized: '(link samajh nahi aaya)',
-      addAnotherCta: '+ Ek aur video add karo',
+      watchedCheckbox: "I've watched this video in full",
+      linkNotRecognized: "(couldn't recognize this link)",
+      addAnotherCta: '+ Add another video',
       analyzeCta: 'Analyze {0} Videos',
-      validationHint: 'Har video ke liye link valid ho aur "pura dekha hai" checked ho.',
-      analyzingText: 'Videos analyze ho rahe hain — thoda time lagega...',
+      validationHint: 'Each video needs a valid link and "watched in full" checked.',
+      analyzingText: 'Analyzing videos — this will take a moment...',
       videoFallbackLabel: 'Video {0}',
-      doneTitle: 'Profile update ho gaya',
-      doneSubtitle: '{0} video{1} ke analysis se banaya gaya',
+      doneTitle: 'Profile updated',
+      doneSubtitle: 'Built from analyzing {0} video{1}',
       doneCta: 'Done',
-      retryCta: 'Phir Try Karo',
-      errors: { noneAnalyzed: 'Koi bhi video analyze nahi ho paaya. Links check karke phir try karo.' },
+      retryCta: 'Try Again',
+      errors: { noneAnalyzed: "Couldn't analyze any videos. Check the links and try again." },
     },
     revisionTasks: {
-      day1: 'Deep read karo — samjho WHY, sirf WHAT nahi',
-      day3: 'Isse 3-4 alag real examples pe apply karo',
-      day5: 'Quick recall — key points yaad se likho',
-      day7: 'Kisi ko explain karke sikhao — bina notes dekhe',
-      day15: 'Advanced applications aur edge cases dhundo',
-      fallback: 'Is topic ko revise karo',
+      day1: 'Deep read it — understand WHY, not just WHAT',
+      day3: 'Apply it to 3-4 different real examples',
+      day5: 'Quick recall — write the key points from memory',
+      day7: 'Teach it to someone — without looking at notes',
+      day15: 'Find advanced applications and edge cases',
+      fallback: 'Revise this topic',
     },
     revisionAdd: { add: 'Revise', added: 'Added' },
     roadmap: {
-      header: { title: 'Your Roadmap', subtitle: 'Foundation-first order — follow it for best results' },
+      header: { title: 'Your Roadmap',},
       goalTabs: {
-        newGoal: 'Naya Goal',
+        newGoal: 'New Goal',
         addGoal: '+ Add Goal',
-        maxGoalsNote: 'Max {0} goals ek saath — koi ek end karo naya start karne ke liye.',
+        maxGoalsNote: 'Max {0} goals at once — end one to start a new one.',
         endGoal: 'End this goal',
       },
       endGoalModal: {
-        title: 'Ye goal end karein?',
-        body: '"{0}" end ho jayega — progress safe rahega, aur slot free ho jayega naye goal ke liye.',
         cancel: 'Cancel',
         confirm: 'End Goal',
       },
       stats: { progress: 'Progress', done: 'Done', inProgress: 'In Progress', estTime: 'Est. Time' },
-      noActiveGoal: 'Koi active goal nahi hai. Upar "+ Add Goal" dabao naya goal shuru karne ke liye.',
+      noActiveGoal: 'No active goal. Tap "+ Add Goal" above to start a new one.',
       generateForm: {
-        label: 'Kya seekhna hai?',
-        placeholder: 'Aap kya seekhna chahte ho?',
+        label: 'What do you want to learn?',
+        placeholder: 'What do you want to learn?',
         generateCta: 'Generate Roadmap',
-        generatingCta: 'Roadmap ban raha hai...',
-        examLabel: 'Kisi specific exam/board ke liye?',
+        generatingCta: 'Generating roadmap...',
+        examLabel: 'For a specific exam/board?',
         examOptional: '(optional)',
-        examPlaceholder: 'jaise CBSE Class 10, JEE, NEET — khaali chhodo agar general learning hai',
-        examHint: 'Bataoge to roadmap us exam ke syllabus-order aur marks-weightage ke hisaab se banega.',
+        examPlaceholder: 'e.g. CBSE Class 10, JEE, NEET — leave blank for general learning',
         weeklyTimeLabel: 'Weekly time available',
-        weeklyTimeHint: 'Isse roadmap ke topics aur unki depth aapke available time ke hisaab se accurate banti hai.',
         timeLimitLabel: 'Time limit',
         deadlineLabel: 'Deadline',
-        generateFailed: 'Roadmap generate nahi ho paaya — dobara try karo.',
+        generateFailed: "Couldn't generate the roadmap — try again.",
       },
       statusLabels: { mastered: 'Mastered', completed: 'Done', learning: 'In Progress', locked: 'Locked' },
       examWeightage: { high: 'High weightage', medium: 'Medium weightage', low: 'Low weightage' },
@@ -4790,13 +4621,13 @@ export const translations: Record<Locale, TranslationShape> = {
         whyTab: 'Why',
         whatYoullLearn: "What you'll learn",
         bridgeHint: 'This shows how the last topic connects to this one.',
-        deepDiveCta: '2 quick sawaal poochu? Better matched videos milenge (optional)',
+        deepDiveCta: '2 quick questions? Get better matched videos (optional)',
         watchVideosCta: 'Watch videos',
-        searchingCta: 'Dhundh raha hoon...',
+        searchingCta: 'Searching...',
         savedVideoCta: 'Saved video',
-        markCompleteCta: 'Maine ye already seekh liya — mark as complete',
-        challengeTitle: 'Pehle ek chhota applied challenge try karo, phir topic complete maaro.',
-        challengeCta: 'Try kar liya — complete maaro',
+        markCompleteCta: 'I already know this — mark as complete',
+        challengeTitle: 'Try a small applied challenge first, then mark the topic complete.',
+        challengeCta: 'Tried it — mark complete',
         whyItems: {
           learn: 'Why learn this?',
           connect: 'How does it connect?',
@@ -4806,7 +4637,7 @@ export const translations: Record<Locale, TranslationShape> = {
       },
     },
     revision: {
-      header: { title: 'Revision', subtitle: 'Comes back to you on a schedule — 1, 3, 5, 7, 15 days' },
+      header: { title: 'Revision',},
       stats: { dueToday: 'Due Today', overdue: 'Overdue', mastered: 'Mastered', retention: 'Retention' },
       filters: { all: 'All', dueToday: 'Due Today', overdue: 'Overdue', upcoming: 'Upcoming', mastered: 'Mastered' },
       difficultyLabels: { easy: 'Easy', medium: 'Medium', hard: 'Hard' },
@@ -4820,8 +4651,6 @@ export const translations: Record<Locale, TranslationShape> = {
         reviewingCta: 'Reviewing…',
       },
       emptyState: {
-        noRevisionTitle: 'Abhi koi revision nahi',
-        noRevisionBody: 'Roadmap mein koi topic start karo ya video dekho — revision schedule yahin apne aap ban jayega.',
         allCaughtUpTitle: 'All caught up!',
         allCaughtUpBody: 'No items in this category right now.',
       },
@@ -4985,7 +4814,6 @@ export const translations: Record<Locale, TranslationShape> = {
         pdfExportFail: "Could not export this PDF.",
         pdfMissing: "The PDF file is not on this device, so this page cannot be shown here.",
         pdfPage: "{0} · page {1}",
-        record_: "Record",
         pause: "Pause",
         resume: "Resume",
         stop: "Stop",
@@ -5073,7 +4901,6 @@ export const translations: Record<Locale, TranslationShape> = {
         summary: "{0} highlights",
         recallOn: "Recall mode: highlights hidden",
         recallOff: "Recall mode off",
-        tapReveal: "Tap a highlight to see it",
         recall: "Recall",
         tabHighlights: "Highlights",
         tabMistakes: "Mistakes",
@@ -5148,7 +4975,6 @@ export const translations: Record<Locale, TranslationShape> = {
       },
       polish: {
         more: "More",
-        colorMore: "More colours",
         menuTitle: "Note menu",
         menuExport: "Export & share",
         menuVersions: "Version history",
@@ -5253,7 +5079,6 @@ export const translations: Record<Locale, TranslationShape> = {
       select: "Select",
       selected: "{0} selected",
       cancel: "Cancel",
-      moveHere: "Move here",
       rootFolder: "No folder (top level)",
       moveTitle: "Move to...",
       newSubfolder: "New subfolder",
@@ -5345,8 +5170,6 @@ export const translations: Record<Locale, TranslationShape> = {
         modePen: "Pen",
         modeHighlighter: "Highlighter",
         ocrSolve: "Solve maths ({0})",
-        savedColors: "Saved colours",
-        saveColor: "Save this colour",
         editColors: "Edit colors",
         basicColors: "Basic colors",
         customColors: "Custom colors",
@@ -5386,7 +5209,6 @@ export const translations: Record<Locale, TranslationShape> = {
         penType: "Pen type",
         color: "Colour",
         colorAuto: "Black / white (follows theme)",
-        customColor: "Custom colour",
         recentColors: "Recent colours",
         thickness: "Thickness",
         smoothing: "Smoothing",
@@ -5475,7 +5297,6 @@ export const translations: Record<Locale, TranslationShape> = {
         link: "Link",
         linkPrompt: "Link address (https://...)",
         fontDefault: "Default",
-        removeLink: "Remove link",
         table: "Insert table",
         addRow: "Add row",
         addColumn: "Add column",
@@ -5488,10 +5309,7 @@ export const translations: Record<Locale, TranslationShape> = {
         alignRight: "Align right",
         clearFormat: "Clear formatting",
         fontSize: "Text size",
-        sizeSmall: "Small",
         sizeNormal: "Normal",
-        sizeLarge: "Large",
-        sizeHuge: "Huge",
         fontFamily: "Font",
         increaseSize: "Increase font size",
         decreaseSize: "Decrease font size",
@@ -5517,11 +5335,10 @@ export const translations: Record<Locale, TranslationShape> = {
         stopReading: "Stop reading",
         shortcuts: "Keyboard shortcuts",
         shortcutsTitle: "Shortcuts",
-        pageHint: "Page",
       },
     },
     notes: {
-      header: { title: 'Deep Learning Notes', subtitle: "Auto-generated from the video — edit anything, they're yours" },
+      header: { title: 'Deep Learning Notes',},
       topicPlaceholder: 'Topic for deep learning...',
       deepDiveCta: 'Deep Dive',
       linkPlaceholder: 'Link',
@@ -5540,26 +5357,21 @@ export const translations: Record<Locale, TranslationShape> = {
         practice: 'Practice',
         insights: 'Key Insights',
       },
-      sectionUnavailable: 'Yeh section is note ke liye available nahi hai — "Deep Dive" ya "From Video" dobara chala ke fresh notes banao.',
-      sourceVideoLink: 'Source video dekho',
-      transcriptSourceNote: 'Video transcript se banaye gaye notes',
-      metadataSourceNote: 'Transcript available nahi thi — sirf title/description se banaye gaye',
-      emptyState: {
-        title: 'Enter a topic for comprehensive, deep learning notes',
-        subtitle: 'Goes beyond basics - covers WHY, HOW, and WHERE',
-      },
+      sectionUnavailable: 'This section isn\u2019t available for this note yet — run "Deep Dive" or "From Video" again to generate fresh notes.',
+      sourceVideoLink: 'Watch source video',
+      transcriptSourceNote: 'Notes generated from the video transcript',
+      metadataSourceNote: 'Transcript wasn\u2019t available — generated from title/description only',
     },
     videos: {
-      header: { title: 'Videos', subtitle: 'Search • Watch • Personalized recommendations' },
+      header: { title: 'Videos',},
       searchPlaceholder: 'Search videos...',
       searchCta: 'Search',
-      noResultsYet: 'Search se start karo',
       backToVideo: '← Back to Video',
       score: 'Score: {0}/100',
       helpfulCta: 'Helpful',
       notForMeCta: 'Not for me',
       nextCta: 'Next',
-      loadingNextCta: 'Naye videos dhoondh raha hoon...',
+      loadingNextCta: 'Finding new videos...',
       watchProgress: {
         title: 'Watch Progress',
         watched: 'Watched',
@@ -5570,21 +5382,19 @@ export const translations: Record<Locale, TranslationShape> = {
       },
       deepNotesCta: 'Deep Notes',
       researchCta: 'Research',
-      selectVideoPrompt: 'Video select karo dekhne ke liye',
+      selectVideoPrompt: 'Select a video to watch',
       verifiedBadge: 'verified',
       dismissAria: 'Dismiss',
-      miniExpandAria: 'Poora player kholo',
+      miniExpandAria: 'Open full player',
       errors: {
-        noMoreVideos: '"{0}" ke liye aur naye videos nahi mile — sab dikha diye gaye.',
-        searchSomethingFirst: 'Kuch search karo pehle',
-        noVideosFound: 'Koi video nahi mila, kuch aur search karo',
-        searchFailed: 'Search fail hui, console check karo',
+        noMoreVideos: 'No more new videos for "{0}" — you\u2019ve seen them all.',
+        searchSomethingFirst: 'Search for something first',
+        noVideosFound: 'No videos found, try searching something else',
+        searchFailed: 'Search failed, check console',
       },
     },
     mentor: {
       header: { title: 'AI Mentor', subtitle: "Stuck? Ask here — it knows what you're learning right now" },
-      welcomeMessage:
-        'Namaste! Main aapka AI Mentor hoon.\n\nAap mujhse kuch bhi poochh sakte hain:\n• Concepts explain karwana\n• Real-world analogies\n• Quiz lena\n• Project ideas\n• Common mistakes\n\nNeeche suggestions try karein, ya apna question type karein!',
       suggestedPrompts: [
         { icon: '', label: 'Explain simply', prompt: 'Explain this concept simply' },
         { icon: '', label: 'Deep dive', prompt: 'Explain this in depth with examples' },
@@ -5599,18 +5409,18 @@ export const translations: Record<Locale, TranslationShape> = {
       sendCta: 'Send',
       newChat: 'New chat',
       history: 'History',
-      historyEmpty: 'Abhi koi purani chat nahi hai. Naya sawaal poochhte hi yahan save ho jayegi.',
-      deleteChat: 'Chat delete karein',
-      deleteConfirm: 'Ye chat hamesha ke liye delete ho jayegi. Pakka?',
+      historyEmpty: 'No earlier chats yet. A chat is saved here as soon as you ask something.',
+      deleteChat: 'Delete chat',
+      deleteConfirm: 'This chat will be deleted for good. Sure?',
       deleteCta: 'Delete',
       cancelCta: 'Cancel',
       closeCta: 'Close',
       errors: {
-        generic: 'Kuch gadbad ho gayi ({0}). Thodi der mein phir try karein.',
-        noResponse: 'Response nahi mil paaya, phir se try karein.',
+        generic: 'Something went wrong ({0}). Please try again in a bit.',
+        noResponse: "Couldn't get a response, please try again.",
         truncatedSuffix:
-          '\n\n*( Response lambi thi aur beech mein kat gayi — "Deep dive" ki jagah chhota sawaal poochhein)*',
-        network: 'Network error aaya. Internet check karein aur phir try karein.',
+          '\n\n*( The response was long and got cut off — try asking a shorter question instead of "Deep dive")*',
+        network: 'A network error occurred. Please check your internet and try again.',
       },
     },
     progress: {
@@ -5618,69 +5428,58 @@ export const translations: Record<Locale, TranslationShape> = {
       stats: { completion: 'Completion', streak: 'Streak', totalWatchTime: 'Total Watch Time', retention: 'Retention' },
       completionBar: { topicsDone: '{0}/{1} topics done', inProgress: '{0} in progress' },
       emptyState: {
-        title: 'Abhi kuch track karne ko nahi hai',
-        body: 'Roadmap se koi topic start karo — progress yahin apne aap dikhna shuru ho jayega.',
+        title: 'Nothing to track yet',
+        body: 'Start a topic from your roadmap — progress will start showing up here automatically.',
       },
       timeTracking: { title: 'Time Tracking', last7Days: 'Last 7 days: {0} min' },
       masteryHeatmap: { title: 'Mastery Heatmap', legendWeak: 'Weak', legendOk: 'OK', legendStrong: 'Strong' },
       retentionDetail: { title: 'Retention', dueToday: 'Due Today', overdue: 'Overdue', mastered: 'Mastered' },
-      weakAreas: { title: 'Weak Areas', noneFound: 'Koi weak topic nahi mila — sab theek chal raha hai.' },
+      weakAreas: { title: 'Weak Areas', noneFound: 'No weak topics found — everything is going well.' },
     },
     research: {
-      header: { title: 'Research', subtitle: 'Koi bhi topic search karo — internet se, deeper reading ke liye' },
-      searchPlaceholder: 'Kya jaanna hai?',
+      header: { title: 'Research',},
       searchCta: 'Search',
       notGroundedNote:
-        'Live search source nahi mila is baar — neeche wala jawab general knowledge se hai, current cheezon ke liye double-check kar lena',
+        "Couldn't find a live search source this time — the answer below is from general knowledge, double-check it for anything current",
       genericError: 'Research failed',
-      embedded: { title: 'Research (video ke saath saath)', hint: 'Kuch bhi search karo — video chalti rahegi.' },
+      embedded: { title: 'Research (alongside the video)', hint: 'Search for anything — the video keeps playing.' },
       closeAria: 'Close research panel',
-      emptyState: { title: 'Koi bhi topic search karo', subtitle: 'Video dekhte hue side mein bhi khol sakte ho — Videos page se' },
     },
     currentAffairs: {
       title: 'Current Affairs',
-      subtitle: 'Competitive exams ke liye aaj ki main khabrein, chhote points mein',
-      streak: '{0} din ki streak',
-      previousDays: 'Pichhle din',
-      today: 'Aaj',
-      loading: 'Aaj ka Current Affairs ban raha hai…',
-      retry: 'Phir se try karo',
-      dayNotAvailable: 'Ye din available nahi hai.',
-      tabs: { all: 'Sab', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech' },
+      subtitle: "Today's key news for competitive exams, in short points",
+      streak: '{0}-day streak',
+      today: 'Today',
+      loading: "Preparing today's Current Affairs…",
+      retry: 'Try again',
+      dayNotAvailable: 'This day is not available.',
+      tabs: { all: 'All', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech' },
       sourceLabel: 'Source',
-      aiNote: 'Ye public news se AI ne short mein banaya hai. Zaroori baat ke liye original source zaroor check karo.',
-      quizTitle: 'Quick quiz',
-      quizSubtitle: 'Aaj ke points se 5 sawaal',
-      correct: 'Sahi!',
-      wrong: 'Sahi nahi.',
-      scoreLine: 'Tumhara score {0} / {1}',
-      streakDone: 'Aaj ka Current Affairs complete',
-      mistakesTitle: 'Jo sawaal chhoot gaye',
-      correctAnswerLabel: 'Sahi jawab',
+      aiNote: 'Summarised from public news by AI. For anything important, check the original source.',
+      correct: 'Correct!',
+      wrong: 'Not quite.',
     },
     channelDigest: {
       switchNews: 'Newspapers',
       switchChannels: 'YouTube channels',
-      subtitle: 'Tumhare channels ne kal kya bataya, video-by-video aur topic-wise',
-      addPlaceholder: 'Channel link, @handle ya naam',
-      addButton: 'Channel add karo',
-      adding: 'Add ho raha hai…',
-      limitReached: 'Tum maximum {0} channels add kar sakte ho.',
-      noChannels: 'Koi YouTube channel add karo aur kal ke uske saare videos ka written summary pao.',
-      removeAria: '{0} hatao',
-      dayLabel: 'Kal ({0}) — raat 12 se raat 12 tak ke saare videos',
-      loading: 'Kal ke videos dhundhe ja rahe hain…',
-      retry: 'Phir se try karo',
-      noVideos: 'Is channel ne kal koi video nahi dala.',
-      progress: '{1} mein se {0} videos cover hue',
-      summarising: 'Summary ban rahi hai…',
-      videoFailed: 'Is video ki summary nahi ban payi.',
-      retryFailed: '{0} failed wale phir se karo',
+      addPlaceholder: 'Channel link, @handle or name',
+      addButton: 'Add channel',
+      adding: 'Adding…',
+      limitReached: 'You can add up to {0} channels.',
+      removeAria: 'Remove {0}',
+      dayLabel: 'Yesterday ({0}) — every video, 12 AM to 12 AM',
+      loading: "Finding yesterday's videos…",
+      retry: 'Try again',
+      noVideos: 'This channel did not post any videos yesterday.',
+      progress: 'Covered {0} of {1} videos',
+      summarising: 'Summarising…',
+      videoFailed: "Couldn't summarise this video.",
+      retryFailed: 'Retry {0} failed',
       videosTitle: 'Videos',
-      noTranscript: 'Sirf title aur description se summary bani — transcript available nahi tha.',
-      watch: 'Dekho',
-      tabs: { all: 'Sab', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech', other: 'Other' },
-      aiNote: 'Ye channel ke apne videos se AI ne likha hai. Isme wahi hai jo channel ne kaha, verified facts nahi — zaroori baat ke liye video zaroor dekho.',
+      noTranscript: 'Summarised from title and description only — no transcript was available.',
+      watch: 'Watch',
+      tabs: { all: 'All', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech', other: 'Other' },
+      aiNote: 'Written by AI from the channel\'s own videos. It shows what the channel said, not verified facts — check the video for anything important.',
     },
   },
 };

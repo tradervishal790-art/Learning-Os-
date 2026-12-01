@@ -183,8 +183,6 @@ export default function ChannelDigest() {
 
   return (
     <div className="mt-6">
-      <p className="text-sm text-gray-500 dark:text-white/50">{c.subtitle}</p>
-
       {/* Add a channel */}
       <div className="mt-4 flex gap-2">
         <input
@@ -208,8 +206,6 @@ export default function ChannelDigest() {
       </div>
       {channels.length >= MAX_CHANNELS && <p className="mt-2 text-xs text-gray-500 dark:text-white/50">{format(c.limitReached, MAX_CHANNELS)}</p>}
       {addError && <p className="mt-2 text-sm text-red-500">{addError}</p>}
-
-      {channels.length === 0 && <p className="mt-8 text-gray-500 dark:text-white/50">{c.noChannels}</p>}
 
       {channels.length > 0 && (
         <>

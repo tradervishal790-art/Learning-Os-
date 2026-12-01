@@ -11,8 +11,8 @@ const GENERATED_ROADMAP_STORAGE_KEY = 'learning_os_generated_roadmap';
 // roadmap failed to save/parse — keeps Roadmap.tsx renderable either way.
 const FALLBACK_ROADMAP: Topic = {
   id: 'no-roadmap',
-  title: 'Your Roadmap Awaits',
-  description: 'Complete onboarding to generate your personalized learning roadmap.',
+  title: '',
+  description: '',
   status: 'locked',
   estimatedTime: '—',
   difficulty: 'Beginner',

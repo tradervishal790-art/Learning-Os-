@@ -132,7 +132,6 @@ export default function Research({ embedded = false, onClose }: ResearchProps) {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-          placeholder={t.research.searchPlaceholder}
           autoFocus={embedded}
           className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg pl-9 pr-4 py-2.5 placeholder-gray-400 dark:placeholder-white/40 focus:outline-none focus:border-black dark:focus:border-white"
         />
@@ -206,7 +205,6 @@ export default function Research({ embedded = false, onClose }: ResearchProps) {
         <h1 className="text-2xl md:text-4xl font-bold mb-1 md:mb-2 flex items-center gap-3">
           <Search className="w-6 h-6 md:w-8 md:h-8" /> {t.research.header.title}
         </h1>
-        <p className="text-sm md:text-base text-gray-500 dark:text-white/60">{t.research.header.subtitle}</p>
       </motion.div>
 
       <div className="max-w-3xl mx-auto mb-6">
@@ -236,8 +234,6 @@ export default function Research({ embedded = false, onClose }: ResearchProps) {
       {!result && !loading && (
         <div className="max-w-2xl mx-auto text-center py-16 text-gray-400 dark:text-white/60">
           <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
-          <p className="text-lg mb-2">{t.research.emptyState.title}</p>
-          <p className="text-sm">{t.research.emptyState.subtitle}</p>
         </div>
       )}
     </div>
