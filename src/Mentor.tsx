@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import type { CSSProperties } from 'react';
 import { MENTOR_PREFILL_KEY } from './mentorPrefill';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Lightbulb, BookOpenText, Link2, ListChecks, Hammer, Bug, SendHorizontal, SquarePen, History, Trash2, X } from 'lucide-react';
@@ -149,6 +150,25 @@ export default function Mentor() {
   const typing = useImmersive();
   useEffect(() => () => setImmersive(false), []);
 
+  // Phones: when the keyboard opens, shrink the chat to the visible area instead of letting the
+  // browser pan the whole page upward (which left a blank screen above the messages).
+  const [viewport, setViewport] = useState<{ height: number; top: number } | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => {
+      setViewport({ height: vv.height, top: vv.offsetTop });
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
+    };
+  }, []);
+
   useEffect(() => {
     // Only follow the conversation once it has started.
     if (messages.length > 0) messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -159,6 +179,11 @@ export default function Mentor() {
         .map((m) => ({ id: m.id, role: m.role, content: m.content, timestamp: m.timestamp.toISOString(), ui: m.ui }))
     );
   }, [messages, chatId]);
+
+  // Keep the latest message in view when the keyboard opens/closes.
+  useEffect(() => {
+    if (messages.length > 0) messagesEndRef.current?.scrollIntoView({ block: 'end' });
+  }, [viewport?.height]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Watch history se context nikaal lo — used internally to give Gemini
   // relevant context, NOT shown in the UI (keeps the header clean).
@@ -249,7 +274,12 @@ export default function Mentor() {
   };
 
   return (
-    <div className="min-h-dvh md:min-h-0 md:h-[calc(100dvh-5rem)] text-black dark:text-white flex flex-col px-4 pt-2 md:px-8 md:pt-3 md:pb-3">
+    <div
+      style={viewport ? ({ '--vvh': `${viewport.height}px`, '--vvtop': `${viewport.top}px` } as CSSProperties) : undefined}
+      className={`fixed inset-x-0 top-[var(--vvtop,0px)] h-[var(--vvh,100dvh)] z-20 overflow-hidden md:static md:h-[calc(100dvh-5rem)] text-black dark:text-white flex flex-col px-4 pt-2 md:px-8 md:pt-3 md:pb-3 ${
+        typing ? 'pb-[env(safe-area-inset-bottom)]' : 'pb-[calc(3.5rem+env(safe-area-inset-bottom))]'
+      } md:pb-3`}
+    >
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-2 w-full flex justify-end">
         <h1 className="sr-only">{t.mentor.header.title}</h1>
         <div className="flex gap-2">
@@ -351,7 +381,7 @@ export default function Mentor() {
 
       {/* Chat area */}
       <div className="flex-1 min-h-0 w-full flex flex-col">
-        <div className="flex-1 min-h-0 md:overflow-y-auto md:py-4 space-y-3 md:space-y-4">
+        <div className="flex-1 min-h-0 overflow-y-auto py-2 md:py-4 space-y-3 md:space-y-4">
           <AnimatePresence>
             {messages.map((msg) => (
               <motion.div
@@ -392,15 +422,12 @@ export default function Mentor() {
               </motion.div>
             )}
           </AnimatePresence>
-          <div className="h-44 md:hidden" aria-hidden="true" />
           <div ref={messagesEndRef} />
         </div>
 
         {/* Prompts + input — pinned above the bottom bar on phones (Instagram DM style) */}
         <div
-          className={`fixed inset-x-0 z-30 md:static bg-white/95 dark:bg-black/95 backdrop-blur md:backdrop-blur-none md:bg-transparent border-t border-gray-200 dark:border-white/10 md:border-white/5 ${
-            typing ? 'bottom-[env(safe-area-inset-bottom)]' : 'bottom-[calc(3.5rem+env(safe-area-inset-bottom))]'
-          } md:bottom-auto`}
+          className="shrink-0 -mx-4 md:mx-0 bg-white/95 dark:bg-black/95 backdrop-blur md:backdrop-blur-none md:bg-transparent border-t border-gray-200 dark:border-white/10 md:border-white/5"
         >
           <div className="px-4 md:px-6 py-2 md:py-3 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {t.mentor.suggestedPrompts.map((p, i) => {
