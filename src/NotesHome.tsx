@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react';
+import { PageSpinner } from './Spinner';
 import { useTranslation } from './i18n/LanguageContext';
 import { useNoteOpen } from './immersive';
 
@@ -38,7 +39,7 @@ export default function NotesHome() {
         <button className={pill(tab === 'ai')} onClick={() => choose('ai')}>{t.tabAi}</button>
       </div>
       )}
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSpinner />}>
         {tab === 'notebook' ? (
           <div className={noteOpen ? "px-2 pb-2 md:px-8 md:pb-8" : "px-4 pb-4 md:px-8 md:pb-8"}>
             <NoteLibrary />

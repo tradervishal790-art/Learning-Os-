@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Spinner } from './Spinner';
 import { Search, Volume2 } from 'lucide-react';
 import { ensureDictionaryLoaded, isDictionaryLoaded, lookupWord, suggestWords } from './dictionaryStore';
 import type { DictionaryEntry } from './dictionaryStore';
@@ -94,6 +95,7 @@ export default function Dictionary() {
           autoFocus
           className="w-full bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-lg pl-9 pr-4 py-2.5 placeholder-gray-400 dark:placeholder-white/40 focus:outline-none focus:border-black dark:focus:border-white disabled:opacity-50"
         />
+        {loading && <Spinner size={18} className="absolute right-3 top-1/2 -translate-y-1/2" />}
         {suggestions.length > 0 && (
           <div className="absolute z-10 mt-1 w-full bg-white dark:bg-neutral-900 border border-gray-200 dark:border-white/10 rounded-lg shadow-lg overflow-hidden">
             {suggestions.map((s) => (

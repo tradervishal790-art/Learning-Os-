@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Spinner } from './Spinner';
 import type { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
 import { onAuthChange, signInAsGuest } from './authStore';
@@ -86,6 +87,7 @@ export default function AuthGate({ children }: { children: ReactNode }) {
   if (status === 'loading') {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 px-6 text-center bg-white dark:bg-black text-black/60 dark:text-white/60 text-sm">
+        <Spinner size={36} />
         <span>{t.loadingScreen.loading}</span>
         {slow && (
           <>

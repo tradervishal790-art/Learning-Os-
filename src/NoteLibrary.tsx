@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { PageSpinner } from './Spinner';
 import {
   Archive, ArchiveRestore, Check, ChevronRight, Copy, FileText, GraduationCap, Folder as FolderIcon, FolderInput,
   Download, FolderPlus, ListChecks, MoreVertical, Pencil, Pin, PinOff, Plus, RotateCcw, Search, Star, Tag, Trash2, TriangleAlert, Upload, X,
@@ -421,14 +422,14 @@ export default function NoteLibrary() {
 
   if (sheetId)
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSpinner />}>
         <RevisionSheet id={sheetId} onBack={() => setSheetId(null)} />
       </Suspense>
     );
 
   if (openId)
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSpinner />}>
         <NoteEditor id={openId} onBack={(untouched) => closeNote(openId, untouched)} />
       </Suspense>
     );

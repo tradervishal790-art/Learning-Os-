@@ -1,4 +1,5 @@
 import { lazy, Suspense, useMemo, useState } from 'react';
+import { PageSpinner } from './Spinner';
 import { GraduationCap } from 'lucide-react';
 import { useTranslation } from './i18n/LanguageContext';
 import { format } from './i18n/format';
@@ -26,7 +27,7 @@ export default function NotesToRevise() {
 
   if (openId)
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={<PageSpinner />}>
         <RevisionSheet id={openId} onBack={() => setOpenId(null)} />
       </Suspense>
     );

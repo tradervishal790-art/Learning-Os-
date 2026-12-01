@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { Spinner, PageSpinner } from './Spinner';
 import { Newspaper, X, RotateCw, CirclePlay, Bookmark, ExternalLink, Landmark, Globe, TrendingUp, Trophy, FlaskConical, LayoutGrid } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation, useLanguage } from './i18n/LanguageContext';
@@ -67,7 +68,7 @@ export default function CurrentAffairs() {
       {view === 'news' ? (
         <NewspaperCurrentAffairs />
       ) : (
-        <Suspense fallback={null}>
+        <Suspense fallback={<PageSpinner />}>
           <ChannelDigest />
         </Suspense>
       )}
@@ -161,7 +162,12 @@ function NewspaperCurrentAffairs() {
       </div>
       )}
 
-      {!showSaved && loading && <p className="mt-8 text-gray-500 dark:text-white/50 animate-pulse">{c.loading}</p>}
+      {!showSaved && loading && (
+        <div className="mt-12 flex flex-col items-center gap-3 text-gray-500 dark:text-white/50">
+          <Spinner size={32} />
+          <p className="text-sm">{c.loading}</p>
+        </div>
+      )}
 
       {!showSaved && !loading && error && (
         <div className="mt-8">
@@ -248,7 +254,6 @@ function NewspaperCurrentAffairs() {
             <div className="ca-reader-summary">
               <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">Quick read · News summary</p>
               <p className="mt-2 text-base leading-relaxed text-slate-800">{selectedArticle.text}</p>
-              <p className="mt-3 text-xs leading-relaxed text-slate-500">This is the news brief available in Learning OS, not the publisher's full article. Some publishers block their pages from being displayed inside other apps.</p>
             </div>
             <footer className="ca-reader-footer">
               {selectedArticle.link && /^https?:\/\//i.test(selectedArticle.link) ? (
