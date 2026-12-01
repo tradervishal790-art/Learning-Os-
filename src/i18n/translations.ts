@@ -686,6 +686,9 @@ export interface TranslationShape {
     verifiedBadge: string;
     dismissAria: string;
     miniExpandAria: string;
+    miniPlayAria: string;
+    miniPauseAria: string;
+    miniSeekAria: string;
     errors: {
       noMoreVideos: string; // "{0}" = search query
       searchSomethingFirst: string;
@@ -2252,6 +2255,9 @@ export const translations: Record<Locale, TranslationShape> = {
       verifiedBadge: 'verified',
       dismissAria: 'Dismiss',
       miniExpandAria: 'Open full player',
+      miniPlayAria: 'Play',
+      miniPauseAria: 'Pause',
+      miniSeekAria: 'Seek in video',
       errors: {
         noMoreVideos: 'No more new videos for "{0}" — you\u2019ve seen them all.',
         searchSomethingFirst: 'Search for something first',
@@ -3818,6 +3824,9 @@ export const translations: Record<Locale, TranslationShape> = {
       verifiedBadge: 'सत्यापित',
       dismissAria: 'बंद करें',
       miniExpandAria: 'पूरा प्लेयर खोलें',
+      miniPlayAria: 'चलाएँ',
+      miniPauseAria: 'रोकें',
+      miniSeekAria: 'वीडियो में आगे-पीछे जाएँ',
       errors: {
         noMoreVideos: '"{0}" के लिए और नए वीडियो नहीं मिले — सभी दिखाए जा चुके हैं।',
         searchSomethingFirst: 'पहले कुछ खोजें',
@@ -5386,6 +5395,9 @@ export const translations: Record<Locale, TranslationShape> = {
       verifiedBadge: 'verified',
       dismissAria: 'Dismiss',
       miniExpandAria: 'Open full player',
+      miniPlayAria: 'Play',
+      miniPauseAria: 'Pause',
+      miniSeekAria: 'Seek in video',
       errors: {
         noMoreVideos: 'No more new videos for "{0}" — you\u2019ve seen them all.',
         searchSomethingFirst: 'Search for something first',

@@ -325,6 +325,80 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
     }
     setMiniClosed(true);
   };
+
+  // Miniplayer UI: YouTube's own overlays (title, channel, share, "More
+  // videos", control bar) are cropped away, so the only controls left are our
+  // own centre play button and the bottom seek bar. State is polled from the
+  // player (no dependency on YouTube's event closures).
+  const [miniUi, setMiniUi] = useState<{ state: number; ratio: number }>({ state: -1, ratio: 0 });
+  const miniBarRef = useRef<HTMLDivElement>(null);
+  const miniDraggingRef = useRef(false);
+  useEffect(() => {
+    if (!floating) return;
+    const tick = () => {
+      const p = playerRef.current;
+      if (!p || typeof p.getPlayerState !== 'function') return;
+      try {
+        const state = p.getPlayerState();
+        const dur = p.getDuration?.() ?? 0;
+        const cur = p.getCurrentTime?.() ?? 0;
+        const ratio = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
+        setMiniUi((u) =>
+          u.state === state && (miniDraggingRef.current || Math.abs(u.ratio - ratio) < 0.002)
+            ? u
+            : { state, ratio: miniDraggingRef.current ? u.ratio : ratio }
+        );
+      } catch {
+        // player not ready yet
+      }
+    };
+    tick();
+    const id = setInterval(tick, 400);
+    return () => clearInterval(id);
+  }, [floating]);
+  const miniPlaying = miniUi.state === 1 || miniUi.state === 3;
+  const toggleMiniPlay = () => {
+    const p = playerRef.current;
+    if (!p) return;
+    try {
+      if (miniPlaying) {
+        p.pauseVideo?.();
+      } else {
+        if (miniUi.state === 0) p.seekTo?.(0, true);
+        p.playVideo?.();
+      }
+    } catch {
+      // player not ready
+    }
+  };
+  const miniRatioFromEvent = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = miniBarRef.current?.getBoundingClientRect();
+    if (!rect || rect.width === 0) return 0;
+    return Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+  };
+  const onMiniBarDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    miniDraggingRef.current = true;
+    const ratio = miniRatioFromEvent(e);
+    setMiniUi((u) => ({ ...u, ratio }));
+  };
+  const onMiniBarMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!miniDraggingRef.current) return;
+    const ratio = miniRatioFromEvent(e);
+    setMiniUi((u) => ({ ...u, ratio }));
+  };
+  const onMiniBarUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!miniDraggingRef.current) return;
+    miniDraggingRef.current = false;
+    const ratio = miniRatioFromEvent(e);
+    const p = playerRef.current;
+    try {
+      const dur = p?.getDuration?.() ?? 0;
+      if (dur > 0) p.seekTo(ratio * dur, true);
+    } catch {
+      // player not ready
+    }
+  };
   const watchDataRef = useRef<VideoWatchData>({
     videoId: '',
     title: '',
@@ -1024,14 +1098,55 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
                         </button>
                       </div>
                     )}
-                    <div className={floating ? 'aspect-video [&_iframe]:!h-full [&_iframe]:!w-full' : ''}>
-                      <YouTubePlayer
-                        videoId={selectedVideo.id}
-                        playerRef={playerRef}
-                        onReady={onPlayerReady}
-                        onStateChange={onPlayerStateChange}
-                        onPlaybackRateChange={onPlaybackRateChange}
-                      />
+                    <div className={floating ? 'relative aspect-video overflow-hidden bg-black' : ''}>
+                      {/* Floating: the iframe is taller than the visible window (96px extra top and
+                          bottom) so YouTube's title bar, "More videos" strip and control bar sit in
+                          the cropped zones and never show. */}
+                      <div className={floating ? 'absolute inset-x-0 -top-24 -bottom-24 [&_iframe]:!h-full [&_iframe]:!w-full' : ''}>
+                        <YouTubePlayer
+                          videoId={selectedVideo.id}
+                          playerRef={playerRef}
+                          onReady={onPlayerReady}
+                          onStateChange={onPlayerStateChange}
+                          onPlaybackRateChange={onPlaybackRateChange}
+                          fill={floating}
+                        />
+                      </div>
+                      {floating && (
+                        <>
+                          <button
+                            type="button"
+                            onClick={toggleMiniPlay}
+                            aria-label={miniPlaying ? t.videos.miniPauseAria : t.videos.miniPlayAria}
+                            className={`absolute inset-0 z-10 flex items-center justify-center ${
+                              miniUi.state === 1 || miniUi.state === 2 || miniUi.state === 3 ? '' : 'bg-black'
+                            }`}
+                          >
+                            {!miniPlaying && (
+                              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/60 text-white">
+                                <Play className="h-5 w-5 translate-x-px" fill="currentColor" strokeWidth={0} />
+                              </span>
+                            )}
+                          </button>
+                          <div
+                            ref={miniBarRef}
+                            role="slider"
+                            aria-label={t.videos.miniSeekAria}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.round(miniUi.ratio * 100)}
+                            onPointerDown={onMiniBarDown}
+                            onPointerMove={onMiniBarMove}
+                            onPointerUp={onMiniBarUp}
+                            onPointerCancel={onMiniBarUp}
+                            className="absolute inset-x-0 bottom-0 z-20 h-4 cursor-pointer touch-none"
+                          >
+                            <div className="absolute inset-x-0 bottom-0 h-1 bg-white/25">
+                              <div className="h-full bg-indigo-500" style={{ width: `${miniUi.ratio * 100}%` }} />
+                            </div>
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
 
@@ -1181,12 +1296,14 @@ function YouTubePlayer({
   onReady,
   onStateChange,
   onPlaybackRateChange,
+  fill,
 }: {
   videoId: string;
   playerRef: React.MutableRefObject<any>;
   onReady: (e: any) => void;
   onStateChange: (e: any) => void;
   onPlaybackRateChange: (e: any) => void;
+  fill?: boolean;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const elementId = `yt-player-${videoId}`;
@@ -1229,5 +1346,5 @@ function YouTubePlayer({
     };
   }, [videoId]);
 
-  return <div ref={containerRef} className="w-full" />;
+  return <div ref={containerRef} className={fill ? 'h-full w-full' : 'w-full'} />;
 }
