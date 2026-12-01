@@ -317,6 +317,10 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
     setMiniClosed(false);
   }, [selectedVideo?.id]);
   const floating = !!mini && !!selectedVideo && !showDeepNotes && !miniClosed;
+  // YouTube keeps the callbacks it was created with, so the ENDED handler reads
+  // the latest values through refs (kept fresh by the effect below).
+  const floatingRef = useRef(false);
+  const handleNextVideoRef = useRef<() => Promise<void>>(async () => {});
   const closeMini = () => {
     try {
       playerRef.current?.pauseVideo?.();
@@ -715,8 +719,14 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
       // button (moves within the current batch, or fetches a fresh batch
       // once it's exhausted). If nothing's left, handleNextVideo just
       // surfaces the "no more videos" error and stays on this one.
-      // Recall check first (skippable) — it calls handleNextVideo when done.
-      setRecallFor(selectedVideo?.id ?? null);
+      // Recall check first (skippable) on the full page — it calls handleNextVideo when done.
+      // In the miniplayer the page (and its recall box) is hidden, so nobody could
+      // answer it and the next video would never start: advance straight away.
+      if (floatingRef.current) {
+        void handleNextVideoRef.current();
+      } else {
+        setRecallFor(selectedVideo?.id ?? null);
+      }
     }
   };
 
@@ -764,6 +774,10 @@ export default function VideoIntel({ initialPlaylist, activeGoalId, activeTopicI
       setLoadingMore(false);
     }
   };
+  useEffect(() => {
+    floatingRef.current = floating;
+    handleNextVideoRef.current = handleNextVideo;
+  });
 
  const saveWatchData = (data: VideoWatchData) => {
     const score = Math.round(Math.max(0, Math.min(100, data.watchPercentage)));
