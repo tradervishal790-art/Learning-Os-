@@ -48,7 +48,7 @@ export default function Revision({ goals = [] }: RevisionProps) {
   const t = useTranslation();
   const { locale } = useLanguage();
   const sp = studyPlanText[locale];
-  const [mode, setMode] = useState<'roadmap' | 'files'>('roadmap');
+  const [mode, setMode] = useState<'roadmap' | 'files'>(() => (new URLSearchParams(window.location.search).get('tab') === 'files' ? 'files' : 'roadmap'));
   const statusLabels: Record<RevisionStatus, string> = {
     'due-today': t.revision.filters.dueToday,
     overdue: t.revision.filters.overdue,

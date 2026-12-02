@@ -26,6 +26,7 @@ import {
   type StudyTopic,
 } from './studyPlanStore';
 import { deleteStudyFile, getStudyFile } from './studyFiles';
+import PdfPages from './PdfPages';
 import { splitPdfBlob, storeFiles } from './studyPlanFiles';
 import { askConfirm } from './dialogApi';
 
@@ -428,19 +429,19 @@ function BoxCard({
 function FileViewer({ topic, title, onDone, onClose }: { topic: StudyTopic; title: string; onDone: () => void; onClose: () => void }) {
   const { locale } = useLanguage();
   const s = studyPlanText[locale];
-  const [items, setItems] = useState<{ url: string; kind: 'pdf' | 'image'; name: string }[] | null>(null);
+  const [items, setItems] = useState<{ url: string; blob: Blob; kind: 'pdf' | 'image'; name: string }[] | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     const made: string[] = [];
     (async () => {
-      const out: { url: string; kind: 'pdf' | 'image'; name: string }[] = [];
+      const out: { url: string; blob: Blob; kind: 'pdf' | 'image'; name: string }[] = [];
       for (const f of topic.files) {
         const blob = await getStudyFile(f.key).catch(() => null);
         if (blob) {
-          const url = URL.createObjectURL(blob);
-          made.push(url);
-          out.push({ url, kind: f.kind, name: f.name });
+          const url = f.kind === 'image' ? URL.createObjectURL(blob) : '';
+          if (url) made.push(url);
+          out.push({ url: url || f.key, blob, kind: f.kind, name: f.name });
         }
       }
       if (!cancelled) setItems(out);
@@ -469,7 +470,7 @@ function FileViewer({ topic, title, onDone, onClose }: { topic: StudyTopic; titl
           <div className="max-w-4xl mx-auto p-3 space-y-3">
             {items.map((it) =>
               it.kind === 'pdf' ? (
-                <iframe key={it.url} src={it.url} title={it.name} className="w-full rounded-lg border-0" style={{ height: '85vh' }} />
+                <PdfPages key={it.url} blob={it.blob} name={it.name} />
               ) : (
                 <img key={it.url} src={it.url} alt={it.name} className="w-full rounded-lg" />
               )
