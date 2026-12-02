@@ -12,6 +12,7 @@ import { useImmersive, useNoteOpen } from './immersive';
 import { getRoadmapData, getCurrentTopic } from './roadmapData';
 import { getRevisionStats, getRevisionDataForGoals, getTodaysRevision } from './revisionData';
 import RevisionBody from './RevisionBody';
+import StudyPreview from './StudyPreview';
 import { buildToday as buildStudyToday, loadPlan as loadStudyPlan, sweepExpired as sweepStudyExpired } from './studyPlanStore';
 import { useRevisionItems } from './revisionItemsStore';
 import { getPersonalityProfile, savePersonalityProfile, clearPersonalityProfile } from './personalityProfileStore';
@@ -829,18 +830,25 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
                   </div>
                   {studyDue.length > 0 && (
                     <div className="mt-2 divide-y divide-gray-100 dark:divide-white/10">
-                      {studyDue.map((r) => (
-                        <button
-                          key={`${r.topic.id}-${r.day}`}
-                          type="button"
-                          onClick={() => navigate('/dashboard/revision?tab=files')}
-                          className="flex w-full items-center gap-3 py-3 text-left"
-                        >
-                          <span className="min-w-0 flex-1 truncate text-sm font-medium">T{r.topic.number}</span>
-                          <span className="shrink-0 text-xs text-gray-400 dark:text-white/40">Day +{r.day}</span>
-                          <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
-                        </button>
-                      ))}
+                      {studyDue.map((r) => {
+                        const rid = `study-${r.topic.id}-${r.day}`;
+                        const open = openRevisionId === rid;
+                        return (
+                          <div key={rid}>
+                            <button
+                              type="button"
+                              onClick={() => setOpenRevisionId(open ? null : rid)}
+                              aria-expanded={open}
+                              className="flex w-full items-center gap-3 py-3 text-left"
+                            >
+                              <span className="min-w-0 flex-1 truncate text-sm font-medium">T{r.topic.number}</span>
+                              <span className="shrink-0 text-xs text-gray-400 dark:text-white/40">Day +{r.day}</span>
+                              <ChevronRight className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+                            </button>
+                            {open && <StudyPreview noteId={r.topic.noteId} onOpen={() => navigate('/dashboard/revision?tab=files')} />}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                   {today.length === 0 && studyDue.length === 0 ? (
