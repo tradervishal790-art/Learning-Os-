@@ -19,6 +19,10 @@ export interface StudyPlanText {
   open: string;
   done: string;
   doneToday: string;
+  preparing: string;
+  openFailed: string;
+  markDone: string;
+  notYet: string;
   nothingNew: string;
   allClear: string;
   upcoming: string;
@@ -72,6 +76,10 @@ export const studyPlanText: Record<Locale, StudyPlanText> = {
     open: 'Open',
     done: 'Done',
     doneToday: 'Learned today',
+    preparing: 'Opening your files…',
+    openFailed: 'Could not open these files. Please add them again.',
+    markDone: 'Mark this as done?',
+    notYet: 'Not yet',
     nothingNew: 'No new topic yet. Add files to a box below.',
     allClear: 'Nothing to revise today.',
     upcoming: 'Coming up',
@@ -123,6 +131,10 @@ export const studyPlanText: Record<Locale, StudyPlanText> = {
     open: 'खोलें',
     done: 'हो गया',
     doneToday: 'आज पढ़ा',
+    preparing: 'आपकी फ़ाइलें खुल रही हैं…',
+    openFailed: 'ये फ़ाइलें नहीं खुल पाईं। कृपया दोबारा जोड़ें।',
+    markDone: 'इसे पूरा मान लें?',
+    notYet: 'अभी नहीं',
     nothingNew: 'अभी कोई नया टॉपिक नहीं। नीचे किसी बॉक्स में फ़ाइलें जोड़ें।',
     allClear: 'आज दोहराने के लिए कुछ नहीं।',
     upcoming: 'आगे आने वाले',
@@ -174,6 +186,10 @@ export const studyPlanText: Record<Locale, StudyPlanText> = {
     open: 'Open',
     done: 'Done',
     doneToday: 'Learned today',
+    preparing: 'Aapki files khul rahi hain…',
+    openFailed: 'Ye files khul nahi payi. Dobara add karo.',
+    markDone: 'Ise done mark kar dein?',
+    notYet: 'Abhi nahi',
     nothingNew: 'No new topic yet. Add files to a box below.',
     allClear: 'Nothing to revise today.',
     upcoming: 'Coming up',

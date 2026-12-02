@@ -25,6 +25,8 @@ export interface StudyFile {
   key: string; // IndexedDB key
   name: string;
   kind: 'pdf' | 'image';
+  /** Already moved into the box's note (the file now lives in the Notes store). */
+  imported?: boolean;
 }
 
 export interface StudyTopic {
@@ -35,6 +37,8 @@ export interface StudyTopic {
   /** Creation order — decides which box is the next "new topic" (numbers get reused, this doesn't). */
   seq: number;
   files: StudyFile[];
+  /** Notes note holding this box's files (created on first Open). Kept when the box clears. */
+  noteId?: string;
   /** Local date (YYYY-MM-DD) the learner marked it learned, or null. */
   learnedOn: string | null;
   /** Checkpoint days already revised. */
@@ -164,6 +168,16 @@ export function removeFileFromBox(state: StudyPlanState, id: string, key: string
 /** Replaces one file in a box with several (used when splitting a PDF); returns the new state. */
 export function replaceFiles(state: StudyPlanState, id: string, files: StudyFile[]): StudyPlanState {
   return { ...state, topics: state.topics.map((t) => (t.id === id ? { ...t, files } : t)) };
+}
+
+/** Records the box's note and flags the given files as moved into it. */
+export function attachNote(state: StudyPlanState, id: string, noteId: string, imported: string[]): StudyPlanState {
+  return {
+    ...state,
+    topics: state.topics.map((t) =>
+      t.id === id ? { ...t, noteId, files: t.files.map((f) => (imported.includes(f.key) ? { ...f, imported: true } : f)) } : t
+    ),
+  };
 }
 
 export function removeBox(state: StudyPlanState, id: string): StudyPlanState {

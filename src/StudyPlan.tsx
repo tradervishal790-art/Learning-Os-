@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from './i18n/LanguageContext';
 import { format } from './i18n/format';
 import { studyPlanText } from './studyPlanText';
@@ -10,6 +10,7 @@ import {
   addBox,
   addFilesToBox,
   addSubject,
+  attachNote,
   buildToday,
   loadPlan,
   markLearned,
@@ -26,7 +27,7 @@ import {
   type StudyTopic,
 } from './studyPlanStore';
 import { deleteStudyFile, getStudyFile } from './studyFiles';
-import PdfPages from './PdfPages';
+import { ensureStudyNote } from './studyNote';
 import { splitPdfBlob, storeFiles } from './studyPlanFiles';
 import { askConfirm } from './dialogApi';
 
@@ -83,8 +84,10 @@ export default function StudyPlan() {
   const boxes = plan.topics.filter((t) => t.subject === activeSubject).sort((a, b) => a.number - b.number);
   const multi = plan.subjects.length > 1;
 
+  const planRef = useRef(plan);
   const commit = (next: StudyPlanState): boolean => {
     const ok = savePlan(next);
+    planRef.current = next;
     setPlan(next);
     return ok;
   };
@@ -315,7 +318,16 @@ export default function StudyPlan() {
         <p className="text-[11px] text-gray-400 dark:text-white/40 mt-3">{s.onDevice}</p>
       </section>
 
-      {viewing && <FileViewer topic={viewing.topic} title={label(viewing.topic)} onDone={finish} onClose={() => setViewing(null)} />}
+      {viewing && (
+        <StudyNoteViewer
+          key={viewing.topic.id}
+          topic={viewing.topic}
+          title={label(viewing.topic)}
+          onPrepared={(noteId, imported) => commit(attachNote(planRef.current, viewing.topic.id, noteId, imported))}
+          onDone={finish}
+          onClose={() => setViewing(null)}
+        />
+      )}
     </div>
   );
 }
@@ -347,7 +359,7 @@ function BoxCard({
     : box.files.length === 0
       ? s.boxEmpty
       : s.boxReady;
-  const canSplit = !learned && box.files.length === 1 && box.files[0].kind === 'pdf';
+  const canSplit = !learned && !box.noteId && box.files.length === 1 && box.files[0].kind === 'pdf';
 
   return (
     <div className={`${card} flex flex-col gap-3`}>
@@ -366,7 +378,7 @@ function BoxCard({
           {box.files.map((f) => (
             <li key={f.key} className="flex items-center gap-2 text-xs">
               <span className="flex-1 min-w-0 truncate">{f.name}</span>
-              {!learned && (
+              {!learned && !f.imported && (
                 <button className="text-gray-400 hover:text-black dark:hover:text-white" onClick={() => onRemoveFile(f.key)}>
                   {s.removeFile}
                 </button>
@@ -426,58 +438,61 @@ function BoxCard({
   );
 }
 
-function FileViewer({ topic, title, onDone, onClose }: { topic: StudyTopic; title: string; onDone: () => void; onClose: () => void }) {
+const NoteEditor = lazy(() => import('./NoteEditor'));
+
+/** Opens the box as a Notes note (pen, highlighter, zoom...). Closing asks whether to mark it done. */
+function StudyNoteViewer({
+  topic,
+  title,
+  onPrepared,
+  onDone,
+  onClose,
+}: {
+  topic: StudyTopic;
+  title: string;
+  onPrepared: (noteId: string, imported: string[]) => void;
+  onDone: () => void;
+  onClose: () => void;
+}) {
   const { locale } = useLanguage();
   const s = studyPlanText[locale];
-  const [items, setItems] = useState<{ url: string; blob: Blob; kind: 'pdf' | 'image'; name: string }[] | null>(null);
+  const [noteId, setNoteId] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const started = useRef(false);
 
   useEffect(() => {
-    let cancelled = false;
-    const made: string[] = [];
-    (async () => {
-      const out: { url: string; blob: Blob; kind: 'pdf' | 'image'; name: string }[] = [];
-      for (const f of topic.files) {
-        const blob = await getStudyFile(f.key).catch(() => null);
-        if (blob) {
-          const url = f.kind === 'image' ? URL.createObjectURL(blob) : '';
-          if (url) made.push(url);
-          out.push({ url: url || f.key, blob, kind: f.kind, name: f.name });
-        }
-      }
-      if (!cancelled) setItems(out);
-    })();
-    return () => {
-      cancelled = true;
-      made.forEach((u) => URL.revokeObjectURL(u));
-    };
-  }, [topic]);
+    if (started.current) return;
+    started.current = true;
+    ensureStudyNote(topic, title)
+      .then((r) => {
+        onPrepared(r.noteId, r.imported);
+        setNoteId(r.noteId);
+      })
+      .catch(() => setFailed(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const leave = async () => {
+    if (await askConfirm(s.markDone, { confirmLabel: s.done })) onDone();
+    else onClose();
+  };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-white dark:bg-black text-black dark:text-white">
-      <div className="flex items-center gap-3 p-3 border-b border-gray-200 dark:border-white/10">
-        <div className="flex-1 min-w-0 font-semibold truncate">{title}</div>
-        <button className={btnGhost} onClick={onClose}>
-          {s.close}
-        </button>
-        <button className={btnPrimary} onClick={onDone}>
-          {s.done}
-        </button>
-      </div>
-      <div className="flex-1 overflow-auto">
-        {items === null ? null : items.length === 0 ? (
-          <p className="p-6 text-sm text-gray-500 dark:text-white/60">{s.fileMissing}</p>
-        ) : (
-          <div className="max-w-4xl mx-auto p-3 space-y-3">
-            {items.map((it) =>
-              it.kind === 'pdf' ? (
-                <PdfPages key={it.url} blob={it.blob} name={it.name} />
-              ) : (
-                <img key={it.url} src={it.url} alt={it.name} className="w-full rounded-lg" />
-              )
-            )}
-          </div>
-        )}
-      </div>
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-white dark:bg-black text-black dark:text-white">
+      {failed ? (
+        <div className="p-6 space-y-4">
+          <p className="text-sm text-gray-500 dark:text-white/60">{s.openFailed}</p>
+          <button className={btnGhost} onClick={onClose}>
+            {s.close}
+          </button>
+        </div>
+      ) : !noteId ? (
+        <p className="p-6 text-sm text-gray-500 dark:text-white/60">{s.preparing}</p>
+      ) : (
+        <Suspense fallback={<p className="p-6 text-sm text-gray-500 dark:text-white/60">{s.preparing}</p>}>
+          <NoteEditor id={noteId} onBack={() => void leave()} />
+        </Suspense>
+      )}
     </div>
   );
 }
