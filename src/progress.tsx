@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion';
 import { ChartNoAxesColumn, Flame, Clock, Brain, Sprout, Target, Star, Check } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import type { Goal } from './types';
 import {
   getStreakStats,
@@ -31,6 +32,7 @@ const statusIcon: Record<string, ReactNode> = {
 };
 
 export default function Progress({ goals = [] }: ProgressProps) {
+  const navigate = useNavigate();
   const t = useTranslation();
   const streak = getStreakStats();
   const completion = getCompletionStats(goals);
@@ -104,7 +106,13 @@ export default function Progress({ goals = [] }: ProgressProps) {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-8 md:p-12 text-center rounded-2xl card">
           <Sprout className="w-12 h-12 mx-auto mb-4 text-gray-400 dark:text-white/40" strokeWidth={1.5} />
           <h3 className="text-xl font-semibold mb-2">{t.progress.emptyState.title}</h3>
-          <p className="text-gray-400 dark:text-white/60">{t.progress.emptyState.body}</p>
+          <p className="text-gray-400 dark:text-white/60 mb-5">{t.progress.emptyState.body}</p>
+          <button
+            onClick={() => navigate('/dashboard/roadmap')}
+            className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white font-semibold"
+          >
+            {t.progress.emptyState.cta}
+          </button>
         </motion.div>
       ) : (
         <>

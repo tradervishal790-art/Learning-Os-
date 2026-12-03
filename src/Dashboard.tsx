@@ -836,7 +836,7 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
               return (
                 <section className="rounded-2xl card p-4 md:p-5">
                   <div className="flex items-center justify-between gap-3">
-                    <h3 className="font-semibold">Revise today</h3>
+                    <h3 className="font-semibold">{t.dashboard.reviseToday.title}</h3>
                     <span className="min-w-6 rounded-full bg-indigo-600 px-2 py-0.5 text-center text-xs font-semibold text-white dark:bg-indigo-500">{today.length + studyDue.length}</span>
                   </div>
                   {studyDue.length > 0 && (
@@ -878,7 +878,15 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
                     </div>
                   )}
                   {today.length === 0 && studyDue.length === 0 ? (
-                    <div className="mt-3 text-sm text-gray-500 dark:text-white/50">—</div>
+                    <div className="mt-3 space-y-3">
+                      <p className="text-sm text-gray-500 dark:text-white/50">{t.dashboard.reviseToday.empty}</p>
+                      <button
+                        onClick={() => setActivePage('roadmap')}
+                        className="px-4 py-2 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white text-sm font-semibold"
+                      >
+                        {t.dashboard.reviseToday.cta}
+                      </button>
+                    </div>
                   ) : (
                     <div className="mt-2 divide-y divide-gray-100 dark:divide-white/10">
                       {today.map((item) => {
@@ -1154,14 +1162,35 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
                             const attempts = getTestAttempts();
                             if (attempts.length === 0) {
                               return (
-                                <p className="text-xs text-gray-400 dark:text-white/40">
-                                  Take a test in the Test section to see your growth edges here.
-                                </p>
+                                <div className="space-y-3">
+                                  <p className="text-xs text-gray-400 dark:text-white/40">{t.dashboard.growthEdges.takeTest}</p>
+                                  <button
+                                    onClick={() => {
+                                      setShowSettings(false);
+                                      setActivePage('test');
+                                    }}
+                                    className="px-4 py-2 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white text-sm font-semibold"
+                                  >
+                                    {t.dashboard.growthEdges.takeTestCta}
+                                  </button>
+                                </div>
                               );
                             }
                             const latest = [...attempts].sort((x, y) => (x.completedAt < y.completedAt ? 1 : -1))[0];
                             const edges = computeGrowthEdges(personalityProfile, analyzeAttempt(latest), analyzeHistory(latest, attempts), getBehaviourStats(t.revisionTasks, goals));
-                            return <GrowthEdgesCard edges={edges} hasPersonality />;
+                            return (
+                              <GrowthEdgesCard
+                                edges={edges}
+                                hasPersonality
+                                action={{
+                                  label: t.dashboard.growthEdges.takeTestCta,
+                                  onClick: () => {
+                                    setShowSettings(false);
+                                    setActivePage('test');
+                                  },
+                                }}
+                              />
+                            );
                           })()}
                           <button
                             onClick={() => {

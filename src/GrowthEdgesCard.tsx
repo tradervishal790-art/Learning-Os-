@@ -2,7 +2,18 @@ import type { GrowthEdge } from './growthEdges';
 import { TRAIT_LABELS } from './PersonalityResult';
 
 // Shared card: "Your growth edges" — used under Test results and in Settings.
-export default function GrowthEdgesCard({ edges, hasPersonality, className = '' }: { edges: GrowthEdge[]; hasPersonality: boolean; className?: string }) {
+export default function GrowthEdgesCard({
+  edges,
+  hasPersonality,
+  className = '',
+  action,
+}: {
+  edges: GrowthEdge[];
+  hasPersonality: boolean;
+  className?: string;
+  /** Optional next step shown under the "nothing yet" message. */
+  action?: { label: string; onClick: () => void };
+}) {
   return (
     <div className={className}>
       <h3 className="font-semibold mb-1">Your growth edges</h3>
@@ -11,9 +22,19 @@ export default function GrowthEdgesCard({ edges, hasPersonality, className = '' 
           Take the Personality Check in Settings to see which of your habits show up in your tests.
         </p>
       ) : edges.length === 0 ? (
-        <p className="text-sm text-gray-500 dark:text-white/50">
-          Nothing in your tests points to a growth edge yet. This updates as you take more tests.
-        </p>
+        <>
+          <p className="text-sm text-gray-500 dark:text-white/50">
+            Nothing in your tests points to a growth edge yet. This updates as you take more tests.
+          </p>
+          {action && (
+            <button
+              onClick={action.onClick}
+              className="mt-3 px-4 py-2 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white text-sm font-semibold"
+            >
+              {action.label}
+            </button>
+          )}
+        </>
       ) : (
         <>
           <p className="text-xs text-gray-400 dark:text-white/40 mb-3">Habits from your personality that your tests also show. Small things to try next.</p>

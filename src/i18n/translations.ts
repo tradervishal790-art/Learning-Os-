@@ -46,6 +46,8 @@ export interface TranslationShape {
     stepOf: string; // e.g., "Step {0} of {1}"
   };
   dashboard: {
+    reviseToday: { title: string; empty: string; cta: string };
+    growthEdges: { takeTest: string; takeTestCta: string };
     sidebar: {
       home: string;
       roadmap: string;
@@ -729,7 +731,7 @@ export interface TranslationShape {
     header: { title: string; subtitle: string };
     stats: { completion: string; streak: string; totalWatchTime: string; retention: string };
     completionBar: { topicsDone: string; inProgress: string }; // "{0}/{1}" and "{0}"
-    emptyState: { title: string; body: string };
+    emptyState: { title: string; body: string; cta: string };
     timeTracking: { title: string; last7Days: string }; // "{0}" = minutes
     masteryHeatmap: { title: string; legendWeak: string; legendOk: string; legendStrong: string };
     retentionDetail: { title: string; dueToday: string; overdue: string; mastered: string };
@@ -893,6 +895,8 @@ export const translations: Record<Locale, TranslationShape> = {
       stepOf: 'Step {0} of {1}',
     },
     dashboard: {
+      reviseToday: { title: 'Revise today', empty: 'Nothing to revise today. Finish a topic and it shows up here for review.', cta: 'Open roadmap' },
+      growthEdges: { takeTest: 'Take a test to see your growth edges here.', takeTestCta: 'Take a test' },
       sidebar: {
         home: 'Home',
         roadmap: 'Roadmap',
@@ -1468,7 +1472,7 @@ export const translations: Record<Locale, TranslationShape> = {
         confirm: 'End Goal',
       },
       stats: { progress: 'Progress', done: 'Done', inProgress: 'In Progress', estTime: 'Est. Time' },
-      noActiveGoal: 'No active goal. Tap "+ Add Goal" above to start a new one.',
+      noActiveGoal: 'No active goal yet. Add one and your roadmap will be built for it.',
       generateForm: {
         label: 'What do you want to learn?',
         placeholder: 'What do you want to learn?',
@@ -2302,6 +2306,7 @@ export const translations: Record<Locale, TranslationShape> = {
       emptyState: {
         title: 'Nothing to track yet',
         body: 'Start a topic from your roadmap — progress will start showing up here automatically.',
+        cta: 'Open roadmap',
       },
       timeTracking: { title: 'Time Tracking', last7Days: 'Last 7 days: {0} min' },
       masteryHeatmap: { title: 'Mastery Heatmap', legendWeak: 'Weak', legendOk: 'OK', legendStrong: 'Strong' },
@@ -2466,6 +2471,8 @@ export const translations: Record<Locale, TranslationShape> = {
       stepOf: 'Step {0} का {1}',
     },
     dashboard: {
+      reviseToday: { title: 'आज दोहराएँ', empty: 'आज दोहराने के लिए कुछ नहीं है। कोई टॉपिक पूरा करें, वह दोहराने के लिए यहाँ दिखेगा।', cta: 'रोडमैप खोलें' },
+      growthEdges: { takeTest: 'अपने ग्रोथ एज यहाँ देखने के लिए एक टेस्ट दें।', takeTestCta: 'टेस्ट दें' },
       sidebar: {
         home: 'होम',
         roadmap: 'रोडमैप',
@@ -3037,7 +3044,7 @@ export const translations: Record<Locale, TranslationShape> = {
         confirm: 'लक्ष्य समाप्त करें',
       },
       stats: { progress: 'प्रगति', done: 'पूरा', inProgress: 'जारी है', estTime: 'अनुमानित समय' },
-      noActiveGoal: 'कोई सक्रिय लक्ष्य नहीं है। नया शुरू करने के लिए ऊपर "+ लक्ष्य जोड़ें" दबाएं।',
+      noActiveGoal: 'अभी कोई सक्रिय लक्ष्य नहीं है। एक लक्ष्य जोड़ें, उसका रोडमैप बन जाएगा।',
       generateForm: {
         label: 'क्या सीखना है?',
         placeholder: 'आप क्या सीखना चाहते हैं?',
@@ -3870,6 +3877,7 @@ export const translations: Record<Locale, TranslationShape> = {
       emptyState: {
         title: 'अभी ट्रैक करने को कुछ नहीं है',
         body: 'रोडमैप से कोई टॉपिक शुरू करें — प्रगति अपने आप यहां दिखनी शुरू हो जाएगी।',
+        cta: 'रोडमैप खोलें',
       },
       timeTracking: { title: 'टाइम ट्रैकिंग', last7Days: 'पिछले 7 दिन: {0} मिनट' },
       masteryHeatmap: { title: 'महारत हीटमैप', legendWeak: 'कमजोर', legendOk: 'ठीक', legendStrong: 'मजबूत' },
@@ -4033,6 +4041,8 @@ export const translations: Record<Locale, TranslationShape> = {
       stepOf: 'Step {0} of {1}',
     },
     dashboard: {
+      reviseToday: { title: 'Aaj revise karein', empty: 'Aaj revise karne ko kuch nahi. Koi topic poora karein, woh review ke liye yahan dikhega.', cta: 'Roadmap kholein' },
+      growthEdges: { takeTest: 'Apne growth edges yahan dekhne ke liye ek test dein.', takeTestCta: 'Test dein' },
       sidebar: {
         home: 'Home',
         roadmap: 'Roadmap',
@@ -4608,7 +4618,7 @@ export const translations: Record<Locale, TranslationShape> = {
         confirm: 'End Goal',
       },
       stats: { progress: 'Progress', done: 'Done', inProgress: 'In Progress', estTime: 'Est. Time' },
-      noActiveGoal: 'No active goal. Tap "+ Add Goal" above to start a new one.',
+      noActiveGoal: 'Abhi koi active goal nahi hai. Ek goal add karein, uska roadmap ban jayega.',
       generateForm: {
         label: 'What do you want to learn?',
         placeholder: 'What do you want to learn?',
@@ -5442,6 +5452,7 @@ export const translations: Record<Locale, TranslationShape> = {
       emptyState: {
         title: 'Nothing to track yet',
         body: 'Start a topic from your roadmap — progress will start showing up here automatically.',
+        cta: 'Roadmap kholein',
       },
       timeTracking: { title: 'Time Tracking', last7Days: 'Last 7 days: {0} min' },
       masteryHeatmap: { title: 'Mastery Heatmap', legendWeak: 'Weak', legendOk: 'OK', legendStrong: 'Strong' },

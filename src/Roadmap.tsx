@@ -426,7 +426,7 @@ export default function Roadmap({
             {t.roadmap.goalTabs.addGoal}
           </button>
         ) : (
-          <span className="hidden md:inline text-[11px] text-gray-400 dark:text-white/40 px-1">
+          <span className="flex-shrink-0 whitespace-nowrap text-[11px] text-gray-400 dark:text-white/40 px-1">
             {format(t.roadmap.goalTabs.maxGoalsNote, MAX_ACTIVE_GOALS)}
           </span>
         )}
@@ -528,7 +528,15 @@ export default function Roadmap({
 
         {hasNoRoadmap && !activeGoalId && (
           <div className="mt-5 p-5 rounded-xl border border-dashed border-gray-300 dark:border-white/20 text-center text-sm text-gray-500 dark:text-white/50">
-            {t.roadmap.noActiveGoal}
+            <p>{t.roadmap.noActiveGoal}</p>
+            {canAddGoal && (
+              <button
+                onClick={onAddGoal}
+                className="mt-4 px-5 py-2.5 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white text-sm font-semibold"
+              >
+                {t.roadmap.goalTabs.addGoal}
+              </button>
+            )}
           </div>
         )}
 
