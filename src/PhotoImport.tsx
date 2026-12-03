@@ -290,7 +290,7 @@ export default function PhotoImport({ questions, onAppendQuestions, onReplaceQue
           <Camera className="w-4 h-4" /> {t.qTitle}
         </h3>
         <p className="text-xs text-gray-500 dark:text-white/60 mb-3">{dailyQueueOnly ? 'Choose photos/PDFs to save on this device. They will not be sent to AI now; Daily Test will read files one at a time only when it needs more questions.' : t.qHelp}</p>
-        {dailyQueueOnly && <p className="text-xs text-indigo-600 dark:text-indigo-300 mb-3">{queuedCount} file(s) queued locally · up to 200 files · stored in this browser</p>}
+        {dailyQueueOnly && <p className="text-xs text-indigo-600 dark:text-indigo-300 mb-3">{queuedCount} {queuedCount === 1 ? 'file' : 'files'} saved on this device · up to 200 files</p>}
         <input type="file" accept="image/*,application/pdf,.pdf" multiple onChange={(e) => pick(e.target.files, setQFiles)} disabled={busy !== null} className={`${fileInput} mb-3`} />
         {qFiles.length > 0 && (
           <FileThumbList files={qFiles} disabled={busy !== null} onRemove={(i) => setQFiles((prev) => prev.filter((_, idx) => idx !== i))} />
