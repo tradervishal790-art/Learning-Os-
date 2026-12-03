@@ -82,13 +82,14 @@ export default function StudyPlan() {
     return ok;
   };
 
-  const handleNewFolder = () => {
-    const name = (newFolder ?? '').trim() || dateLabel(locale);
+  const createFolder = (name: string) => {
     setNewFolder(null);
     setError('');
     if (plan.folders.length >= MAX_FOLDERS) return setError(s.folderLimit);
     commit(addFolder(plan, name, `${s.boxDefault} 1`));
   };
+
+  const handleNewFolder = () => createFolder((newFolder ?? '').trim() || dateLabel(locale));
 
   const handleAddBox = (folder: StudyFolder) => {
     setError('');
@@ -178,9 +179,24 @@ export default function StudyPlan() {
             <div className={sectionLabel}>{s.todayFolder}</div>
             <div className="space-y-2">
               {today.todayFolders.map((f) => (
-                <OpenFolder key={f.id} folder={f} onOpen={(box) => setViewing({ folder: f, box })} s={s} />
+                <OpenFolder
+                  key={f.id}
+                  folder={f}
+                  busyBox={busyBox}
+                  onUpload={(box, l) => handleUpload(f, box, l)}
+                  onOpen={(box) => setViewing({ folder: f, box })}
+                  s={s}
+                />
               ))}
-              {today.todayFolders.length === 0 && <p className="text-sm text-gray-500 dark:text-white/60">{s.nothingToday}</p>}
+              {today.todayFolders.length === 0 && (
+                <div className={`${card} space-y-3`}>
+                  <p className="text-sm text-gray-500 dark:text-white/60">{s.nothingToday}</p>
+                  <button className={btnPrimary} onClick={() => createFolder(dateLabel(locale))}>
+                    {s.newFolder}
+                  </button>
+                  {error && <p className="text-xs text-red-500">{error}</p>}
+                </div>
+              )}
             </div>
           </div>
 
@@ -280,8 +296,23 @@ export default function StudyPlan() {
 }
 
 /** Today's plan: one bordered folder with its boxes; tap a box to open it. */
-function OpenFolder({ folder, badge, onOpen, s }: { folder: StudyFolder; badge?: string; onOpen: (box: StudyBox) => void; s: StudyPlanText }) {
-  const boxes = folder.boxes.filter((b) => b.files.length > 0);
+function OpenFolder({
+  folder,
+  badge,
+  busyBox,
+  onUpload,
+  onOpen,
+  s,
+}: {
+  folder: StudyFolder;
+  badge?: string;
+  busyBox?: string | null;
+  /** Only today's folder passes this: its empty boxes then show an upload button right here. */
+  onUpload?: (box: StudyBox, l: FileList | null) => void;
+  onOpen: (box: StudyBox) => void;
+  s: StudyPlanText;
+}) {
+  const boxes = folder.boxes.filter((b) => b.files.length > 0 || onUpload);
   return (
     <div className={`${card} space-y-3`}>
       <div className="flex items-center gap-2">
@@ -292,13 +323,40 @@ function OpenFolder({ folder, badge, onOpen, s }: { folder: StudyFolder; badge?:
         {boxes.map((b) => (
           <div key={b.id} className="flex items-center gap-3 rounded-xl border border-gray-200 dark:border-white/10 px-3 py-2">
             <span className="flex-1 min-w-0 truncate text-sm">{b.name}</span>
-            <button className={btnPrimary} onClick={() => onOpen(b)}>
-              {s.open}
-            </button>
+            {b.files.length > 0 ? (
+              <button className={btnPrimary} onClick={() => onOpen(b)}>
+                {s.open}
+              </button>
+            ) : (
+              <UploadButton busy={busyBox === b.id} label={s.addFiles} onPick={(l) => onUpload?.(b, l)} />
+            )}
           </div>
         ))}
       </div>
     </div>
+  );
+}
+
+/** Primary button that opens the file picker (photos or PDFs). */
+function UploadButton({ label, busy, onPick }: { label: string; busy: boolean; onPick: (l: FileList | null) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  return (
+    <>
+      <input
+        ref={inputRef}
+        type="file"
+        multiple
+        accept="image/*,application/pdf,.pdf"
+        className="hidden"
+        onChange={(e) => {
+          onPick(e.target.files);
+          e.target.value = '';
+        }}
+      />
+      <button className={btnPrimary} onClick={() => inputRef.current?.click()} disabled={busy}>
+        {busy ? '…' : label}
+      </button>
+    </>
   );
 }
 

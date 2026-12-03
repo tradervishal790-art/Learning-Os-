@@ -4,7 +4,6 @@ import type { Locale } from './i18n/translations';
 export interface StudyPlanText {
   tabRoadmap: string;
   tabFiles: string;
-  subtitle: string;
   todayTitle: string;
   tipSmall: string;
   tipCalm: string;
@@ -52,7 +51,6 @@ export const studyPlanText: Record<Locale, StudyPlanText> = {
   en: {
     tabRoadmap: 'Roadmap topics',
     tabFiles: 'My files',
-    subtitle: 'Create one folder for each day’s study material. Keep each subject in a separate box. Review folders after 1, 3, 7 and 15 days. They are removed from this plan after the final review.',
     todayTitle: "Today's plan",
     tipSmall: 'Start small: even one 10-minute box today counts.',
     tipCalm: "Missed a day? That's okay. Pick up where you left off with today's plan.",
@@ -62,7 +60,7 @@ export const studyPlanText: Record<Locale, StudyPlanText> = {
     revisions: 'Review',
     revisionDay: 'Day +{0}',
     open: 'Open',
-    nothingToday: 'No folder is scheduled for today yet. Create one below to get started.',
+    nothingToday: 'No folder for today yet. Make one for today’s study material. It comes back for review after 1, 3, 7 and 15 days.',
     allClear: 'You have nothing to review today.',
     upcoming: 'Coming up',
     finished: '{0} folders completed their review schedule',
@@ -98,7 +96,6 @@ export const studyPlanText: Record<Locale, StudyPlanText> = {
   hi: {
     tabRoadmap: 'रोडमैप टॉपिक',
     tabFiles: 'मेरी फ़ाइलें',
-    subtitle: 'हर दिन की पढ़ाई के लिए एक फ़ोल्डर बनाएँ। हर विषय को अलग बॉक्स में रखें। फ़ोल्डर 1, 3, 7 और 15 दिन बाद दोहराने के लिए फिर दिखेगा। इसके बाद वह इस रिवीज़न प्लान से हट जाएगा।',
     todayTitle: 'आज की योजना',
     tipSmall: 'छोटे से शुरू करें: आज सिर्फ़ 10 मिनट का एक बॉक्स भी काफ़ी है।',
     tipCalm: 'एक दिन छूट गया? कोई बात नहीं। आज की योजना से फिर शुरू करें।',
@@ -108,7 +105,7 @@ export const studyPlanText: Record<Locale, StudyPlanText> = {
     revisions: 'दोहराएँ',
     revisionDay: 'दिन +{0}',
     open: 'खोलें',
-    nothingToday: 'आज के लिए कोई फ़ोल्डर तय नहीं है। शुरू करने के लिए नीचे नया फ़ोल्डर बनाएँ।',
+    nothingToday: 'आज का कोई फ़ोल्डर नहीं है। आज की पढ़ाई के लिए एक फ़ोल्डर बनाएँ। वह 1, 3, 7 और 15 दिन बाद दोहराने के लिए फिर दिखेगा।',
     allClear: 'आज दोहराने के लिए कुछ नहीं है।',
     upcoming: 'आगे आने वाले',
     finished: '{0} फ़ोल्डरों का रिवीज़न शेड्यूल पूरा हुआ',
@@ -144,7 +141,6 @@ export const studyPlanText: Record<Locale, StudyPlanText> = {
   hinglish: {
     tabRoadmap: 'Roadmap topics',
     tabFiles: 'My files',
-    subtitle: 'Har din ke study material ke liye ek folder banayein. Har subject ko alag box mein rakhein. Folder 1, 3, 7 aur 15 din baad review ke liye phir dikhega. Iske baad woh revision plan se hat jayega.',
     todayTitle: "Aaj ka plan",
     tipSmall: 'Chhota start karein: aaj sirf 10 minute ka ek box bhi kaafi hai.',
     tipCalm: 'Ek din miss ho gaya? Koi baat nahi. Aaj ke plan se dobara shuru karein.',
@@ -154,7 +150,7 @@ export const studyPlanText: Record<Locale, StudyPlanText> = {
     revisions: 'Review',
     revisionDay: 'Day +{0}',
     open: 'Open',
-    nothingToday: 'Aaj ke liye koi folder nahi hai. Shuru karne ke liye neeche naya folder banayein.',
+    nothingToday: 'Aaj ka koi folder nahi hai. Aaj ke study material ke liye ek folder banayein. Woh 1, 3, 7 aur 15 din baad review ke liye wapas dikhega.',
     allClear: 'Aaj review karne ke liye kuch nahi hai.',
     upcoming: 'Aage ka plan',
     finished: '{0} folders ka review schedule complete hua',

@@ -336,6 +336,9 @@ export interface TranslationShape {
     emptyState: {
       allCaughtUpTitle: string;
       allCaughtUpBody: string;
+      noItemsTitle: string;
+      noItemsBody: string;
+      noItemsCta: string;
     };
   };
   notebook: {
@@ -1519,6 +1522,9 @@ export const translations: Record<Locale, TranslationShape> = {
       emptyState: {
         allCaughtUpTitle: 'All caught up!',
         allCaughtUpBody: 'No items in this category right now.',
+        noItemsTitle: 'Nothing to revise yet',
+        noItemsBody: 'Finish a topic from your roadmap and it will show up here for review.',
+        noItemsCta: 'Open roadmap',
       },
     },
     notebook: {
@@ -3085,6 +3091,9 @@ export const translations: Record<Locale, TranslationShape> = {
       emptyState: {
         allCaughtUpTitle: 'सब कुछ पूरा हो गया!',
         allCaughtUpBody: 'इस श्रेणी में अभी कोई आइटम नहीं है।',
+        noItemsTitle: 'अभी दोहराने के लिए कुछ नहीं है',
+        noItemsBody: 'अपने रोडमैप का कोई टॉपिक पूरा करें, वह दोहराने के लिए यहाँ दिखेगा।',
+        noItemsCta: 'रोडमैप खोलें',
       },
     },
     notebook: {
@@ -4653,6 +4662,9 @@ export const translations: Record<Locale, TranslationShape> = {
       emptyState: {
         allCaughtUpTitle: 'All caught up!',
         allCaughtUpBody: 'No items in this category right now.',
+        noItemsTitle: 'Abhi revise karne ko kuch nahi',
+        noItemsBody: 'Roadmap ka ek topic poora karein, woh review ke liye yahan aa jayega.',
+        noItemsCta: 'Roadmap kholein',
       },
     },
     notebook: {

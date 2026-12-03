@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { RotateCcw, Route, FileText, Flame, TriangleAlert, CalendarDays, Star, LayoutGrid, Target, PenLine, Check, Play, Sprout, PartyPopper, Gauge } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -46,6 +47,7 @@ interface RevisionProps {
 
 export default function Revision({ goals = [] }: RevisionProps) {
   const t = useTranslation();
+  const navigate = useNavigate();
   const { locale } = useLanguage();
   const sp = studyPlanText[locale];
   const [mode, setMode] = useState<'roadmap' | 'files'>(() => (new URLSearchParams(window.location.search).get('tab') === 'files' ? 'files' : 'roadmap'));
@@ -122,7 +124,6 @@ export default function Revision({ goals = [] }: RevisionProps) {
           <RotateCcw className="w-6 h-6 md:w-8 md:h-8" strokeWidth={1.75} />
           <h1 className="text-2xl md:text-4xl font-bold">{t.revision.header.title}</h1>
         </div>
-        {mode === 'files' && <p className="text-sm text-gray-500 dark:text-white/60 mt-1">{sp.subtitle}</p>}
       </motion.div>
 
       {/* Source switch: roadmap topics vs the learner's own files */}
@@ -341,6 +342,14 @@ export default function Revision({ goals = [] }: RevisionProps) {
       {filteredItems.length === 0 && items.length === 0 && (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="p-8 md:p-12 text-center">
           <Sprout className="w-12 h-12 mx-auto mb-4 text-gray-400 dark:text-white/40" strokeWidth={1.5} />
+          <h3 className="text-xl font-semibold mb-2">{t.revision.emptyState.noItemsTitle}</h3>
+          <p className="text-gray-400 dark:text-white/60 mb-5">{t.revision.emptyState.noItemsBody}</p>
+          <button
+            onClick={() => navigate('/dashboard/roadmap')}
+            className="px-5 py-2.5 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white font-semibold"
+          >
+            {t.revision.emptyState.noItemsCta}
+          </button>
         </motion.div>
       )}
       {filteredItems.length === 0 && items.length > 0 && (
