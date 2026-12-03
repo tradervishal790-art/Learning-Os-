@@ -2255,8 +2255,8 @@ export const translations: Record<Locale, TranslationShape> = {
       errors: {
         noMoreVideos: 'No more new videos for "{0}" — you\u2019ve seen them all.',
         searchSomethingFirst: 'Search for something first',
-        noVideosFound: 'No videos found, try searching something else',
-        searchFailed: 'Search failed, check console',
+        noVideosFound: 'No videos found for this search. Try a different topic or search term.',
+        searchFailed: 'Search is unavailable right now. Please try again.',
       },
     },
     mentor: {
@@ -2282,7 +2282,7 @@ export const translations: Record<Locale, TranslationShape> = {
       cancelCta: 'Cancel',
       closeCta: 'Close',
       errors: {
-        generic: 'Something went wrong ({0}). Please try again in a bit.',
+        generic: 'I couldn’t complete that request. Please try again.',
         noResponse: "Couldn't get a response, please try again.",
         truncatedSuffix:
           '\n\n*( The response was long and got cut off — try asking a shorter question instead of "Deep dive")*',
@@ -2307,7 +2307,7 @@ export const translations: Record<Locale, TranslationShape> = {
       searchCta: 'Search',
       notGroundedNote:
         "Couldn't find a live search source this time — the answer below is from general knowledge, double-check it for anything current",
-      genericError: 'Research failed',
+      genericError: 'I couldn’t complete the search. Please try again.',
       embedded: { title: 'Research (alongside the video)', hint: 'Search for anything — the video keeps playing.' },
       closeAria: 'Close research panel',
     },
@@ -2318,7 +2318,7 @@ export const translations: Record<Locale, TranslationShape> = {
       today: 'Today',
       loading: "Preparing today's Current Affairs…",
       retry: 'Try again',
-      dayNotAvailable: 'This day is not available.',
+      dayNotAvailable: 'There are no Current Affairs updates for this date.',
       tabs: { all: 'All', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech' },
       sourceLabel: 'Source',
       aiNote: 'Summarised from public news by AI. For anything important, check the original source.',
@@ -5389,8 +5389,8 @@ export const translations: Record<Locale, TranslationShape> = {
       errors: {
         noMoreVideos: 'No more new videos for "{0}" — you\u2019ve seen them all.',
         searchSomethingFirst: 'Search for something first',
-        noVideosFound: 'No videos found, try searching something else',
-        searchFailed: 'Search failed, check console',
+        noVideosFound: 'No videos found for this search. Try a different topic or search term.',
+        searchFailed: 'Search is unavailable right now. Please try again.',
       },
     },
     mentor: {
@@ -5416,7 +5416,7 @@ export const translations: Record<Locale, TranslationShape> = {
       cancelCta: 'Cancel',
       closeCta: 'Close',
       errors: {
-        generic: 'Something went wrong ({0}). Please try again in a bit.',
+        generic: 'I couldn’t complete that request. Please try again.',
         noResponse: "Couldn't get a response, please try again.",
         truncatedSuffix:
           '\n\n*( The response was long and got cut off — try asking a shorter question instead of "Deep dive")*',
@@ -5441,7 +5441,7 @@ export const translations: Record<Locale, TranslationShape> = {
       searchCta: 'Search',
       notGroundedNote:
         "Couldn't find a live search source this time — the answer below is from general knowledge, double-check it for anything current",
-      genericError: 'Research failed',
+      genericError: 'I couldn’t complete the search. Please try again.',
       embedded: { title: 'Research (alongside the video)', hint: 'Search for anything — the video keeps playing.' },
       closeAria: 'Close research panel',
     },
@@ -5452,7 +5452,7 @@ export const translations: Record<Locale, TranslationShape> = {
       today: 'Today',
       loading: "Preparing today's Current Affairs…",
       retry: 'Try again',
-      dayNotAvailable: 'This day is not available.',
+      dayNotAvailable: 'There are no Current Affairs updates for this date.',
       tabs: { all: 'All', national: 'National', international: 'International', economy: 'Economy', sports: 'Sports', scitech: 'Sci & Tech' },
       sourceLabel: 'Source',
       aiNote: 'Summarised from public news by AI. For anything important, check the original source.',
