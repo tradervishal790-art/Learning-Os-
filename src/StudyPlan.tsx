@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from './i18n/LanguageContext';
 import { format } from './i18n/format';
 import { studyPlanText } from './studyPlanText';
@@ -27,7 +27,7 @@ import {
   type StudyTopic,
 } from './studyPlanStore';
 import { deleteStudyFile, getStudyFile } from './studyFiles';
-import { ensureStudyNote } from './studyNote';
+import StudyNoteViewer from './StudyNoteViewer';
 import { splitPdfBlob, storeFiles } from './studyPlanFiles';
 import { askConfirm } from './dialogApi';
 
@@ -433,65 +433,6 @@ function BoxCard({
         <button className={btnGhost} onClick={onOpen}>
           {s.open}
         </button>
-      )}
-    </div>
-  );
-}
-
-const NoteEditor = lazy(() => import('./NoteEditor'));
-
-/** Opens the box as a Notes note (pen, highlighter, zoom...). Closing asks whether to mark it done. */
-function StudyNoteViewer({
-  topic,
-  title,
-  onPrepared,
-  onDone,
-  onClose,
-}: {
-  topic: StudyTopic;
-  title: string;
-  onPrepared: (noteId: string, imported: string[]) => void;
-  onDone: () => void;
-  onClose: () => void;
-}) {
-  const { locale } = useLanguage();
-  const s = studyPlanText[locale];
-  const [noteId, setNoteId] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  const started = useRef(false);
-
-  useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    ensureStudyNote(topic, title)
-      .then((r) => {
-        onPrepared(r.noteId, r.imported);
-        setNoteId(r.noteId);
-      })
-      .catch(() => setFailed(true));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const leave = async () => {
-    if (await askConfirm(s.markDone, { confirmLabel: s.done })) onDone();
-    else onClose();
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-white dark:bg-black text-black dark:text-white">
-      {failed ? (
-        <div className="p-6 space-y-4">
-          <p className="text-sm text-gray-500 dark:text-white/60">{s.openFailed}</p>
-          <button className={btnGhost} onClick={onClose}>
-            {s.close}
-          </button>
-        </div>
-      ) : !noteId ? (
-        <p className="p-6 text-sm text-gray-500 dark:text-white/60">{s.preparing}</p>
-      ) : (
-        <Suspense fallback={<p className="p-6 text-sm text-gray-500 dark:text-white/60">{s.preparing}</p>}>
-          <NoteEditor id={noteId} onBack={() => void leave()} />
-        </Suspense>
       )}
     </div>
   );
