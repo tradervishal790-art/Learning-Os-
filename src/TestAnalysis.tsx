@@ -88,7 +88,7 @@ export default function TestAnalysis({
           <Stat label="Correct" value={a.correct} />
           <Stat label="Wrong" value={a.wrong} />
           <Stat label="Left blank" value={a.skipped} />
-          <Stat label="Accuracy (attempted)" value={a.attempted > 0 ? `${a.accuracy}%` : '—'} />
+          <Stat label="Accuracy on answered questions" value={a.attempted > 0 ? `${a.accuracy}%` : '—'} />
         </div>
         {a.findings.length > 0 ? <FindingList items={a.findings} /> : <p className="text-sm text-gray-500 dark:text-white/50">Nothing unusual stands out in this test.</p>}
       </div>
