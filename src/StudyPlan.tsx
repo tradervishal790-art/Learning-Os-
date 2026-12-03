@@ -1,30 +1,30 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from './i18n/LanguageContext';
 import { format } from './i18n/format';
-import { studyPlanText } from './studyPlanText';
+import { studyPlanText, type StudyPlanText } from './studyPlanText';
 import { getPersonalityProfile } from './personalityProfileStore';
 import { buildPlanTip } from './personalityBrief';
 import {
   MAX_BOXES,
-  MAX_SUBJECTS,
+  MAX_FOLDERS,
   addBox,
   addFilesToBox,
-  addSubject,
+  addFolder,
   attachNote,
   buildToday,
+  endDate,
   loadPlan,
-  markLearned,
-  markReviewed,
-  nextFreeNumber,
   removeBox,
   removeFileFromBox,
-  replaceFiles,
+  removeFolder,
+  renameBox,
+  renameFolder,
   savePlan,
+  splitBox,
   sweepExpired,
-  endDate,
-  type ExpiredBox,
+  type StudyBox,
+  type StudyFolder,
   type StudyPlanState,
-  type StudyTopic,
 } from './studyPlanStore';
 import { deleteStudyFile, getStudyFile } from './studyFiles';
 import StudyNoteViewer from './StudyNoteViewer';
@@ -37,52 +37,42 @@ const btnPrimary = `${btn} bg-indigo-600 text-white dark:bg-indigo-500 dark:text
 const btnGhost = `${btn} border-gray-200 dark:border-white/10 text-gray-600 dark:text-white/70 hover:bg-gray-100 dark:hover:bg-white/10`;
 const inputCls =
   'px-3 py-2 rounded-lg border border-gray-200 dark:border-white/10 bg-white dark:bg-black text-sm text-black dark:text-white';
+const sectionLabel = 'text-[11px] uppercase tracking-wider text-gray-400 dark:text-white/40 mb-2';
 
-function describeExpired(list: ExpiredBox[], s: (typeof studyPlanText)['en']): string {
-  if (list.length === 0) return '';
-  const names = list.map((e) => `T${e.topic.number}`).join(', ');
-  const unseen = list.reduce((n, e) => n + e.unseen, 0);
-  return unseen > 0 ? format(s.clearedUnseen, names, unseen) : format(s.cleared, names);
+type Viewing = { folder: StudyFolder; box: StudyBox };
+
+function dateLabel(locale: string): string {
+  return new Date().toLocaleDateString(locale === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'short' });
 }
-
-type Viewing = { topic: StudyTopic; action: { type: 'learn' } | { type: 'revise'; day: number } };
 
 export default function StudyPlan() {
   const { locale } = useLanguage();
   const s = studyPlanText[locale];
-  // Expired boxes (original end date passed) are cleared as soon as the page opens; their files are
-  // deleted from IndexedDB in the effect below.
-  const expiredOnLoad = useRef<ExpiredBox[]>([]);
+  // Folders past their end date are cleared as soon as the page opens; their files are deleted
+  // from IndexedDB in the effect below.
+  const expiredOnLoad = useRef<StudyFolder[]>([]);
   const [plan, setPlan] = useState<StudyPlanState>(() => {
     const swept = sweepExpired(loadPlan());
     expiredOnLoad.current = swept.expired;
-    let p = swept.state;
-    if (swept.expired.length > 0) savePlan(p);
-    // First visit: start with one subject and an empty T1 box, ready for files.
-    if (p.subjects.length === 0) {
-      const name = studyPlanText[locale].defaultSubject;
-      p = addBox(addSubject(p, name), name);
-      savePlan(p);
-    }
-    return p;
+    if (swept.expired.length > 0) savePlan(swept.state);
+    return swept.state;
   });
-  const [activeSubject, setActiveSubject] = useState(() => plan.subjects[0]);
   const [viewing, setViewing] = useState<Viewing | null>(null);
-  const [notice, setNotice] = useState(() => describeExpired(expiredOnLoad.current, studyPlanText[locale]));
+  const [notice, setNotice] = useState(() =>
+    expiredOnLoad.current.length > 0 ? format(s.cleared, expiredOnLoad.current.map((f) => f.name).join(', ')) : ''
+  );
   const [error, setError] = useState('');
   const [busyBox, setBusyBox] = useState<string | null>(null);
-  const [newSubject, setNewSubject] = useState<string | null>(null);
+  const [newFolder, setNewFolder] = useState<string | null>(null);
 
   useEffect(() => {
-    const files = expiredOnLoad.current.flatMap((e) => e.topic.files);
+    const files = expiredOnLoad.current.flatMap((f) => f.boxes.flatMap((b) => b.files));
     if (files.length) void Promise.all(files.map((f) => deleteStudyFile(f.key)));
     expiredOnLoad.current = [];
   }, []);
 
   const today = useMemo(() => buildToday(plan), [plan]);
   const tip = useMemo(() => buildPlanTip(getPersonalityProfile()), []);
-  const boxes = plan.topics.filter((t) => t.subject === activeSubject).sort((a, b) => a.number - b.number);
-  const multi = plan.subjects.length > 1;
 
   const planRef = useRef(plan);
   const commit = (next: StudyPlanState): boolean => {
@@ -92,22 +82,28 @@ export default function StudyPlan() {
     return ok;
   };
 
-  const label = (t: StudyTopic) => `${multi ? `${t.subject} · ` : ''}T${t.number}`;
-
-  const handleAddBox = () => {
+  const handleNewFolder = () => {
+    const name = (newFolder ?? '').trim() || dateLabel(locale);
+    setNewFolder(null);
     setError('');
-    if (plan.topics.length >= MAX_BOXES) return setError(s.boxLimit);
-    commit(addBox(plan, activeSubject));
+    if (plan.folders.length >= MAX_FOLDERS) return setError(s.folderLimit);
+    commit(addFolder(plan, name, `${s.boxDefault} 1`));
   };
 
-  const handleUpload = async (box: StudyTopic, list: FileList | null) => {
+  const handleAddBox = (folder: StudyFolder) => {
+    setError('');
+    if (folder.boxes.length >= MAX_BOXES) return setError(s.boxLimit);
+    commit(addBox(plan, folder.id, `${s.boxDefault} ${folder.boxes.length + 1}`));
+  };
+
+  const handleUpload = async (folder: StudyFolder, box: StudyBox, list: FileList | null) => {
     const picked = Array.from(list ?? []);
     if (picked.length === 0) return;
     setError('');
     setBusyBox(box.id);
     try {
       const stored = await storeFiles(picked);
-      if (!commit(addFilesToBox(plan, box.id, stored))) throw new Error('save failed');
+      if (!commit(addFilesToBox(planRef.current, folder.id, box.id, stored))) throw new Error('save failed');
     } catch {
       setError(s.addFailed);
     } finally {
@@ -115,19 +111,25 @@ export default function StudyPlan() {
     }
   };
 
-  const handleRemoveFile = async (box: StudyTopic, key: string) => {
+  const handleRemoveFile = async (folder: StudyFolder, box: StudyBox, key: string) => {
     await deleteStudyFile(key);
-    commit(removeFileFromBox(plan, box.id, key));
+    commit(removeFileFromBox(planRef.current, folder.id, box.id, key));
   };
 
-  const handleRemoveBox = async (box: StudyTopic) => {
+  const handleRemoveBox = async (folder: StudyFolder, box: StudyBox) => {
     if (!(await askConfirm(s.confirmRemoveBox, { danger: true }))) return;
     await Promise.all(box.files.map((f) => deleteStudyFile(f.key)));
-    commit(removeBox(plan, box.id));
+    commit(removeBox(planRef.current, folder.id, box.id));
   };
 
-  // Split the box's single PDF: part 1 stays here, the other parts go into the next free boxes.
-  const handleSplit = async (box: StudyTopic, parts: number) => {
+  const handleRemoveFolder = async (folder: StudyFolder) => {
+    if (!(await askConfirm(s.confirmRemoveFolder, { danger: true }))) return;
+    await Promise.all(folder.boxes.flatMap((b) => b.files).map((f) => deleteStudyFile(f.key)));
+    commit(removeFolder(planRef.current, folder.id));
+  };
+
+  // Split the box's single PDF into parts — every part becomes a box inside the same folder.
+  const handleSplit = async (folder: StudyFolder, box: StudyBox, parts: number) => {
     const file = box.files[0];
     setError('');
     setBusyBox(box.id);
@@ -136,9 +138,9 @@ export default function StudyPlan() {
       const blob = await getStudyFile(file.key);
       if (!blob) throw new Error('missing');
       made = await splitPdfBlob(blob, file.name, parts);
-      let next = replaceFiles(plan, box.id, [made[0]]);
-      for (const part of made.slice(1)) next = addBox(next, box.subject, [part]);
+      const next = splitBox(planRef.current, folder.id, box.id, made);
       if (!savePlan(next)) throw new Error('save failed');
+      planRef.current = next;
       setPlan(next);
       await deleteStudyFile(file.key);
     } catch {
@@ -147,24 +149,6 @@ export default function StudyPlan() {
     } finally {
       setBusyBox(null);
     }
-  };
-
-  const handleSubjectSave = () => {
-    const name = (newSubject ?? '').trim();
-    setNewSubject(null);
-    if (!name || plan.subjects.includes(name)) return;
-    if (plan.subjects.length >= MAX_SUBJECTS) return setError(s.maxSubjects);
-    const next = addBox(addSubject(plan, name), name);
-    commit(next);
-    setActiveSubject(name);
-  };
-
-  // Marks the open topic done. Clearing never happens here — boxes clear on their original end date.
-  const finish = () => {
-    if (!viewing) return;
-    const { topic, action } = viewing;
-    setViewing(null);
-    commit(action.type === 'learn' ? markLearned(plan, topic.id) : markReviewed(plan, topic.id, action.day));
   };
 
   return (
@@ -191,45 +175,26 @@ export default function StudyPlan() {
         )}
         <div className="space-y-4">
           <div>
-            <div className="text-[11px] uppercase tracking-wider text-gray-400 dark:text-white/40 mb-2">{s.newTopic}</div>
+            <div className={sectionLabel}>{s.todayFolder}</div>
             <div className="space-y-2">
-              {today.newTopics.map((t) => (
-                <div key={t.id} className={`${card} flex items-center gap-3`}>
-                  <div className="flex-1 min-w-0 font-semibold truncate">{label(t)}</div>
-                  <button className={btnPrimary} onClick={() => setViewing({ topic: t, action: { type: 'learn' } })}>
-                    {s.open}
-                  </button>
-                </div>
+              {today.todayFolders.map((f) => (
+                <OpenFolder key={f.id} folder={f} onOpen={(box) => setViewing({ folder: f, box })} s={s} />
               ))}
-              {today.doneToday.map((t) => (
-                <div key={t.id} className={`${card} flex items-center gap-3 opacity-60`}>
-                  <div className="flex-1 min-w-0 truncate">{label(t)}</div>
-                  <span className="text-xs">{s.doneToday}</span>
-                </div>
-              ))}
-              {today.newTopics.length === 0 && today.doneToday.length === 0 && (
-                <p className="text-sm text-gray-500 dark:text-white/60">{s.nothingNew}</p>
-              )}
+              {today.todayFolders.length === 0 && <p className="text-sm text-gray-500 dark:text-white/60">{s.nothingToday}</p>}
             </div>
           </div>
 
           <div>
-            <div className="text-[11px] uppercase tracking-wider text-gray-400 dark:text-white/40 mb-2">{s.revisions}</div>
+            <div className={sectionLabel}>{s.revisions}</div>
             <div className="space-y-2">
               {today.revisions.map((r) => (
-                <div key={`${r.topic.id}-${r.day}`} className={`${card} flex items-center gap-3`}>
-                  <div className="flex-1 min-w-0">
-                    <div className="font-semibold truncate">{label(r.topic)}</div>
-                    <div className="text-xs text-gray-500 dark:text-white/60 flex gap-2 flex-wrap mt-0.5">
-                      <span className="uppercase tracking-wider">{r.state === 'overdue' ? s.overdue : s.dueToday}</span>
-                      <span>{format(s.revisionDay, r.day)}</span>
-                      {r.state === 'overdue' && <span>{format(s.daysLate, r.daysLate)}</span>}
-                    </div>
-                  </div>
-                  <button className={btnPrimary} onClick={() => setViewing({ topic: r.topic, action: { type: 'revise', day: r.day } })}>
-                    {s.open}
-                  </button>
-                </div>
+                <OpenFolder
+                  key={`${r.folder.id}-${r.day}`}
+                  folder={r.folder}
+                  badge={format(s.revisionDay, r.day)}
+                  onOpen={(box) => setViewing({ folder: r.folder, box })}
+                  s={s}
+                />
               ))}
               {today.revisions.length === 0 && <p className="text-sm text-gray-500 dark:text-white/60">{s.allClear}</p>}
             </div>
@@ -237,12 +202,12 @@ export default function StudyPlan() {
 
           {today.upcoming.length > 0 && (
             <div>
-              <div className="text-[11px] uppercase tracking-wider text-gray-400 dark:text-white/40 mb-2">{s.upcoming}</div>
+              <div className={sectionLabel}>{s.upcoming}</div>
               <div className="space-y-1">
                 {today.upcoming.slice(0, 4).map((u) => (
-                  <div key={`${u.topic.id}-${u.day}`} className="text-xs text-gray-500 dark:text-white/60 flex gap-2">
+                  <div key={`${u.folder.id}-${u.day}`} className="text-xs text-gray-500 dark:text-white/60 flex gap-2">
                     <span>{u.dueDate}</span>
-                    <span>{label(u.topic)}</span>
+                    <span className="truncate">{u.folder.name}</span>
                     <span>{format(s.revisionDay, u.day)}</span>
                   </div>
                 ))}
@@ -252,79 +217,61 @@ export default function StudyPlan() {
         </div>
       </section>
 
-      {/* Boxes */}
+      {/* Folders */}
       <section>
         <div className="flex items-center gap-2 mb-3 flex-wrap">
-          <h2 className="text-xl font-bold mr-2">{s.boxesTitle}</h2>
-          {multi &&
-            plan.subjects.map((sub) => (
-              <button
-                key={sub}
-                onClick={() => setActiveSubject(sub)}
-                className={`px-3 py-1 rounded-full text-xs font-medium border ${
-                  sub === activeSubject
-                    ? 'bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white border-transparent'
-                    : 'border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/60'
-                }`}
-              >
-                {sub}
+          <h2 className="text-xl font-bold mr-2">{s.foldersTitle}</h2>
+          {newFolder === null ? (
+            <button className={btnGhost} onClick={() => setNewFolder(dateLabel(locale))}>
+              {s.newFolder}
+            </button>
+          ) : (
+            <span className="flex items-center gap-2">
+              <input
+                autoFocus
+                className={`${inputCls} py-1 text-xs`}
+                value={newFolder}
+                placeholder={s.folderNamePlaceholder}
+                onChange={(e) => setNewFolder(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && handleNewFolder()}
+              />
+              <button className={btnPrimary} onClick={handleNewFolder}>
+                {s.save}
               </button>
-            ))}
-          {plan.subjects.length < MAX_SUBJECTS &&
-            (newSubject === null ? (
-              <button className={btnGhost} onClick={() => setNewSubject('')}>
-                {s.addSubject}
-              </button>
-            ) : (
-              <span className="flex items-center gap-2">
-                <input
-                  autoFocus
-                  className={`${inputCls} py-1 text-xs`}
-                  value={newSubject}
-                  placeholder={s.subjectPlaceholder}
-                  onChange={(e) => setNewSubject(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && handleSubjectSave()}
-                />
-                <button className={btnPrimary} onClick={handleSubjectSave}>
-                  {s.save}
-                </button>
-              </span>
-            ))}
+            </span>
+          )}
         </div>
 
         {error && <p className="text-xs text-red-500 mb-2">{error}</p>}
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {boxes.map((box) => (
-            <BoxCard
-              key={box.id}
-              box={box}
-              busy={busyBox === box.id}
-              onUpload={(l) => handleUpload(box, l)}
-              onRemoveFile={(k) => handleRemoveFile(box, k)}
-              onRemoveBox={() => handleRemoveBox(box)}
-              onSplit={(n) => handleSplit(box, n)}
-              onOpen={() => setViewing({ topic: box, action: { type: 'learn' } })}
+        <div className="space-y-4">
+          {[...plan.folders].reverse().map((folder) => (
+            <FolderCard
+              key={folder.id}
+              folder={folder}
+              busyBox={busyBox}
+              s={s}
+              onRename={(name) => commit(renameFolder(planRef.current, folder.id, name))}
+              onRenameBox={(boxId, name) => commit(renameBox(planRef.current, folder.id, boxId, name))}
+              onDelete={() => handleRemoveFolder(folder)}
+              onAddBox={() => handleAddBox(folder)}
+              onUpload={(box, l) => handleUpload(folder, box, l)}
+              onRemoveFile={(box, k) => handleRemoveFile(folder, box, k)}
+              onRemoveBox={(box) => handleRemoveBox(folder, box)}
+              onSplit={(box, n) => handleSplit(folder, box, n)}
+              onOpen={(box) => setViewing({ folder, box })}
             />
           ))}
-
-          <button
-            onClick={handleAddBox}
-            className="p-4 rounded-2xl border border-dashed border-gray-300 dark:border-white/20 text-sm font-medium text-gray-600 dark:text-white/70 hover:bg-gray-100 dark:hover:bg-white/10 min-h-[8rem]"
-          >
-            + {format(s.addBox, nextFreeNumber(plan, activeSubject))}
-          </button>
         </div>
         <p className="text-[11px] text-gray-400 dark:text-white/40 mt-3">{s.onDevice}</p>
       </section>
 
       {viewing && (
         <StudyNoteViewer
-          key={viewing.topic.id}
-          topic={viewing.topic}
-          title={label(viewing.topic)}
-          onPrepared={(noteId, imported) => commit(attachNote(planRef.current, viewing.topic.id, noteId, imported))}
-          onDone={finish}
+          key={viewing.box.id}
+          box={viewing.box}
+          title={`${viewing.folder.name} · ${viewing.box.name}`}
+          onPrepared={(noteId, imported) => commit(attachNote(planRef.current, viewing.folder.id, viewing.box.id, noteId, imported))}
           onClose={() => setViewing(null)}
         />
       )}
@@ -332,45 +279,157 @@ export default function StudyPlan() {
   );
 }
 
-function BoxCard({
-  box,
-  busy,
+/** Today's plan: one bordered folder with its boxes; tap a box to open it. */
+function OpenFolder({ folder, badge, onOpen, s }: { folder: StudyFolder; badge?: string; onOpen: (box: StudyBox) => void; s: StudyPlanText }) {
+  const boxes = folder.boxes.filter((b) => b.files.length > 0);
+  return (
+    <div className={`${card} space-y-3`}>
+      <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0 font-semibold truncate">{folder.name}</div>
+        {badge && <span className="text-xs rounded-full px-2 py-0.5 bg-indigo-600 text-white dark:bg-indigo-500">{badge}</span>}
+      </div>
+      <div className="space-y-2">
+        {boxes.map((b) => (
+          <div key={b.id} className="flex items-center gap-3 rounded-xl border border-gray-200 dark:border-white/10 px-3 py-2">
+            <span className="flex-1 min-w-0 truncate text-sm">{b.name}</span>
+            <button className={btnPrimary} onClick={() => onOpen(b)}>
+              {s.open}
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Inline text field that saves when you leave it. */
+function NameField({ value, onSave, className, placeholder }: { value: string; onSave: (v: string) => void; className: string; placeholder: string }) {
+  const [v, setV] = useState(value);
+  useEffect(() => setV(value), [value]);
+  return (
+    <input
+      className={className}
+      value={v}
+      placeholder={placeholder}
+      onChange={(e) => setV(e.target.value)}
+      onBlur={() => {
+        const t = v.trim();
+        if (!t) setV(value);
+        else if (t !== value) onSave(t);
+      }}
+    />
+  );
+}
+
+function FolderCard({
+  folder,
+  busyBox,
+  s,
+  onRename,
+  onRenameBox,
+  onDelete,
+  onAddBox,
   onUpload,
   onRemoveFile,
   onRemoveBox,
   onSplit,
   onOpen,
 }: {
-  box: StudyTopic;
+  folder: StudyFolder;
+  busyBox: string | null;
+  s: StudyPlanText;
+  onRename: (name: string) => void;
+  onRenameBox: (boxId: string, name: string) => void;
+  onDelete: () => void;
+  onAddBox: () => void;
+  onUpload: (box: StudyBox, l: FileList | null) => void;
+  onRemoveFile: (box: StudyBox, key: string) => void;
+  onRemoveBox: (box: StudyBox) => void;
+  onSplit: (box: StudyBox, parts: number) => void;
+  onOpen: (box: StudyBox) => void;
+}) {
+  return (
+    <div className={`${card} space-y-3`}>
+      <div className="flex items-start gap-2">
+        <div className="flex-1 min-w-0">
+          <NameField
+            value={folder.name}
+            onSave={onRename}
+            placeholder={s.folderNamePlaceholder}
+            className="w-full bg-transparent text-lg font-bold outline-none"
+          />
+          <div className="text-xs text-gray-500 dark:text-white/60">
+            {folder.date} · {format(s.boxCount, folder.boxes.length)} · {format(s.folderEnds, endDate(folder))}
+          </div>
+        </div>
+        <button className="text-xs text-gray-400 hover:text-black dark:hover:text-white shrink-0" onClick={onDelete}>
+          {s.deleteFolder}
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        {folder.boxes.map((box) => (
+          <BoxCard
+            key={box.id}
+            box={box}
+            busy={busyBox === box.id}
+            s={s}
+            onRename={(name) => onRenameBox(box.id, name)}
+            onUpload={(l) => onUpload(box, l)}
+            onRemoveFile={(k) => onRemoveFile(box, k)}
+            onRemoveBox={() => onRemoveBox(box)}
+            onSplit={(n) => onSplit(box, n)}
+            onOpen={() => onOpen(box)}
+          />
+        ))}
+        <button
+          onClick={onAddBox}
+          className="rounded-xl border border-dashed border-gray-300 dark:border-white/20 text-sm font-medium text-gray-600 dark:text-white/70 hover:bg-gray-100 dark:hover:bg-white/10 min-h-[6rem]"
+        >
+          {s.addBox}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BoxCard({
+  box,
+  busy,
+  s,
+  onRename,
+  onUpload,
+  onRemoveFile,
+  onRemoveBox,
+  onSplit,
+  onOpen,
+}: {
+  box: StudyBox;
   busy: boolean;
+  s: StudyPlanText;
+  onRename: (name: string) => void;
   onUpload: (l: FileList | null) => void;
   onRemoveFile: (key: string) => void;
   onRemoveBox: () => void;
   onSplit: (parts: number) => void;
   onOpen: () => void;
 }) {
-  const { locale } = useLanguage();
-  const s = studyPlanText[locale];
   const inputRef = useRef<HTMLInputElement>(null);
   const [parts, setParts] = useState(2);
-  const learned = !!box.learnedOn;
-  const status = learned
-    ? `${format(s.boxLearned, box.learnedOn ?? '')} · ${format(s.boxProgress, box.reviewed.length)} · ${format(s.boxEnds, endDate(box) ?? '')}`
-    : box.files.length === 0
-      ? s.boxEmpty
-      : s.boxReady;
-  const canSplit = !learned && !box.noteId && box.files.length === 1 && box.files[0].kind === 'pdf';
+  const canSplit = !box.noteId && box.files.length === 1 && box.files[0].kind === 'pdf';
 
   return (
-    <div className={`${card} flex flex-col gap-3`}>
+    <div className="rounded-xl border border-gray-200 dark:border-white/10 p-3 flex flex-col gap-3">
       <div className="flex items-center gap-2">
-        <div className="text-2xl font-bold">T{box.number}</div>
-        <div className="flex-1 text-xs text-gray-500 dark:text-white/60">{status}</div>
-        {!learned && (
-          <button className="text-xs text-gray-400 hover:text-black dark:hover:text-white" onClick={onRemoveBox}>
-            {s.removeBox}
-          </button>
-        )}
+        <NameField
+          value={box.name}
+          onSave={onRename}
+          placeholder={s.boxNamePlaceholder}
+          className="flex-1 min-w-0 bg-transparent font-semibold outline-none"
+        />
+        <button className="text-xs text-gray-400 hover:text-black dark:hover:text-white shrink-0" onClick={onRemoveBox}>
+          {s.removeBox}
+        </button>
       </div>
 
       {box.files.length > 0 && (
@@ -378,7 +437,7 @@ function BoxCard({
           {box.files.map((f) => (
             <li key={f.key} className="flex items-center gap-2 text-xs">
               <span className="flex-1 min-w-0 truncate">{f.name}</span>
-              {!learned && !f.imported && (
+              {!f.imported && (
                 <button className="text-gray-400 hover:text-black dark:hover:text-white" onClick={() => onRemoveFile(f.key)}>
                   {s.removeFile}
                 </button>
@@ -388,30 +447,26 @@ function BoxCard({
         </ul>
       )}
 
-      {!learned && (
-        <>
-          <input
-            ref={inputRef}
-            type="file"
-            multiple
-            accept="image/*,application/pdf,.pdf"
-            className="hidden"
-            onChange={(e) => {
-              onUpload(e.target.files);
-              e.target.value = '';
-            }}
-          />
-          <button
-            className={`rounded-xl border border-dashed border-gray-300 dark:border-white/20 py-4 text-xs text-gray-500 dark:text-white/60 hover:bg-gray-100 dark:hover:bg-white/10 ${
-              box.files.length === 0 ? 'min-h-[5rem]' : ''
-            }`}
-            onClick={() => inputRef.current?.click()}
-            disabled={busy}
-          >
-            {busy ? '…' : box.files.length === 0 ? s.uploadHere : s.addFiles}
-          </button>
-        </>
-      )}
+      <input
+        ref={inputRef}
+        type="file"
+        multiple
+        accept="image/*,application/pdf,.pdf"
+        className="hidden"
+        onChange={(e) => {
+          onUpload(e.target.files);
+          e.target.value = '';
+        }}
+      />
+      <button
+        className={`rounded-lg border border-dashed border-gray-300 dark:border-white/20 py-3 text-xs text-gray-500 dark:text-white/60 hover:bg-gray-100 dark:hover:bg-white/10 ${
+          box.files.length === 0 ? 'min-h-[4rem]' : ''
+        }`}
+        onClick={() => inputRef.current?.click()}
+        disabled={busy}
+      >
+        {busy ? '…' : box.files.length === 0 ? s.uploadHere : s.addFiles}
+      </button>
 
       {canSplit && (
         <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-white/60 flex-wrap">

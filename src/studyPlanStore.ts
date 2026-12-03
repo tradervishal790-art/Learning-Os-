@@ -1,25 +1,24 @@
 // ============================================================
-// studyPlanStore.ts — "My files" daily plan, built from boxes (T1, T2, ...).
+// studyPlanStore.ts — "My files": one FOLDER per day of study content.
 //
 // Rules (decided with Vishal):
-//  - The learner adds a box (T1, T2, ...) and puts any photos/PDFs inside it.
-//  - 1 new topic per day per subject (max 2 subjects in parallel).
-//  - A learned box is revised on Day +1, +3, +7, +15 after the day it was learned.
-//  - Missed revisions become Overdue and are shown first. Nothing is skipped.
-//  - Dates are fixed from the day it was learned — they never depend on tapping Done.
-//    The day after its Day +15 date, the box and its files are cleared automatically
-//    and its number (e.g. T1) becomes free for the next new box. Revisions the learner
-//    never opened are counted as "unseen" (missed); until then they stay Overdue.
-//  - A long PDF can optionally be split into 2-5 parts (each part gets its own box).
+//  - A folder = one day's content. Inside it are sub-boxes (one per subject / part), each
+//    holding any photos or PDFs. A long PDF can be split into 2-5 sub-boxes inside the folder.
+//  - The folder's date is the day it was made. It comes back on Day +1, +3, +7 and +15.
+//  - There is NO Done button and no tracking of what was read: the app only presents the
+//    right folder on the right day. A day that is missed is simply gone (nothing "overdue").
+//  - The day after its Day +15 date the folder and its files are cleared automatically.
+//    Notes made from the files stay in the Notes library.
 //  - Metadata lives in localStorage; the files live in IndexedDB (studyFiles.ts).
 //    No AI, no cloud — this device only.
 // ============================================================
 
 export const CHECKPOINTS = [1, 3, 7, 15] as const;
-export const MAX_SUBJECTS = 2;
-export const MAX_BOXES = 30;
+export const MAX_FOLDERS = 20;
+export const MAX_BOXES = 12;
 
 const KEY = 'learning_os_study_plan';
+const BACKUP_KEY = 'learning_os_study_plan_v2_backup';
 
 export interface StudyFile {
   key: string; // IndexedDB key
@@ -29,44 +28,31 @@ export interface StudyFile {
   imported?: boolean;
 }
 
-export interface StudyTopic {
+/** A sub-box inside a folder (one subject, or one part of a split PDF). */
+export interface StudyBox {
   id: string;
-  subject: string;
-  /** Box number shown to the learner (T1, T2, ...). Reused after a box is cleared. */
-  number: number;
-  /** Creation order — decides which box is the next "new topic" (numbers get reused, this doesn't). */
-  seq: number;
+  name: string;
   files: StudyFile[];
-  /** Notes note holding this box's files (created on first Open). Kept when the box clears. */
+  /** Notes note holding this box's files (created on first Open). Kept when the folder clears. */
   noteId?: string;
-  /** Local date (YYYY-MM-DD) the learner marked it learned, or null. */
-  learnedOn: string | null;
-  /** Checkpoint days already revised. */
-  reviewed: number[];
+}
+
+export interface StudyFolder {
+  id: string;
+  name: string;
+  /** Local date (YYYY-MM-DD) the folder was made — Day 0. */
+  date: string;
+  boxes: StudyBox[];
 }
 
 export interface StudyPlanState {
-  version: 2;
-  subjects: string[];
-  topics: StudyTopic[];
-  nextSeq: number;
-  /** Boxes that reached their end date and were cleared. */
+  version: 3;
+  folders: StudyFolder[];
+  /** Folders that reached their end date and were cleared. */
   completed: number;
-  /** Revisions that were never opened before their box ended. */
-  missed: number;
 }
 
-export type RevisionState = 'overdue' | 'due-today';
-
-export interface RevisionTask {
-  topic: StudyTopic;
-  day: number;
-  dueDate: string;
-  state: RevisionState;
-  daysLate: number;
-}
-
-const empty = (): StudyPlanState => ({ version: 2, subjects: [], topics: [], nextSeq: 1, completed: 0, missed: 0 });
+const empty = (): StudyPlanState => ({ version: 3, folders: [], completed: 0 });
 
 export function todayKey(d = new Date()): string {
   const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -93,28 +79,68 @@ export function newId(): string {
   return `st_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
 }
 
+// ---- migration: old boxes (T1, T2, ...) -> folders --------------------------------------------
+
+/** "Book_Summary (pages 1-12).pdf" -> "Book_Summary" (parts of one split file share this). */
+export function baseFileName(name: string): string {
+  return name.replace(/\.[^.]+$/, '').replace(/\s*\(pages?\s[^)]*\)\s*$/i, '').trim();
+}
+
+interface OldTopic {
+  id: string;
+  subject: string;
+  seq: number;
+  files: StudyFile[];
+  noteId?: string;
+  learnedOn: string | null;
+}
+
+/** Boxes cut from the same file (same subject + same base name) become ONE folder with parts. */
+export function migrateV2(old: { topics: OldTopic[] }, today = todayKey()): StudyPlanState {
+  const groups = new Map<string, OldTopic[]>();
+  for (const t of [...old.topics].sort((a, b) => a.seq - b.seq)) {
+    if (!t.files || t.files.length === 0) continue; // empty boxes carry nothing
+    const key = `${t.subject}::${baseFileName(t.files[0].name)}`;
+    groups.set(key, [...(groups.get(key) ?? []), t]);
+  }
+  const folders: StudyFolder[] = [];
+  for (const list of groups.values()) {
+    const dates = list.map((t) => t.learnedOn).filter((d): d is string => !!d).sort();
+    const many = list.length > 1;
+    folders.push({
+      id: newId(),
+      name: baseFileName(list[0].files[0].name) || list[0].subject,
+      date: dates[0] ?? today,
+      boxes: list.map((t, i) => ({
+        id: t.id,
+        name: many ? `Part ${i + 1}` : t.subject,
+        files: t.files,
+        ...(t.noteId ? { noteId: t.noteId } : {}),
+      })),
+    });
+  }
+  folders.sort((a, b) => a.date.localeCompare(b.date));
+  return { ...empty(), folders };
+}
+
 export function loadPlan(): StudyPlanState {
   try {
     const raw = localStorage.getItem(KEY);
     if (!raw) return empty();
     const p = JSON.parse(raw);
-    if (!p || !Array.isArray(p.topics) || !Array.isArray(p.subjects)) return empty();
-    if (p.version === 2) return { ...empty(), ...p };
-    // v1 (one topic per file) -> v2 (boxes with files)
-    const topics: StudyTopic[] = p.topics.map((t: any, i: number) => ({
-      id: t.id,
-      subject: t.subject,
-      number: t.number,
-      seq: i + 1,
-      files: (t.fileKeys ?? []).map((key: string, j: number) => ({
-        key,
-        name: t.title ? (j === 0 ? t.title : `${t.title} ${j + 1}`) : `File ${j + 1}`,
-        kind: t.kind === 'pdf' ? 'pdf' : 'image',
-      })),
-      learnedOn: t.learnedOn ?? null,
-      reviewed: t.reviewed ?? [],
-    }));
-    return { ...empty(), subjects: p.subjects, topics, nextSeq: topics.length + 1 };
+    if (!p) return empty();
+    if (p.version === 3 && Array.isArray(p.folders)) return { ...empty(), ...p };
+    if (p.version === 2 && Array.isArray(p.topics)) {
+      const migrated = migrateV2(p);
+      try {
+        localStorage.setItem(BACKUP_KEY, raw); // keep the old data once, just in case
+        localStorage.setItem(KEY, JSON.stringify(migrated));
+      } catch {
+        // storage full: the migrated view still works in memory
+      }
+      return migrated;
+    }
+    return empty();
   } catch {
     return empty();
   }
@@ -130,146 +156,116 @@ export function savePlan(s: StudyPlanState): boolean {
   }
 }
 
-export function addSubject(state: StudyPlanState, name: string): StudyPlanState {
-  if (state.subjects.includes(name) || state.subjects.length >= MAX_SUBJECTS) return state;
-  return { ...state, subjects: [...state.subjects, name] };
+// ---- edits -------------------------------------------------------------------------------------
+
+const mapFolder = (s: StudyPlanState, id: string, fn: (f: StudyFolder) => StudyFolder): StudyPlanState => ({
+  ...s,
+  folders: s.folders.map((f) => (f.id === id ? fn(f) : f)),
+});
+
+const mapBox = (s: StudyPlanState, folderId: string, boxId: string, fn: (b: StudyBox) => StudyBox): StudyPlanState =>
+  mapFolder(s, folderId, (f) => ({ ...f, boxes: f.boxes.map((b) => (b.id === boxId ? fn(b) : b)) }));
+
+/** New folder for `date` (default today) with one empty box, ready for files. */
+export function addFolder(state: StudyPlanState, name: string, boxName: string, date = todayKey()): StudyPlanState {
+  if (state.folders.length >= MAX_FOLDERS) return state;
+  const folder: StudyFolder = { id: newId(), name, date, boxes: [{ id: newId(), name: boxName, files: [] }] };
+  return { ...state, folders: [...state.folders, folder] };
 }
 
-/** Smallest box number not currently used in this subject — so a cleared T1 is reused. */
-export function nextFreeNumber(state: StudyPlanState, subject: string): number {
-  const used = new Set(state.topics.filter((t) => t.subject === subject).map((t) => t.number));
-  let n = 1;
-  while (used.has(n)) n++;
-  return n;
+export function renameFolder(state: StudyPlanState, id: string, name: string): StudyPlanState {
+  return mapFolder(state, id, (f) => ({ ...f, name }));
 }
 
-export function addBox(state: StudyPlanState, subject: string, files: StudyFile[] = []): StudyPlanState {
-  if (state.topics.length >= MAX_BOXES) return state;
-  const box: StudyTopic = {
-    id: newId(),
-    subject,
-    number: nextFreeNumber(state, subject),
-    seq: state.nextSeq,
-    files,
-    learnedOn: null,
-    reviewed: [],
-  };
-  return { ...state, topics: [...state.topics, box], nextSeq: state.nextSeq + 1 };
+export function removeFolder(state: StudyPlanState, id: string): StudyPlanState {
+  return { ...state, folders: state.folders.filter((f) => f.id !== id) };
 }
 
-export function addFilesToBox(state: StudyPlanState, id: string, files: StudyFile[]): StudyPlanState {
-  return { ...state, topics: state.topics.map((t) => (t.id === id ? { ...t, files: [...t.files, ...files] } : t)) };
+export function addBox(state: StudyPlanState, folderId: string, name: string): StudyPlanState {
+  return mapFolder(state, folderId, (f) =>
+    f.boxes.length >= MAX_BOXES ? f : { ...f, boxes: [...f.boxes, { id: newId(), name, files: [] }] }
+  );
 }
 
-export function removeFileFromBox(state: StudyPlanState, id: string, key: string): StudyPlanState {
-  return { ...state, topics: state.topics.map((t) => (t.id === id ? { ...t, files: t.files.filter((f) => f.key !== key) } : t)) };
+export function renameBox(state: StudyPlanState, folderId: string, boxId: string, name: string): StudyPlanState {
+  return mapBox(state, folderId, boxId, (b) => ({ ...b, name }));
 }
 
-/** Replaces one file in a box with several (used when splitting a PDF); returns the new state. */
-export function replaceFiles(state: StudyPlanState, id: string, files: StudyFile[]): StudyPlanState {
-  return { ...state, topics: state.topics.map((t) => (t.id === id ? { ...t, files } : t)) };
+export function removeBox(state: StudyPlanState, folderId: string, boxId: string): StudyPlanState {
+  return mapFolder(state, folderId, (f) => ({ ...f, boxes: f.boxes.filter((b) => b.id !== boxId) }));
+}
+
+export function addFilesToBox(state: StudyPlanState, folderId: string, boxId: string, files: StudyFile[]): StudyPlanState {
+  return mapBox(state, folderId, boxId, (b) => ({ ...b, files: [...b.files, ...files] }));
+}
+
+export function removeFileFromBox(state: StudyPlanState, folderId: string, boxId: string, key: string): StudyPlanState {
+  return mapBox(state, folderId, boxId, (b) => ({ ...b, files: b.files.filter((x) => x.key !== key) }));
+}
+
+/** Splitting a PDF: the box is replaced, in place, by one box per part (all inside the same folder). */
+export function splitBox(state: StudyPlanState, folderId: string, boxId: string, parts: StudyFile[]): StudyPlanState {
+  return mapFolder(state, folderId, (f) => {
+    const i = f.boxes.findIndex((b) => b.id === boxId);
+    if (i < 0) return f;
+    const base = f.boxes[i].name;
+    const made: StudyBox[] = parts.map((p, j) => ({ id: newId(), name: `${base} · ${j + 1}/${parts.length}`, files: [p] }));
+    return { ...f, boxes: [...f.boxes.slice(0, i), ...made, ...f.boxes.slice(i + 1)] };
+  });
 }
 
 /** Records the box's note and flags the given files as moved into it. */
-export function attachNote(state: StudyPlanState, id: string, noteId: string, imported: string[]): StudyPlanState {
-  return {
-    ...state,
-    topics: state.topics.map((t) =>
-      t.id === id ? { ...t, noteId, files: t.files.map((f) => (imported.includes(f.key) ? { ...f, imported: true } : f)) } : t
-    ),
-  };
+export function attachNote(state: StudyPlanState, folderId: string, boxId: string, noteId: string, imported: string[]): StudyPlanState {
+  return mapBox(state, folderId, boxId, (b) => ({
+    ...b,
+    noteId,
+    files: b.files.map((f) => (imported.includes(f.key) ? { ...f, imported: true } : f)),
+  }));
 }
 
-export function removeBox(state: StudyPlanState, id: string): StudyPlanState {
-  return { ...state, topics: state.topics.filter((t) => t.id !== id) };
+// ---- dates -------------------------------------------------------------------------------------
+
+/** The last day a folder is still available (its Day +15 date). */
+export function endDate(f: StudyFolder): string {
+  return addDays(f.date, CHECKPOINTS[CHECKPOINTS.length - 1]);
 }
 
-export function markLearned(state: StudyPlanState, id: string, today = todayKey()): StudyPlanState {
-  return {
-    ...state,
-    topics: state.topics.map((t) => (t.id === id && !t.learnedOn && t.files.length > 0 ? { ...t, learnedOn: today } : t)),
-  };
-}
-
-/** Marks a checkpoint done. The box is NOT cleared here — clearing is purely date-based (see sweepExpired). */
-export function markReviewed(state: StudyPlanState, id: string, day: number): StudyPlanState {
-  return {
-    ...state,
-    topics: state.topics.map((t) =>
-      t.id === id && !t.reviewed.includes(day) ? { ...t, reviewed: [...t.reviewed, day].sort((a, b) => a - b) } : t
-    ),
-  };
-}
-
-/** The last day a learned box is still available (its Day +15 date). */
-export function endDate(t: StudyTopic): string | null {
-  return t.learnedOn ? addDays(t.learnedOn, CHECKPOINTS[CHECKPOINTS.length - 1]) : null;
-}
-
-export interface ExpiredBox {
-  topic: StudyTopic;
-  /** Checkpoints that were never marked done. */
-  unseen: number;
-}
-
-/** Clears every box whose end date has passed (original dates — independent of Done). */
-export function sweepExpired(state: StudyPlanState, today = todayKey()): { state: StudyPlanState; expired: ExpiredBox[] } {
-  const expired: ExpiredBox[] = [];
-  const keep: StudyTopic[] = [];
-  for (const t of state.topics) {
-    const end = endDate(t);
-    if (end && daysBetween(end, today) > 0) {
-      expired.push({ topic: t, unseen: CHECKPOINTS.filter((d) => !t.reviewed.includes(d)).length });
-    } else keep.push(t);
-  }
+/** Clears every folder whose end date has passed. */
+export function sweepExpired(state: StudyPlanState, today = todayKey()): { state: StudyPlanState; expired: StudyFolder[] } {
+  const expired = state.folders.filter((f) => daysBetween(endDate(f), today) > 0);
   if (expired.length === 0) return { state, expired };
   return {
-    state: {
-      ...state,
-      topics: keep,
-      completed: state.completed + expired.length,
-      missed: state.missed + expired.reduce((n, e) => n + e.unseen, 0),
-    },
+    state: { ...state, folders: state.folders.filter((f) => !expired.includes(f)), completed: state.completed + expired.length },
     expired,
   };
 }
 
+export interface FolderTask {
+  folder: StudyFolder;
+  day: number;
+  dueDate: string;
+}
+
 export interface TodayView {
-  /** Per subject: the next box (by creation order) that has files and isn't learned yet — none if one was already learned today. */
-  newTopics: StudyTopic[];
-  doneToday: StudyTopic[];
-  /** Overdue first (most late first), then due today. */
-  revisions: RevisionTask[];
-  upcoming: { topic: StudyTopic; day: number; dueDate: string }[];
+  /** Folders made today (Day 0). */
+  todayFolders: StudyFolder[];
+  /** Folders whose Day +1/+3/+7/+15 is today. Missed days are not carried over. */
+  revisions: FolderTask[];
+  upcoming: FolderTask[];
 }
 
 export function buildToday(state: StudyPlanState, today = todayKey()): TodayView {
-  const newTopics: StudyTopic[] = [];
-  const doneToday: StudyTopic[] = [];
-  for (const subject of state.subjects) {
-    const mine = state.topics.filter((t) => t.subject === subject).sort((a, b) => a.seq - b.seq);
-    const learnedToday = mine.filter((t) => t.learnedOn === today);
-    doneToday.push(...learnedToday);
-    if (learnedToday.length === 0) {
-      const next = mine.find((t) => !t.learnedOn && t.files.length > 0);
-      if (next) newTopics.push(next);
-    }
-  }
-
-  const revisions: RevisionTask[] = [];
-  const upcoming: TodayView['upcoming'] = [];
-  for (const t of state.topics) {
-    if (!t.learnedOn) continue;
+  const todayFolders = state.folders.filter((f) => f.date === today);
+  const revisions: FolderTask[] = [];
+  const upcoming: FolderTask[] = [];
+  for (const folder of state.folders) {
     for (const day of CHECKPOINTS) {
-      if (t.reviewed.includes(day)) continue;
-      const dueDate = addDays(t.learnedOn, day);
-      const late = daysBetween(dueDate, today);
-      if (late > 0) revisions.push({ topic: t, day, dueDate, state: 'overdue', daysLate: late });
-      else if (late === 0) revisions.push({ topic: t, day, dueDate, state: 'due-today' as const, daysLate: 0 });
-      else upcoming.push({ topic: t, day, dueDate });
+      const dueDate = addDays(folder.date, day);
+      const diff = daysBetween(today, dueDate);
+      if (diff === 0) revisions.push({ folder, day, dueDate });
+      else if (diff > 0) upcoming.push({ folder, day, dueDate });
     }
   }
-  revisions.sort((a, b) => b.daysLate - a.daysLate || a.topic.seq - b.topic.seq);
   upcoming.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
-  return { newTopics, doneToday, revisions, upcoming };
+  return { todayFolders, revisions, upcoming };
 }

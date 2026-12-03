@@ -11,7 +11,7 @@ import { newAttachId, putImage, putPdf } from './attachStore';
 import { newPageId } from './pageOps';
 import { compressImage } from './imageTools';
 import { deleteStudyFile, getStudyFile } from './studyFiles';
-import type { StudyTopic } from './studyPlanStore';
+import type { StudyBox } from './studyPlanStore';
 
 const MAX_PDF_PAGES = 150;
 
@@ -56,7 +56,7 @@ async function pagesFromFile(blob: Blob, name: string, kind: 'pdf' | 'image'): P
 }
 
 /** Makes sure the box has a note holding all its files. Safe to call on every Open. */
-export async function ensureStudyNote(box: StudyTopic, title: string): Promise<PreparedNote> {
+export async function ensureStudyNote(box: StudyBox, title: string): Promise<PreparedNote> {
   const todo = box.files.filter((f) => !f.imported);
   const existing = box.noteId ? await loadNoteContent(box.noteId) : null;
 

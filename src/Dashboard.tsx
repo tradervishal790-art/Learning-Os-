@@ -17,10 +17,10 @@ import {
   attachNote as attachStudyNote,
   buildToday as buildStudyToday,
   loadPlan as loadStudyPlan,
-  markReviewed as markStudyReviewed,
   savePlan as saveStudyPlan,
   sweepExpired as sweepStudyExpired,
-  type StudyTopic,
+  type StudyBox,
+  type StudyFolder,
 } from './studyPlanStore';
 import { useRevisionItems } from './revisionItemsStore';
 import { getPersonalityProfile, savePersonalityProfile, clearPersonalityProfile } from './personalityProfileStore';
@@ -314,7 +314,8 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
   // only on navigating into the Revision tab), so nothing due gets missed.
   const [openRevisionId, setOpenRevisionId] = useState<string | null>(null);
   // "My files" revision opened straight from the Home banner.
-  const [studyOpen, setStudyOpen] = useState<{ topic: StudyTopic; day: number } | null>(null);
+  const [studyOpen, setStudyOpen] = useState<{ folder: StudyFolder; box: StudyBox } | null>(null);
+  const [studyExpanded, setStudyExpanded] = useState<string | null>(null);
   useRevisionItems(); // keeps the Home box fresh when something is added/removed
   const [showLearningQuiz, setShowLearningQuiz] = useState(false);
   // Alternative onboarding path — does NOT replace showLearningQuiz above,
@@ -840,18 +841,40 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
                   </div>
                   {studyDue.length > 0 && (
                     <div className="mt-2 divide-y divide-gray-100 dark:divide-white/10">
-                      {studyDue.map((r) => (
-                        <button
-                          key={`study-${r.topic.id}-${r.day}`}
-                          type="button"
-                          onClick={() => setStudyOpen({ topic: r.topic, day: r.day })}
-                          className="flex w-full items-center gap-3 py-3 text-left"
-                        >
-                          <span className="min-w-0 flex-1 truncate text-sm font-medium">T{r.topic.number}</span>
-                          <span className="shrink-0 text-xs text-gray-400 dark:text-white/40">Day +{r.day}</span>
-                          <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
-                        </button>
-                      ))}
+                      {studyDue.map((r) => {
+                        const rid = `study-${r.folder.id}-${r.day}`;
+                        const boxes = r.folder.boxes.filter((b) => b.files.length > 0);
+                        const open = studyExpanded === rid;
+                        return (
+                          <div key={rid}>
+                            <button
+                              type="button"
+                              onClick={() => (boxes.length === 1 ? setStudyOpen({ folder: r.folder, box: boxes[0] }) : setStudyExpanded(open ? null : rid))}
+                              aria-expanded={boxes.length > 1 ? open : undefined}
+                              className="flex w-full items-center gap-3 py-3 text-left"
+                            >
+                              <span className="min-w-0 flex-1 truncate text-sm font-medium">{r.folder.name}</span>
+                              <span className="shrink-0 text-xs text-gray-400 dark:text-white/40">Day +{r.day}</span>
+                              <ChevronRight className={`h-4 w-4 shrink-0 text-gray-400 transition-transform ${open ? 'rotate-90' : ''}`} />
+                            </button>
+                            {open && (
+                              <div className="space-y-2 pb-3">
+                                {boxes.map((b) => (
+                                  <button
+                                    key={b.id}
+                                    type="button"
+                                    onClick={() => setStudyOpen({ folder: r.folder, box: b })}
+                                    className="flex w-full items-center gap-3 rounded-xl border border-gray-200 px-3 py-2 text-left dark:border-white/10"
+                                  >
+                                    <span className="min-w-0 flex-1 truncate text-sm">{b.name}</span>
+                                    <ChevronRight className="h-4 w-4 shrink-0 text-gray-400" />
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                   {today.length === 0 && studyDue.length === 0 ? (
@@ -880,14 +903,12 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
                   )}
                   {studyOpen && (
                     <StudyNoteViewer
-                      key={studyOpen.topic.id}
-                      topic={studyOpen.topic}
-                      title={`T${studyOpen.topic.number}`}
-                      onPrepared={(noteId, imported) => saveStudyPlan(attachStudyNote(loadStudyPlan(), studyOpen.topic.id, noteId, imported))}
-                      onDone={() => {
-                        saveStudyPlan(markStudyReviewed(loadStudyPlan(), studyOpen.topic.id, studyOpen.day));
-                        setStudyOpen(null);
-                      }}
+                      key={studyOpen.box.id}
+                      box={studyOpen.box}
+                      title={`${studyOpen.folder.name} · ${studyOpen.box.name}`}
+                      onPrepared={(noteId, imported) =>
+                        saveStudyPlan(attachStudyNote(loadStudyPlan(), studyOpen.folder.id, studyOpen.box.id, noteId, imported))
+                      }
                       onClose={() => setStudyOpen(null)}
                     />
                   )}
