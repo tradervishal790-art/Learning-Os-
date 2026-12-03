@@ -45,13 +45,13 @@ const TEXT = {
     aButton: 'Read answers & match',
     needQuestions: 'Add questions first, then add their answers.',
     reading: (i: number, n: number) => `Reading file ${i} of ${n}…`,
-    addedQ: (n: number) => `${n} question(s) added below. Please check them, then add answers.`,
+    addedQ: (n: number) => `${n} ${n === 1 ? 'question' : 'questions'} added below. Check them, then add the answers.`,
     addedA: (a: number, n: number) => `${a} of ${n} answers matched. Please review below.`,
     tooMany: (n: number) => `Only the first ${n} files will be used.`,
     none: 'No questions could be read from these files — try clearer ones.',
     noneA: 'No answers could be read from these files — try clearer ones.',
     chooseFiles: 'Choose files',
-    filesChosen: (n: number) => `${n} file(s) selected`,
+    filesChosen: (n: number) => `${n} ${n === 1 ? 'file' : 'files'} selected`,
   },
   hi: {
     title: 'फोटो या PDF से जोड़ें (वैकल्पिक)',
@@ -174,7 +174,7 @@ export default function PhotoImport({ questions, onAppendQuestions, onReplaceQue
       try {
         const count = await enqueueDailyPhotos(qFiles);
         setQueuedCount(count);
-        setInfo(`${qFiles.length} file(s) saved for later. No AI was called. ${count} file(s) are waiting for future Daily Tests.`);
+        setInfo(`${qFiles.length} ${qFiles.length === 1 ? 'file' : 'files'} saved on this device. They haven't been sent to AI. ${count} ${count === 1 ? 'file is' : 'files are'} waiting for a future Daily Test.`);
         setQFiles([]);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Could not save these files for later.');
@@ -214,7 +214,7 @@ export default function PhotoImport({ questions, onAppendQuestions, onReplaceQue
         const newQuestions = uniqueQs.filter((q) => !existingIds.has(q.id));
         if (newQuestions.length > 0) onAppendQuestions(newQuestions);
         setWarnings(w);
-        setInfo(`${newQuestions.length} new question(s) added; ${duplicates} duplicate(s) skipped. Please review them before saving.${failedFiles.length ? ` Failed files: ${failedFiles.join(', ')}. You can retry those separately.` : ''}`);
+        setInfo(`${newQuestions.length} new ${newQuestions.length === 1 ? 'question' : 'questions'} added; ${duplicates} ${duplicates === 1 ? 'duplicate' : 'duplicates'} skipped. Review them before saving.${failedFiles.length ? ` Failed files: ${failedFiles.join(', ')}. You can retry those separately.` : ''}`);
         setQFiles([]);
       }
     } catch (err) {
