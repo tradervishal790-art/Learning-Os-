@@ -207,7 +207,7 @@ export default function DailyTest({ onStart, onExit }: { onStart: (paper: TestPa
           <div className={card}>
             <p className="font-semibold mb-2">Your progress</p>
             <p className="text-sm text-gray-600 dark:text-white/70">
-              {sum.total} questions in your bank · {queuedPhotos} photo/PDF file(s) waiting · {sum.daysCompleted} daily test{sum.daysCompleted !== 1 ? 's' : ''} finished · round {sum.round}
+              {sum.total} questions in your bank · {queuedPhotos} photo/PDF {queuedPhotos === 1 ? 'file' : 'files'} waiting · {sum.daysCompleted} daily test{sum.daysCompleted !== 1 ? 's' : ''} finished · round {sum.round}
             </p>
             <p className="text-sm text-gray-600 dark:text-white/70">
               {sum.left} questions not used yet in this round · about {sum.daysPerRound} days for the whole bank
