@@ -431,7 +431,7 @@ export default function FocusPlayer({ initialTopic = '', onClose }: { initialTop
     setBankToast(
       earn > 0
         ? `Skipped! +${Math.round(earn / 60)} min and a few Shorts saved to your bank 💰`
-        : 'Skipped! Your Shorts bank is full 💰'
+        : 'Skipped. Your Shorts time bank is full 💰'
     );
     // The Shorts the user skipped are saved for later (from the cached pool, so no extra quota).
     const interests = breakPrefs.interests;
