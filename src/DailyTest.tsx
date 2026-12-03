@@ -63,7 +63,7 @@ export default function DailyTest({ onStart, onExit }: { onStart: (paper: TestPa
             }
             setEditingBank(false);
             void getQueuedPhotoCount().then(setQueuedPhotos);
-            setMessage(p.questions.length ? `Question bank saved: ${p.questions.length} question(s).` : 'Question bank saved. Queued photos will be analyzed only when a test needs more questions.');
+            setMessage(p.questions.length ? `Question bank saved: ${p.questions.length} ${p.questions.length === 1 ? 'question' : 'questions'}.` : 'Question bank saved. Queued photos will be analyzed only when a test needs more questions.');
             refresh();
           }}
         />
@@ -95,8 +95,8 @@ export default function DailyTest({ onStart, onExit }: { onStart: (paper: TestPa
         const result = await processQueuedPhotosForDailyTest(neededReadyQuestions, setMessage);
         setQueuedPhotos(result.remainingFiles);
         current = loadDaily();
-        if (result.errors.length) setMessage(`Imported ${result.processedFiles} file(s). ${result.errors[0]} Remaining files are saved for retry.`);
-        else if (result.processedFiles > 0) setMessage(`Imported ${result.processedFiles} file(s) only when needed. ${result.remainingFiles} file(s) remain queued for later tests.`);
+        if (result.errors.length) setMessage(`Imported ${result.processedFiles} ${result.processedFiles === 1 ? 'file' : 'files'}. ${result.errors[0]} The remaining files are saved so you can try again.`);
+        else if (result.processedFiles > 0) setMessage(`Imported ${result.processedFiles} ${result.processedFiles === 1 ? 'file' : 'files'} only when needed. ${result.remainingFiles} ${result.remainingFiles === 1 ? 'file' : 'files'} are waiting for future tests.`);
       }
       const paper = getOrCreateTodayTest();
       if (!paper) {
@@ -197,7 +197,7 @@ export default function DailyTest({ onStart, onExit }: { onStart: (paper: TestPa
                 <input type="number" min={1} max={MAX_PER_DAY} value={perDayInput} onChange={(e) => setPerDayInput(e.target.value)} onBlur={commitPerDay} className={inputCls} />
               </label>
               <label className="text-sm">
-                <span className="block mb-1 text-gray-600 dark:text-white/70">Minutes per question (0 = no timer)</span>
+                <span className="block mb-1 text-gray-600 dark:text-white/70">Minutes per question (0 = no time limit)</span>
                 <input type="number" min={0} max={10} step={0.5} value={minInput} onChange={(e) => setMinInput(e.target.value)} onBlur={commitMinutes} className={inputCls} />
               </label>
             </div>
