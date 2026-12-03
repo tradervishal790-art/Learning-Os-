@@ -121,7 +121,7 @@ export function getRevisionData(revisionTasks: TranslationShape['revisionTasks']
         retention: 100,
         // NOTE: also flagged above — no translation key exists for this
         // "mastered" task line either.
-        task: 'Mastered — sab checkpoints ho gaye ✓',
+        task: 'Mastered — all checkpoints done ✓',
       });
       continue;
     }
