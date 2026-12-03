@@ -215,7 +215,7 @@ export default function Dictionary() {
                     ? "From Apte's Student's English–Sanskrit Dictionary (1920)."
                     : entry.sanskritMatches[0].src === 'm'
                       ? "From Monier-Williams' English–Sanskrit Dictionary (1851) — older and less precise, verify before relying on it."
-                      : 'Approximate: matched through the Hindi meaning, so a rare unrelated word is possible.'}
+                      : 'Approximate match: this result was found through its Hindi meaning, so it may not be the exact word.'}
                 </p>
               </>
             ) : (

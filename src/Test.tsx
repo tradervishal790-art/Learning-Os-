@@ -251,7 +251,7 @@ export default function Test() {
 
   const confirmSubmit = () => {
     const unanswered = activePaper ? activePaper.questions.length - answers.filter((a) => isAnswered(a)).length : 0;
-    const msg = unanswered > 0 ? `${unanswered} question(s) unanswered. Submit anyway?` : 'Submit the test now?';
+    const msg = unanswered > 0 ? `${unanswered} unanswered ${unanswered === 1 ? 'question' : 'questions'}. Submit anyway?` : 'Submit the test now?';
     setSubmitPrompt(msg);
   };
 
@@ -414,7 +414,7 @@ function TestList({
                   <p className="font-semibold truncate">{p.title}</p>
                   <p className="text-xs text-gray-400 dark:text-white/40">
                     {p.topic} · {p.questions.length} questions
-                    {p.durationMinutes > 0 ? ` · ${p.durationMinutes} min` : ' · no timer'}
+                    {p.durationMinutes > 0 ? ` · ${p.durationMinutes} min` : ' · no time limit'}
                   </p>
                 </div>
                 <div className="flex items-center justify-end gap-2 flex-shrink-0">
@@ -450,7 +450,7 @@ function TestList({
                 <p className="font-semibold truncate">{p.title}</p>
                 <p className="text-xs text-gray-400 dark:text-white/40">
                   {p.topic} · {p.questions.length} question{p.questions.length !== 1 ? 's' : ''}
-                  {p.durationMinutes > 0 ? ` · ${p.durationMinutes} min` : ' · no timer'}
+                  {p.durationMinutes > 0 ? ` · ${p.durationMinutes} min` : ' · no time limit'}
                 </p>
               </div>
               <div className="flex items-center justify-end gap-1.5 md:gap-2 flex-shrink-0">
@@ -808,7 +808,7 @@ function ResultsDashboard({
                 <div className="ml-8 mb-3 space-y-2 text-sm">
                   <p className="text-gray-600 dark:text-white/70">
                     <span className="font-medium">Your answer: </span>
-                    {answer && answer.type === 'subjective' && answer.text.trim() ? answer.text.trim() : <em>left blank</em>}
+                    {answer && answer.type === 'subjective' && answer.text.trim() ? answer.text.trim() : <em>Not answered</em>}
                   </p>
                   {(q as SubjectiveQuestion).modelAnswer && (
                     <p className="text-emerald-600 dark:text-emerald-400">

@@ -91,7 +91,7 @@ export default function TestBuilder({ initialPaper, onSave, onCancel, variant }:
 
   const handleSave = () => {
     if (!title.trim()) return setError('Give the test a title.');
-    if (!topic.trim()) return setError('Give the test a topic/subject.');
+    if (!topic.trim()) return setError('Enter the topic for this test.');
     if (questions.length === 0 && !isDaily) return setError('Add at least one question.');
     for (const [i, q] of questions.entries()) {
       if (!q.question.trim()) return setError(`Question ${i + 1} is empty.`);
@@ -127,7 +127,7 @@ export default function TestBuilder({ initialPaper, onSave, onCancel, variant }:
             />
           </div>
           <div>
-            <label className="block text-sm font-medium mb-1.5 text-gray-600 dark:text-white/70">Duration (min, 0 = no timer)</label>
+            <label className="block text-sm font-medium mb-1.5 text-gray-600 dark:text-white/70">Time limit (minutes, 0 = no time limit)</label>
             <input
               type="number"
               min={0}

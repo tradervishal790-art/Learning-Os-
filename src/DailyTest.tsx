@@ -63,7 +63,7 @@ export default function DailyTest({ onStart, onExit }: { onStart: (paper: TestPa
             }
             setEditingBank(false);
             void getQueuedPhotoCount().then(setQueuedPhotos);
-            setMessage(p.questions.length ? `Question bank saved: ${p.questions.length} question(s).` : 'Question bank saved. Queued photos will be analyzed only when a test needs more questions.');
+            setMessage(p.questions.length ? `Question bank saved: ${p.questions.length} ${p.questions.length === 1 ? 'question' : 'questions'}.` : 'Question bank saved. Queued photos will be analyzed only when a test needs more questions.');
             refresh();
           }}
         />
@@ -95,8 +95,8 @@ export default function DailyTest({ onStart, onExit }: { onStart: (paper: TestPa
         const result = await processQueuedPhotosForDailyTest(neededReadyQuestions, setMessage);
         setQueuedPhotos(result.remainingFiles);
         current = loadDaily();
-        if (result.errors.length) setMessage(`Imported ${result.processedFiles} file(s). ${result.errors[0]} Remaining files are saved for retry.`);
-        else if (result.processedFiles > 0) setMessage(`Imported ${result.processedFiles} file(s) only when needed. ${result.remainingFiles} file(s) remain queued for later tests.`);
+        if (result.errors.length) setMessage(`Imported ${result.processedFiles} ${result.processedFiles === 1 ? 'file' : 'files'}. ${result.errors[0]} The remaining files are saved so you can try again.`);
+        else if (result.processedFiles > 0) setMessage(`Imported ${result.processedFiles} ${result.processedFiles === 1 ? 'file' : 'files'} only when needed. ${result.remainingFiles} ${result.remainingFiles === 1 ? 'file' : 'files'} are waiting for future tests.`);
       }
       const paper = getOrCreateTodayTest();
       if (!paper) {
@@ -179,8 +179,8 @@ export default function DailyTest({ onStart, onExit }: { onStart: (paper: TestPa
                 <p className="font-semibold">{status === 'pending' ? (isMissed ? 'Your missed test is waiting' : "Today's test is ready") : state.bank.length === 0 ? 'Prepare a test from queued files' : "Today's test"}</p>
                 <p className="text-sm text-gray-500 dark:text-white/60 mb-4">
                   {state.pending
-                    ? `${state.pending.questions.length} questions${state.pending.durationMinutes > 0 ? ` · ${state.pending.durationMinutes} min` : ' · no timer'}${isMissed ? ' · same questions, not skipped' : ''}`
-                    : `${Math.min(sum.perDay, sum.total)} ready question(s) · ${queuedPhotos} file(s) waiting${state.minutesPerQuestion > 0 ? ` · up to ${Math.max(1, Math.round(Math.min(sum.perDay, Math.max(1, sum.total)) * state.minutesPerQuestion))} min` : ' · no timer'}`}
+                    ? `${state.pending.questions.length} questions${state.pending.durationMinutes > 0 ? ` · ${state.pending.durationMinutes} min` : ' · no time limit'}${isMissed ? ' · same questions, not skipped' : ''}`
+                    : `${Math.min(sum.perDay, sum.total)} ready ${Math.min(sum.perDay, sum.total) === 1 ? 'question' : 'questions'} · ${queuedPhotos} ${queuedPhotos === 1 ? 'file' : 'files'} waiting${state.minutesPerQuestion > 0 ? ` · up to ${Math.max(1, Math.round(Math.min(sum.perDay, Math.max(1, sum.total)) * state.minutesPerQuestion))} min` : ' · no time limit'}`}
                 </p>
                 <button onClick={start} disabled={preparing} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white font-semibold disabled:opacity-50">
                   <Play className="w-4 h-4" /> {preparing ? 'Preparing questions…' : 'Start today\'s test'}
@@ -197,7 +197,7 @@ export default function DailyTest({ onStart, onExit }: { onStart: (paper: TestPa
                 <input type="number" min={1} max={MAX_PER_DAY} value={perDayInput} onChange={(e) => setPerDayInput(e.target.value)} onBlur={commitPerDay} className={inputCls} />
               </label>
               <label className="text-sm">
-                <span className="block mb-1 text-gray-600 dark:text-white/70">Minutes per question (0 = no timer)</span>
+                <span className="block mb-1 text-gray-600 dark:text-white/70">Minutes per question (0 = no time limit)</span>
                 <input type="number" min={0} max={10} step={0.5} value={minInput} onChange={(e) => setMinInput(e.target.value)} onBlur={commitMinutes} className={inputCls} />
               </label>
             </div>
@@ -207,7 +207,7 @@ export default function DailyTest({ onStart, onExit }: { onStart: (paper: TestPa
           <div className={card}>
             <p className="font-semibold mb-2">Your progress</p>
             <p className="text-sm text-gray-600 dark:text-white/70">
-              {sum.total} questions in your bank · {queuedPhotos} photo/PDF file(s) waiting · {sum.daysCompleted} daily test{sum.daysCompleted !== 1 ? 's' : ''} finished · round {sum.round}
+              {sum.total} questions in your bank · {queuedPhotos} photo/PDF {queuedPhotos === 1 ? 'file' : 'files'} waiting · {sum.daysCompleted} daily test{sum.daysCompleted !== 1 ? 's' : ''} finished · round {sum.round}
             </p>
             <p className="text-sm text-gray-600 dark:text-white/70">
               {sum.left} questions not used yet in this round · about {sum.daysPerRound} days for the whole bank

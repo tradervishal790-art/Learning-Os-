@@ -147,7 +147,7 @@ async function generateDeepNotes(topic: string, videoContext: string | undefined
 
   if (!response.ok) {
     console.error('Generate notes API error:', response.status, data);
-    throw new Error(data?.error || `Notes generation failed (${response.status})`);
+    throw new Error(data?.error || `We couldn't create your notes. Please try again.`);
   }
 
   return data as DeepNotesData;
