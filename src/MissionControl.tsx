@@ -25,8 +25,8 @@ const engines: {
   { id: '01', title: 'Know Me', subtitle: 'Learner intelligence', detail: 'Understand your learning patterns', page: null, tone: 'from-violet-400/20 to-indigo-400/5' },
   { id: '02', title: 'Plan', subtitle: 'Adaptive roadmap', detail: 'Choose the next right topic', page: 'roadmap', tone: 'from-cyan-400/20 to-sky-400/5' },
   { id: '03', title: 'Learn', subtitle: 'Learning workspace', detail: 'Videos, notes and AI mentor', page: 'videos', tone: 'from-blue-400/20 to-indigo-400/5' },
-  { id: '04', title: 'Retain', subtitle: 'Memory intelligence', detail: 'Recall and revision sessions', page: 'revision', tone: 'from-emerald-400/20 to-teal-400/5' },
-  { id: '05', title: 'Prove', subtitle: 'Mastery evidence', detail: 'Tests and skill progress', page: 'test', tone: 'from-fuchsia-400/20 to-violet-400/5' },
+  { id: '04', title: 'Retain', subtitle: 'Remember what you learn', detail: 'Recall and revision sessions', page: 'revision', tone: 'from-emerald-400/20 to-teal-400/5' },
+  { id: '05', title: 'Prove', subtitle: 'Track what you have mastered', detail: 'Tests and skill progress', page: 'test', tone: 'from-fuchsia-400/20 to-violet-400/5' },
 ];
 
 export default function MissionControl({
@@ -132,7 +132,7 @@ export default function MissionControl({
             <div className="mt-1 text-xs font-medium text-cyan-700 dark:text-cyan-200/80">{engine.subtitle}</div>
             <p className="mt-3 min-h-9 text-xs leading-relaxed text-gray-500 dark:text-white/40">{engine.detail}</p>
             <div className="mt-4 flex items-center justify-between border-t border-gray-100 pt-3 text-[11px] text-gray-400 dark:border-white/[0.07] dark:text-white/35">
-              <span>{engine.id === '01' ? (hasLearningProfile ? 'Profile ready' : 'Set up profile') : 'Open engine'}</span>
+              <span>{engine.id === '01' ? (hasLearningProfile ? 'Profile ready' : 'Set up profile') : 'Open'}</span>
               <span className="transition group-hover:translate-x-1" aria-hidden="true">→</span>
             </div>
           </button>
