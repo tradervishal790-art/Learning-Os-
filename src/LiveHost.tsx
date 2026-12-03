@@ -123,9 +123,9 @@ export default function LiveHost({ paper, onExit }: { paper: TestPaper; onExit: 
     if (!code) return;
     const msg =
       takingNow > 0
-        ? `${takingNow} student(s) are still taking the test right now. Their unsent answers will be lost if you end it. End anyway?`
+        ? `${takingNow} ${takingNow === 1 ? 'student is' : 'students are'} still taking the test. Their unsent answers will be lost if you end it. End the test anyway?`
         : allowed.length - submissions.length > 0
-          ? `${allowed.length - submissions.length} student(s) on the list have not taken the test. Once you end it, nobody can join. End now?`
+          ? `${allowed.length - submissions.length} ${allowed.length - submissions.length === 1 ? 'student has' : 'students have'} not taken the test yet. Once you end it, nobody else can join. End the test now?`
           : 'End the test and show the ranking?';
     if (!(await askConfirm(msg, { danger: true }))) return;
     setBusy(true);
@@ -189,7 +189,7 @@ export default function LiveHost({ paper, onExit }: { paper: TestPaper; onExit: 
         <div className={card}>
           <p className="font-semibold mb-1">{playable.length} question{playable.length !== 1 ? 's' : ''} will be used</p>
           <p className="text-sm text-gray-500 dark:text-white/60 mb-4">
-            {paper.durationMinutes > 0 ? `Timer: ${paper.durationMinutes} min for everyone.` : 'No timer — you end the test yourself.'}
+            {paper.durationMinutes > 0 ? `Timer: ${paper.durationMinutes} min for everyone.` : 'No time limit — you decide when to end the test.'}
           </p>
           {skipped > 0 && (
             <p className="text-sm mb-4 px-3 py-2 rounded-lg bg-amber-100 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300">
@@ -227,7 +227,7 @@ export default function LiveHost({ paper, onExit }: { paper: TestPaper; onExit: 
               </button>
             </div>
             <p className="text-xs text-gray-400 dark:text-white/40 mt-4">
-              {paper.durationMinutes > 0 ? `Each student gets ${paper.durationMinutes} min from the moment THEY press Start.` : 'No timer — each student finishes when they submit.'}
+              {paper.durationMinutes > 0 ? `Each student gets ${paper.durationMinutes} min from the moment THEY press Start.` : 'No time limit — each student can submit when they are ready.'}
             </p>
           </div>
 
@@ -344,7 +344,7 @@ function GuestList({
     try {
       await addAllowed(code, entries);
       setText('');
-      setNote(`${entries.length} added${invalid.length ? `, ${invalid.length} invalid skipped` : ''}.`);
+      setNote(`${entries.length} added${invalid.length ? `; ${invalid.length} invalid ${invalid.length === 1 ? 'entry was' : 'entries were'} skipped` : ''}.`);
     } catch {
       onError('Could not save the numbers. Check your internet and try again.');
     } finally {
