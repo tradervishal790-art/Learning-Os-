@@ -414,7 +414,7 @@ function TestList({
                   <p className="font-semibold truncate">{p.title}</p>
                   <p className="text-xs text-gray-400 dark:text-white/40">
                     {p.topic} · {p.questions.length} questions
-                    {p.durationMinutes > 0 ? ` · ${p.durationMinutes} min` : ' · no timer'}
+                    {p.durationMinutes > 0 ? ` · ${p.durationMinutes} min` : ' · no time limit'}
                   </p>
                 </div>
                 <div className="flex items-center justify-end gap-2 flex-shrink-0">
@@ -450,7 +450,7 @@ function TestList({
                 <p className="font-semibold truncate">{p.title}</p>
                 <p className="text-xs text-gray-400 dark:text-white/40">
                   {p.topic} · {p.questions.length} question{p.questions.length !== 1 ? 's' : ''}
-                  {p.durationMinutes > 0 ? ` · ${p.durationMinutes} min` : ' · no timer'}
+                  {p.durationMinutes > 0 ? ` · ${p.durationMinutes} min` : ' · no time limit'}
                 </p>
               </div>
               <div className="flex items-center justify-end gap-1.5 md:gap-2 flex-shrink-0">
