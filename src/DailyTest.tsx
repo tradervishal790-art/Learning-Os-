@@ -179,8 +179,8 @@ export default function DailyTest({ onStart, onExit }: { onStart: (paper: TestPa
                 <p className="font-semibold">{status === 'pending' ? (isMissed ? 'Your missed test is waiting' : "Today's test is ready") : state.bank.length === 0 ? 'Prepare a test from queued files' : "Today's test"}</p>
                 <p className="text-sm text-gray-500 dark:text-white/60 mb-4">
                   {state.pending
-                    ? `${state.pending.questions.length} questions${state.pending.durationMinutes > 0 ? ` · ${state.pending.durationMinutes} min` : ' · no timer'}${isMissed ? ' · same questions, not skipped' : ''}`
-                    : `${Math.min(sum.perDay, sum.total)} ready question(s) · ${queuedPhotos} file(s) waiting${state.minutesPerQuestion > 0 ? ` · up to ${Math.max(1, Math.round(Math.min(sum.perDay, Math.max(1, sum.total)) * state.minutesPerQuestion))} min` : ' · no timer'}`}
+                    ? `${state.pending.questions.length} questions${state.pending.durationMinutes > 0 ? ` · ${state.pending.durationMinutes} min` : ' · no time limit'}${isMissed ? ' · same questions, not skipped' : ''}`
+                    : `${Math.min(sum.perDay, sum.total)} ready ${Math.min(sum.perDay, sum.total) === 1 ? 'question' : 'questions'} · ${queuedPhotos} ${queuedPhotos === 1 ? 'file' : 'files'} waiting${state.minutesPerQuestion > 0 ? ` · up to ${Math.max(1, Math.round(Math.min(sum.perDay, Math.max(1, sum.total)) * state.minutesPerQuestion))} min` : ' · no time limit'}`}
                 </p>
                 <button onClick={start} disabled={preparing} className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white dark:bg-indigo-500 dark:text-white font-semibold disabled:opacity-50">
                   <Play className="w-4 h-4" /> {preparing ? 'Preparing questions…' : 'Start today\'s test'}
