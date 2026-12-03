@@ -193,7 +193,7 @@ export default function LiveHost({ paper, onExit }: { paper: TestPaper; onExit: 
           </p>
           {skipped > 0 && (
             <p className="text-sm mb-4 px-3 py-2 rounded-lg bg-amber-100 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300">
-              {skipped} question(s) left out: they have no answer key, or are short-answer questions that need self-marking.
+              {skipped} {skipped === 1 ? 'question was' : 'questions were'} left out because no answer key was provided, or the question needs to be marked manually.
             </p>
           )}
           <button onClick={handleCreate} disabled={busy || playable.length === 0} className={primaryBtn}>
