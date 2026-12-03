@@ -491,7 +491,7 @@ function DashboardInner({ userData, onUpdateUserData, onRegenerateRoadmap, onGen
 
     const profile = getLearningProfile();
     if (!profile) {
-      setCustomError('Complete the Learning Style Quiz first.');
+      setCustomError('Complete the Learning Style Quiz to build your learning profile.');
       return;
     }
 
