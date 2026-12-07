@@ -693,6 +693,25 @@ export interface TranslationShape {
       searchFailed: string;
     };
   };
+  voice: {
+    mic: string;
+    micStop: string;
+    micEmpty: string;
+    micError: string;
+    micDenied: string;
+    micUnsupported: string;
+    listen: string;
+    stopListening: string;
+    voiceTitle: string;
+    speed: string;
+    slow: string;
+    normal: string;
+    fast: string;
+    male: string;
+    female: string;
+    close: string;
+    previewText: string;
+  };
   mentor: {
     header: { title: string; subtitle: string };
     suggestedPrompts: [
@@ -2259,6 +2278,25 @@ export const translations: Record<Locale, TranslationShape> = {
         searchFailed: 'Search is unavailable right now. Please try again.',
       },
     },
+    voice: {
+      mic: 'Speak',
+      micStop: 'Stop and send',
+      micEmpty: 'Couldn\'t hear anything. Try again.',
+      micError: 'Couldn\'t understand that. Please try again.',
+      micDenied: 'Microphone is blocked. Allow it in your browser settings.',
+      micUnsupported: 'This browser can\'t record voice.',
+      listen: 'Listen',
+      stopListening: 'Stop',
+      voiceTitle: 'Voice',
+      speed: 'Speed',
+      slow: 'Slow',
+      normal: 'Normal',
+      fast: 'Fast',
+      male: 'Male voice',
+      female: 'Female voice',
+      close: 'Close',
+      previewText: 'Hello! I am your mentor. This is how I sound.',
+    },
     mentor: {
       header: { title: 'AI Mentor', subtitle: "Stuck? Ask here — it knows what you're learning right now" },
       suggestedPrompts: [
@@ -3824,6 +3862,25 @@ export const translations: Record<Locale, TranslationShape> = {
         noVideosFound: 'कोई वीडियो नहीं मिला, कुछ और खोजें',
         searchFailed: 'खोज विफल हुई, कंसोल जांचें',
       },
+    },
+    voice: {
+      mic: 'बोलिए',
+      micStop: 'रोकें और भेजें',
+      micEmpty: 'कुछ सुनाई नहीं दिया। फिर से कोशिश करें।',
+      micError: 'समझ नहीं आया। कृपया फिर से कोशिश करें।',
+      micDenied: 'माइक्रोफ़ोन बंद है। ब्राउज़र सेटिंग में अनुमति दें।',
+      micUnsupported: 'यह ब्राउज़र आवाज़ रिकॉर्ड नहीं कर सकता।',
+      listen: 'सुनें',
+      stopListening: 'रोकें',
+      voiceTitle: 'आवाज़',
+      speed: 'गति',
+      slow: 'धीमी',
+      normal: 'सामान्य',
+      fast: 'तेज़',
+      male: 'पुरुष आवाज़',
+      female: 'महिला आवाज़',
+      close: 'बंद करें',
+      previewText: 'नमस्ते! मैं आपका मेंटर हूँ। मेरी आवाज़ ऐसी है।',
     },
     mentor: {
       header: { title: 'AI मेंटर', subtitle: 'अटक गए? यहां पूछें — इसे पता है आप अभी क्या सीख रहे हैं' },
@@ -5392,6 +5449,25 @@ export const translations: Record<Locale, TranslationShape> = {
         noVideosFound: 'No videos found for this search. Try a different topic or search term.',
         searchFailed: 'Search is unavailable right now. Please try again.',
       },
+    },
+    voice: {
+      mic: 'Bolo',
+      micStop: 'Roko aur bhejo',
+      micEmpty: 'Kuch sunai nahi diya. Phir se try karo.',
+      micError: 'Samajh nahi aaya. Phir se try karo.',
+      micDenied: 'Microphone band hai. Browser settings me allow karo.',
+      micUnsupported: 'Ye browser voice record nahi kar sakta.',
+      listen: 'Suno',
+      stopListening: 'Roko',
+      voiceTitle: 'Awaaz',
+      speed: 'Speed',
+      slow: 'Dheemi',
+      normal: 'Normal',
+      fast: 'Tez',
+      male: 'Male awaaz',
+      female: 'Female awaaz',
+      close: 'Band karo',
+      previewText: 'Namaste! Main aapka mentor hoon. Meri awaaz aisi hai.',
     },
     mentor: {
       header: { title: 'AI Mentor', subtitle: "Stuck? Ask here — it knows what you're learning right now" },

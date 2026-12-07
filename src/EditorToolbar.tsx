@@ -7,7 +7,8 @@ import {
   ListChecks, ListOrdered, Maximize2, Minus, Palette, Quote, Redo2, Search, Strikethrough, Subscript as SubIcon,
   Superscript as SupIcon, Table as TableIcon, Underline as UnderlineIcon, Undo2, Volume2, VolumeX, X, Keyboard,
 } from 'lucide-react';
-import { useTranslation } from './i18n/LanguageContext';
+import { useTranslation, useLanguage } from './i18n/LanguageContext';
+import { speak, stopSpeaking } from './sarvamVoice';
 import { format } from './i18n/format';
 import {
   ALL_FONTS, BASE_SIZE, FONT_GROUPS, HIGHLIGHT_COLORS, MAX_SIZE, MIN_SIZE, SIZE_PRESETS, TEXT_COLORS, cssToSize, sizeToCss, stepSize,
@@ -206,12 +207,13 @@ export default function EditorToolbar({
 }) {
   const t = useTranslation().notebook.editor;
   const at = useTranslation().notebook.attach as Record<string, string>;
+  const { locale } = useLanguage();
   const [finding, setFinding] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const speakingRef = useRef(false);
 
   // stop reading if the student leaves the note
-  useEffect(() => () => void window.speechSynthesis?.cancel(), []);
+  useEffect(() => () => stopSpeaking(), []);
 
   const s = useEditorState({
     editor,
@@ -268,10 +270,8 @@ export default function EditorToolbar({
   };
 
   const readAloud = () => {
-    const synth = window.speechSynthesis;
-    if (!synth) return;
     if (speakingRef.current) {
-      synth.cancel();
+      stopSpeaking();
       speakingRef.current = false;
       setSpeaking(false);
       return;
@@ -279,15 +279,13 @@ export default function EditorToolbar({
     const { from, to } = editor.state.selection;
     const text = (from !== to ? editor.state.doc.textBetween(from, to, '\n') : editor.getText({ blockSeparator: '\n' })).trim();
     if (!text) return;
-    const u = new SpeechSynthesisUtterance(text);
-    if (/[\u0900-\u097F]/.test(text)) u.lang = 'hi-IN'; // Devanagari text -> Hindi voice
-    u.onend = u.onerror = () => {
-      speakingRef.current = false;
-      setSpeaking(false);
-    };
     speakingRef.current = true;
     setSpeaking(true);
-    synth.speak(u);
+    // natural Sarvam voice; falls back to the device voice by itself if the voice server is unreachable
+    void speak(text, locale).finally(() => {
+      speakingRef.current = false;
+      setSpeaking(false);
+    });
   };
 
   const shortcuts: [string, string][] = [

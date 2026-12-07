@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import type { CSSProperties } from 'react';
 import { MENTOR_PREFILL_KEY } from './mentorPrefill';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Lightbulb, BookOpenText, Link2, ListChecks, Hammer, Bug, SendHorizontal, SquarePen, History, Trash2, X } from 'lucide-react';
+import { Lightbulb, BookOpenText, Link2, ListChecks, Hammer, Bug, SendHorizontal, Volume2, Square, SquarePen, History, Trash2, X } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { setImmersive, useImmersive } from './immersive';
 import { useTranslation, useLanguage } from './i18n/LanguageContext';
@@ -23,6 +23,9 @@ import {
 } from './mentorChatStore';
 import ConfirmDialog from './ConfirmDialog';
 import MentorText from './MentorText';
+import MicButton from './MicButton';
+import VoicePicker from './VoicePicker';
+import { speak, stopSpeaking } from './sarvamVoice';
 import { Renderer, createParser } from '@openuidev/react-lang';
 import { mentorUiLibrary } from './mentorUiLibrary';
 
@@ -196,7 +199,20 @@ export default function Mentor() {
     } catch {}
   }, []);
 
-  const sendMessage = async (text: string, ui = false) => {
+  const [speakingId, setSpeakingId] = useState<string | null>(null);
+  useEffect(() => () => stopSpeaking(), []); // stop talking when the student leaves the Mentor
+
+  const toggleSpeak = (msg: Message) => {
+    if (speakingId === msg.id) {
+      stopSpeaking();
+      setSpeakingId(null);
+      return;
+    }
+    setSpeakingId(msg.id);
+    void speak(msg.content, locale).finally(() => setSpeakingId((cur) => (cur === msg.id ? null : cur)));
+  };
+
+  const sendMessage = async (text: string, ui = false, viaVoice = false) => {
     if (!text.trim() || loading) return;
 
     const userMsg: Message = {
@@ -222,6 +238,11 @@ export default function Mentor() {
       timestamp: new Date(),
       ui: reply.ui || undefined,
     };
+    if (viaVoice && !reply.ui && chatIdRef.current === originId) {
+      // the student spoke, so the mentor answers out loud too
+      setSpeakingId(mentorMsg.id);
+      void speak(reply.text, locale).finally(() => setSpeakingId((cur) => (cur === mentorMsg.id ? null : cur)));
+    }
     if (chatIdRef.current === originId) {
       setMessages((prev) => [...prev, mentorMsg]);
     } else {
@@ -283,6 +304,7 @@ export default function Mentor() {
       <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} className="mb-2 w-full flex justify-end">
         <h1 className="sr-only">{t.mentor.header.title}</h1>
         <div className="flex gap-2">
+          <VoicePicker />
           <button
             onClick={openHistory}
             aria-label={t.mentor.history}
@@ -403,7 +425,18 @@ export default function Mentor() {
                   {msg.role === 'mentor' && msg.ui ? (
                     <Renderer response={msg.content} library={mentorUiLibrary} isStreaming={false} />
                   ) : msg.role === 'mentor' ? (
-                    <MentorText text={msg.content} />
+                    <>
+                      <MentorText text={msg.content} />
+                      <button
+                        onClick={() => toggleSpeak(msg)}
+                        aria-label={speakingId === msg.id ? t.voice.stopListening : t.voice.listen}
+                        title={speakingId === msg.id ? t.voice.stopListening : t.voice.listen}
+                        className="mt-2 inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-xs border border-gray-200 dark:border-white/10 hover:bg-gray-100 dark:hover:bg-white/10 transition"
+                      >
+                        {speakingId === msg.id ? <Square className="w-3.5 h-3.5" fill="currentColor" /> : <Volume2 className="w-3.5 h-3.5" strokeWidth={1.75} />}
+                        {speakingId === msg.id ? t.voice.stopListening : t.voice.listen}
+                      </button>
+                    </>
                   ) : (
                     <div className="whitespace-pre-wrap text-sm leading-relaxed">{msg.content}</div>
                   )}
@@ -459,6 +492,7 @@ export default function Mentor() {
               disabled={loading}
               className="flex-1 min-w-0 h-11 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-full md:rounded-xl px-4 placeholder-gray-400 dark:placeholder-white/40 focus:outline-none focus:border-black dark:focus:border-white"
             />
+            <MicButton disabled={loading} onText={(text) => void sendMessage(text, false, true)} />
             <button
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => sendMessage(input)}

@@ -12,6 +12,7 @@ import { generateAIText } from './_lib/aiFallback.js';
 import { buildMentorContents, type HistoryMessage } from './_lib/mentorHistory.js';
 import { formatStudentContext } from './_lib/mentorPrompt.js';
 import { MENTOR_UI_PROMPT } from './_lib/mentorUiPrompt.js';
+import { handleTts, handleStt } from './_lib/sarvamVoice.js';
 
 type Locale = 'en' | 'hi' | 'hinglish';
 
@@ -57,6 +58,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'POST only' });
   }
+
+  // Sarvam voice (text-to-speech / speech-to-text) lives here too, to stay within the 12-function limit.
+  if (req.query?.op === 'tts') return handleTts(req, res);
+  if (req.query?.op === 'stt') return handleStt(req, res);
 
   const { userMessage, context, history, studentContext, locale: rawLocale, ui } = (req.body ?? {}) as {
     userMessage?: string;
