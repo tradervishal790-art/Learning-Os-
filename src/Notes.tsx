@@ -1,7 +1,7 @@
 /// <reference types="vite/client" />
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { FileText, PenLine, Lightbulb, Calculator, TriangleAlert, Globe, Rocket, Target, Sparkles, Loader2, CirclePlay } from 'lucide-react';
+import { FileText, PenLine, Lightbulb, Calculator, TriangleAlert, Globe, Rocket, Target, Sparkles, Loader2, CirclePlay, Download } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useTranslation, useLanguage } from './i18n/LanguageContext';
 import type { TranslationShape } from './i18n/translations';
@@ -10,6 +10,7 @@ import { getPersonalityProfile } from './personalityProfileStore';
 import { buildPersonalityBrief } from './personalityBrief';
 import { extractYouTubeId } from './youtubeId';
 import RevisionAddButton from './RevisionAddButton';
+import { downloadAiNotesPdf } from './aiNotesPdf';
 
 // Lightweight markdown renderer for myNotes (## headings, - bullets,
 // **bold**, blank-line paragraph breaks) — no react-markdown dependency
@@ -170,6 +171,7 @@ export default function Notes({ videoTitle, videoDescription, videoId }: { video
   const { locale } = useLanguage();
   const [topic, setTopic] = useState(videoTitle || '');
   const [notes, setNotes] = useState<DeepNotesData | null>(null);
+  const [pdfState, setPdfState] = useState<'idle' | 'busy' | 'fail'>('idle');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [activeSection, setActiveSection] = useState('summary');
@@ -317,6 +319,20 @@ export default function Notes({ videoTitle, videoDescription, videoId }: { video
     insights: Sparkles,
   };
 
+  const downloadPdf = async () => {
+    if (!notes || pdfState === 'busy') return;
+    setPdfState('busy');
+    try {
+      await downloadAiNotesPdf(
+        notes.topic,
+        sections.map((sec) => ({ label: sec.label, content: (notes as any)[sec.key] }))
+      );
+      setPdfState('idle');
+    } catch {
+      setPdfState('fail');
+    }
+  };
+
   const renderContent = () => {
     if (!notes) return null;
     const section = sections.find((s) => s.id === activeSection) ?? sections[0];
@@ -458,6 +474,18 @@ export default function Notes({ videoTitle, videoDescription, videoId }: { video
               <h2 className="text-xl md:text-2xl font-bold">
                 {sections.find((s) => s.id === activeSection)?.label} — {notes.topic}
               </h2>
+              <button
+                onClick={() => void downloadPdf()}
+                disabled={pdfState === 'busy'}
+                title={pdfState === 'fail' ? t.notebook.dl.fail : `${t.notebook.dl.menu} PDF`}
+                aria-label={`${t.notebook.dl.menu} PDF`}
+                className={`flex-shrink-0 h-10 px-3 rounded-xl border text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-50 ${
+                  pdfState === 'fail' ? 'border-red-400 text-red-600 dark:text-red-300' : 'border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/10'
+                }`}
+              >
+                {pdfState === 'busy' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                PDF
+              </button>
               <RevisionAddButton
                 kind="ai"
                 className="flex-shrink-0"

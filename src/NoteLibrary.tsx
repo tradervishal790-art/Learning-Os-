@@ -19,6 +19,7 @@ import { sweepOrphanFiles, sweepOrphanFilesDaily } from './fileSweep';
 import { buildZip } from './zipStore';
 import type { ConflictInfo } from './conflict';
 import { downloadBlob } from './noteExport';
+import NoteDownloadDialog from './NoteDownloadDialog';
 import StudyDialog from './StudyDialog';
 import { STUDY_STATUSES, examChip, examSoon, examSortKey } from './studyInfo';
 import { askConfirm, askText } from './dialogApi';
@@ -135,6 +136,7 @@ export default function NoteLibrary() {
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [moveIds, setMoveIds] = useState<string[] | null>(null);
+  const [dlIds, setDlIds] = useState<string[] | null>(null); // open "Download notes" with these notes ticked
   const [showFolders, setShowFolders] = useState(false);
   const [toast, setToast] = useState<{ message: string; undo: IndexUndo<NoteMeta, NoteFolder> | null } | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -323,6 +325,7 @@ export default function NoteLibrary() {
           { label: t.rsheet.menu, icon: <ListChecks size={14} />, onClick: () => setSheetId(n.id) },
           { label: t.editTags, icon: <Tag size={14} />, onClick: () => editTags(n) },
           { label: t.move, icon: <FolderInput size={14} />, onClick: () => setMoveIds([n.id]) },
+          { label: t.dl.menu, icon: <Download size={14} />, onClick: () => setDlIds([n.id]) },
           { label: t.duplicate, icon: <Copy size={14} />, onClick: () => void duplicateNote(n.id).then(() => flashToast(t.toastDuplicated)) },
           n.archived
             ? { label: t.unarchive, icon: <ArchiveRestore size={14} />, onClick: () => withUndo(t.toastUnarchived, () => setArchived([n.id], false)) }
@@ -527,10 +530,10 @@ export default function NoteLibrary() {
         </button>
         <button
           className={`${btnGhost} !px-0 w-10 h-10 inline-flex items-center justify-center`}
-          onClick={() => void backupAll()}
+          onClick={() => setDlIds(selectMode ? [...selected] : [])}
           disabled={safetyBusy}
-          aria-label={safety.backupTitle}
-          title={safety.backupTitle}
+          aria-label={t.dl.title}
+          title={t.dl.title}
         >
           <Download size={16} />
         </button>
@@ -703,6 +706,7 @@ export default function NoteLibrary() {
                 </>
               ) : (
                 <>
+                  <button className={btnGhost} onClick={() => setDlIds([...selected])}>{t.dl.menu}</button>
                   <button className={btnGhost} onClick={() => setMoveIds([...selected])}>{t.move}</button>
                   <button className={btnGhost} onClick={() => { const ids = [...selected]; withUndo(view === 'archive' ? t.toastUnarchived : t.toastArchived, () => setArchived(ids, view !== 'archive')); exitSelect(); }}>
                     {view === 'archive' ? t.unarchive : t.archive}
@@ -807,6 +811,18 @@ export default function NoteLibrary() {
       })()}
 
       {/* move dialog */}
+      {dlIds && (
+        <NoteDownloadDialog
+          notes={idx.notes.filter((n) => !n.trashedAt)}
+          initialIds={dlIds}
+          labels={t.dl}
+          docxLabels={{ pdfPage: t.polish.docxPdfPage, photo: t.polish.docxPhoto, recording: t.polish.docxRecording }}
+          untitled={t.untitled}
+          onClose={() => setDlIds(null)}
+          onMessage={flashToast}
+          onBackup={() => void backupAll()}
+        />
+      )}
       {moveIds && (
         <div className="fixed inset-0 z-40 bg-black/40 flex items-center justify-center p-4" onClick={() => setMoveIds(null)}>
           <div
