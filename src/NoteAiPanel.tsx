@@ -21,7 +21,7 @@
  * quote, problem, suggestion, noIssues,
  * answerHeading, sourcesHeading, notEnoughInfo, mapHint, mapRepeat
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import {
@@ -462,6 +462,9 @@ function ExtractResult({
   );
 }
 
+// OpenUI flip cards (like the Mentor's interactive answers): loaded only when flashcards are shown.
+const FlashcardDeck = lazy(() => import('./FlashcardDeck'));
+
 function FlashcardsResult(props: {
   cards: FlashCards;
   t: Translate;
@@ -470,22 +473,31 @@ function FlashcardsResult(props: {
   const { cards, t } = props;
   const [created, setCreated] = useState(false);
   if (!cards.length) return <p className="text-sm text-slate-600 dark:text-slate-300">{t('nothingFound')}</p>;
+  const plain = (
+    <ul className="space-y-2">
+      {cards.map((c, i) => (
+        <li key={i} className={`${CARD} space-y-2`}>
+          <div>
+            <div className={MUTED}>{t('cardFront')}</div>
+            <div className="text-sm font-medium text-slate-900 dark:text-slate-100">{c.front}</div>
+          </div>
+          <div>
+            <div className={MUTED}>{t('cardBack')}</div>
+            <div className="text-sm text-slate-700 dark:text-slate-300">{c.back}</div>
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <div className="space-y-3">
-      <ul className="space-y-2">
-        {cards.map((c, i) => (
-          <li key={i} className={`${CARD} space-y-2`}>
-            <div>
-              <div className={MUTED}>{t('cardFront')}</div>
-              <div className="text-sm font-medium text-slate-900 dark:text-slate-100">{c.front}</div>
-            </div>
-            <div>
-              <div className={MUTED}>{t('cardBack')}</div>
-              <div className="text-sm text-slate-700 dark:text-slate-300">{c.back}</div>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <Suspense fallback={<p className="text-sm text-slate-600 dark:text-slate-300">{t('loading')}</p>}>
+        <FlashcardDeck
+          cards={cards}
+          labels={{ front: t('cardFront'), back: t('cardBack'), show: t('showAnswer'), hide: t('hideAnswer') }}
+          fallback={plain}
+        />
+      </Suspense>
       {props.onCreate ? (
         <button
           type="button"
