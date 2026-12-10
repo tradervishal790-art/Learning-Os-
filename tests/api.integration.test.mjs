@@ -146,6 +146,37 @@ test('mentor: ui:true switches to the OpenUI prompt', async () => {
   assert.doesNotMatch(sys, /Maximum 120 words/);
 });
 
+test('mentor: uiKind picks the interactive prompt and adds that layout instruction', async () => {
+  const cases = { quiz: 'Quiz of 3 to 5', steps: 'Steps checklist', mistakes: 'Mistake items', deepdive: 'Section items', analogy: 'one Analogy' };
+  let u = 60;
+  for (const [kind, phrase] of Object.entries(cases)) {
+    await call(mentor, { token: USER(u++), body: { userMessage: 'anything, in any language', uiKind: kind, locale: 'hi' } });
+    const sys = gemCalls().at(-1).body.system_instruction.parts[0].text;
+    assert.match(sys, /Component Signatures/, kind + ' uses the OpenUI prompt');
+    assert.match(sys, new RegExp(phrase), kind + ' hint');
+    assert.doesNotMatch(sys, /Maximum 120 words/, kind);
+    assert.match(sys, /Hindi \(Devanagari script\)/, kind + ' keeps the reply language');
+  }
+});
+
+test('mentor: ui:true without a uiKind is still interactive, with no layout hint', async () => {
+  await call(mentor, { token: USER(70), body: { userMessage: 'quiz me', ui: true } });
+  const sys = gemCalls()[0].body.system_instruction.parts[0].text;
+  assert.match(sys, /Component Signatures/);
+  assert.doesNotMatch(sys, /The student tapped/);
+});
+
+test('mentor: an unknown or wrongly typed uiKind is ignored (normal text answer)', async () => {
+  let u = 71;
+  for (const uiKind of ['hack', '', 7, {}, ['steps'], null]) {
+    calls = [];
+    await call(mentor, { token: USER(u++), body: { userMessage: 'hi', uiKind } });
+    const sys = gemCalls()[0].body.system_instruction.parts[0].text;
+    assert.match(sys, /Maximum 120 words/, JSON.stringify(uiKind));
+    assert.doesNotMatch(sys, /Component Signatures/, JSON.stringify(uiKind));
+  }
+});
+
 test('mentor: very long context is truncated to 120 chars in the prompt', async () => {
   await call(mentor, { token: USER(25), body: { userMessage: 'hi', context: 'A'.repeat(500) } });
   const sys = gemCalls()[0].body.system_instruction.parts[0].text;

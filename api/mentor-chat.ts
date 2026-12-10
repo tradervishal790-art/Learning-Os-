@@ -12,6 +12,7 @@ import { generateAIText } from './_lib/aiFallback.js';
 import { buildMentorContents, type HistoryMessage } from './_lib/mentorHistory.js';
 import { formatStudentContext } from './_lib/mentorPrompt.js';
 import { MENTOR_UI_PROMPT } from './_lib/mentorUiPrompt.js';
+import { parseUiKind, uiKindHint, type MentorUiKind } from './_lib/mentorUiKinds.js';
 import { handleTts, handleStt } from './_lib/sarvamVoice.js';
 
 type Locale = 'en' | 'hi' | 'hinglish';
@@ -45,11 +46,11 @@ Scope and safety:
 - If the question is not about learning, answer in two lines and steer back to their study goal.`;
 
 // Interactive mode (OpenUI): the reply is OpenUI Lang that the client renders as real components.
-const buildUiInstructions = (topic: string, locale: Locale) => `${MENTOR_UI_PROMPT}
+const buildUiInstructions = (topic: string, locale: Locale, kind: MentorUiKind | null) => `${MENTOR_UI_PROMPT}
 
 Reply language for ALL visible text: ${languageInstruction(locale)} only.
 ${topic ? `The student's most recently watched video (use only if it helps): ${topic}` : ''}
-Address the student respectfully (in Hindi/Hinglish use "aap"). If the question is not about learning, still answer with a single short Text inside Stack.`;
+${kind ? `${uiKindHint(kind)}\n` : ''}Address the student respectfully (in Hindi/Hinglish use "aap"). If the question is not about learning, still answer with a single short Text inside Stack.`;
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const uid = await requireUser(req, res);
@@ -63,19 +64,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.query?.op === 'tts') return handleTts(req, res);
   if (req.query?.op === 'stt') return handleStt(req, res);
 
-  const { userMessage, context, history, studentContext, locale: rawLocale, ui } = (req.body ?? {}) as {
+  const { userMessage, context, history, studentContext, locale: rawLocale, ui, uiKind: rawUiKind } = (req.body ?? {}) as {
     userMessage?: string;
     context?: string;
     history?: HistoryMessage[];
     studentContext?: unknown;
     locale?: string;
     ui?: boolean;
+    uiKind?: string;
   };
 
   if (!userMessage?.trim()) {
     return res.status(400).json({ error: 'userMessage required' });
   }
   const locale: Locale = rawLocale === 'hi' || rawLocale === 'en' ? rawLocale : 'hinglish';
+  // A known uiKind (which quick-prompt button was tapped) always means an interactive reply; unknown values are ignored.
+  const uiKind = parseUiKind(rawUiKind);
+  const interactive = ui === true || uiKind !== null;
 
   const apiKey = process.env.VITE_GEMINI_API_KEY;
   const minimaxApiKey = process.env.MINIMAX_API_KEY;
@@ -91,7 +96,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       geminiApiKey: apiKey,
       minimaxApiKey,
       systemInstruction:
-        (ui === true ? buildUiInstructions(topic, locale) : buildSystemInstructions(topic, locale)) +
+        (interactive ? buildUiInstructions(topic, locale, uiKind) : buildSystemInstructions(topic, locale)) +
         formatStudentContext(studentContext),
       contents,
       // Gemini 2.5+/3.x "thinking" tokens are billed against maxOutputTokens, so with the default

@@ -6,8 +6,6 @@ import { Lightbulb, BookOpenText, Link2, ListChecks, Hammer, Bug, SendHorizontal
 import type { LucideIcon } from 'lucide-react';
 import { setImmersive, useImmersive } from './immersive';
 import { useTranslation, useLanguage } from './i18n/LanguageContext';
-import { format } from './i18n/format';
-import type { TranslationShape } from './i18n/translations';
 import { buildMentorStudentContext } from './mentorContext';
 import { authFetch } from './apiFetch';
 import {
@@ -26,8 +24,11 @@ import MentorText from './MentorText';
 import MicButton from './MicButton';
 import VoicePicker from './VoicePicker';
 import { speak, stopSpeaking } from './sarvamVoice';
-import { Renderer, createParser } from '@openuidev/react-lang';
+import { Renderer } from '@openuidev/react-lang';
 import { mentorUiLibrary } from './mentorUiLibrary';
+import { MentorUiLabelsContext } from './mentorUiContext';
+import { QUICK_PROMPT_UI_KIND, type UiKind } from './mentorUiReply';
+import { generateMentorResponse, type SendMentorRequest } from './mentorClient';
 
 
 interface Message {
@@ -39,84 +40,16 @@ interface Message {
   ui?: boolean;
 }
 
-// ============================================
-// MENTOR RESPONSE — now routed through /api/mentor-chat
-// ============================================
-// The Gemini key used to be called directly from the browser with
-// `import.meta.env.VITE_GEMINI_API_KEY` in the URL, which gets baked
-// into the client bundle and is readable by anyone. The system prompt
-// + actual Gemini call now live server-side in api/mentor-chat.ts —
-// this function just sends the conversation and gets text back.
-//
-// `mentorErrors` is passed in (rather than called via useTranslation)
-// since this is a plain async helper, not a component.
-// Parser for interactive (OpenUI) replies — created once, parsers memoize by identity.
-const uiParser = createParser(mentorUiLibrary.toJSONSchema(), mentorUiLibrary.root);
-
-/** Models sometimes wrap code in ``` fences despite the prompt; strip them. */
-const stripFences = (t: string) => t.replace(/^\s*```[a-z-]*\s*\n?/i, '').replace(/\n?```\s*$/, '').trim();
-
-async function generateMentorResponse(
-  userMessage: string,
-  context: string,
-  history: Message[],
-  mentorErrors: TranslationShape['mentor']['errors'],
-  locale: string,
-  ui: boolean
-): Promise<{ text: string; ui: boolean }> {
-  try {
-    const response = await authFetch('/api/mentor-chat', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        userMessage,
-        context,
-        history: history.slice(-6).map((m) => ({ role: m.role, content: m.content })),
-        locale,
-        studentContext: buildMentorStudentContext(),
-        ui,
-      }),
-    });
-
-    const data = await response.json().catch(() => ({}));
-
-    if (!response.ok) {
-      console.error('Mentor chat API error:', response.status, data);
-      return { text: data?.error || format(mentorErrors.generic, response.status), ui: false };
-    }
-
-    if (!data?.text) {
-      return { text: mentorErrors.noResponse, ui: false };
-    }
-
-    if (ui) {
-      // Show components only if the reply really parses into some; otherwise fall back to plain text
-      // so a malformed model answer never leaves the student with a blank bubble.
-      const code = stripFences(data.text);
-      try {
-        if (uiParser.parse(code).root) return { text: code, ui: true };
-      } catch {
-        // fall through to plain text
-      }
-    }
-
-    // Let the user know explicitly if a response still got cut off,
-    // instead of silently showing an incomplete sentence.
-    if (data.finishReason === 'MAX_TOKENS') {
-      return { text: data.text + mentorErrors.truncatedSuffix, ui: false };
-    }
-
-    return { text: data.text, ui: false };
-  } catch (error) {
-    console.error('Mentor chat fetch failed:', error);
-    return { text: mentorErrors.network, ui: false };
-  }
-}
+// The request itself lives in mentorClient.ts; here it gets the login token and the student context.
+const sendToMentor: SendMentorRequest = (body) =>
+  authFetch('/api/mentor-chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, studentContext: buildMentorStudentContext() }),
+  });
 
 // Quick-prompt icons by position (the translation data still carries emoji; the UI uses these instead).
 const PROMPT_ICONS: LucideIcon[] = [Lightbulb, BookOpenText, Link2, ListChecks, Hammer, Bug];
-// Same positions: which quick prompts get an interactive (OpenUI) answer. "Quiz me" -> clickable quiz.
-const PROMPT_UI = [false, false, false, true, false, false];
 
 /** Strips a leading emoji from a translated label ("👤 You" -> "You"). */
 const stripEmoji = (label: string) => label.replace(/^[\p{Extended_Pictographic}\uFE0F\s]+/u, '');
@@ -212,7 +145,7 @@ export default function Mentor() {
     void speak(msg.content, locale).finally(() => setSpeakingId((cur) => (cur === msg.id ? null : cur)));
   };
 
-  const sendMessage = async (text: string, ui = false, viaVoice = false) => {
+  const sendMessage = async (text: string, uiKind: UiKind | null = null, viaVoice = false) => {
     if (!text.trim() || loading) return;
 
     const userMsg: Message = {
@@ -229,7 +162,7 @@ export default function Mentor() {
     setInput('');
     setPending((p) => [...p, originId]);
 
-    const reply = await generateMentorResponse(text, contextTopic, priorHistory, t.mentor.errors, locale, ui);
+    const reply = await generateMentorResponse(sendToMentor, text, contextTopic, priorHistory, t.mentor.errors, locale, uiKind);
 
     const mentorMsg: Message = {
       id: (Date.now() + 1).toString(),
@@ -423,7 +356,9 @@ export default function Mentor() {
                     {stripEmoji(msg.role === 'user' ? t.mentor.youLabel : t.mentor.mentorLabel)}
                   </div>
                   {msg.role === 'mentor' && msg.ui ? (
-                    <Renderer response={msg.content} library={mentorUiLibrary} isStreaming={false} />
+                    <MentorUiLabelsContext.Provider value={t.mentor.ui}>
+                      <Renderer response={msg.content} library={mentorUiLibrary} isStreaming={false} />
+                    </MentorUiLabelsContext.Provider>
                   ) : msg.role === 'mentor' ? (
                     <>
                       <MentorText text={msg.content} />
@@ -469,7 +404,7 @@ export default function Mentor() {
                 <button
                   key={p.label}
                   onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => sendMessage(input.trim() ? `${input.trim()}\n\n${p.prompt}` : p.prompt, PROMPT_UI[i] === true)}
+                  onClick={() => sendMessage(input.trim() ? `${input.trim()}\n\n${p.prompt}` : p.prompt, QUICK_PROMPT_UI_KIND[i] ?? null)}
                   disabled={loading}
                   className="flex-shrink-0 h-9 px-3 inline-flex items-center gap-1.5 card rounded-full text-xs hover:bg-gray-100 dark:hover:bg-white/10 transition disabled:opacity-40"
                 >
@@ -492,7 +427,7 @@ export default function Mentor() {
               disabled={loading}
               className="flex-1 min-w-0 h-11 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-full md:rounded-xl px-4 placeholder-gray-400 dark:placeholder-white/40 focus:outline-none focus:border-black dark:focus:border-white"
             />
-            <MicButton disabled={loading} onText={(text) => void sendMessage(text, false, true)} />
+            <MicButton disabled={loading} onText={(text) => void sendMessage(text, null, true)} />
             <button
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => sendMessage(input)}

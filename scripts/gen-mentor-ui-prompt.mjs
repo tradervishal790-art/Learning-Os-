@@ -11,7 +11,7 @@ const outfile = join(out, 'lib.mjs');
 await build({
   entryPoints: [resolve('src/mentorUiLibrary.tsx')],
   bundle: true, format: 'esm', platform: 'node', outfile, logLevel: 'silent', jsx: 'automatic',
-  external: ['react', 'react-dom', 'react/jsx-runtime', '@openuidev/react-lang', 'zod', 'zod/v4'],
+  external: ['react', 'react-dom', 'react/jsx-runtime', '@openuidev/react-lang', 'lucide-react', 'zod', 'zod/v4'],
 });
 const { mentorUiLibrary, MENTOR_UI_PROMPT_OPTIONS } = await import(pathToFileURL(outfile).href);
 const prompt = mentorUiLibrary.prompt(MENTOR_UI_PROMPT_OPTIONS);

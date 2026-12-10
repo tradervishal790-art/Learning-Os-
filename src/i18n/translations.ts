@@ -741,6 +741,8 @@ export interface TranslationShape {
       truncatedSuffix: string;
       network: string;
     };
+    // words the interactive (OpenUI) answers show themselves
+    ui: { wrong: string; right: string; why: string; score: string; stepsDone: string }; // score: {0} right of {1}; stepsDone: {0} of {1}
   };
   progress: {
     header: { title: string; subtitle: string };
@@ -2350,6 +2352,7 @@ export const translations: Record<Locale, TranslationShape> = {
           '\n\n*( The response was long and got cut off — try asking a shorter question instead of "Deep dive")*',
         network: 'A network error occurred. Please check your internet and try again.',
       },
+      ui: { wrong: 'Wrong', right: 'Right', why: 'Why', score: 'Score: {0} / {1}', stepsDone: '{0} of {1} done' },
     },
     progress: {
       header: { title: 'Progress', subtitle: 'Your real stats — streak, watch time, weak spots' },
@@ -3957,6 +3960,7 @@ export const translations: Record<Locale, TranslationShape> = {
         truncatedSuffix: '\n\n*( जवाब लंबा था और बीच में कट गया — "गहराई से" की जगह छोटा सवाल पूछें)*',
         network: 'नेटवर्क में गड़बड़ आई। इंटरनेट जांचें और फिर कोशिश करें।',
       },
+      ui: { wrong: 'गलत', right: 'सही', why: 'क्यों', score: 'स्कोर: {0} / {1}', stepsDone: '{0} / {1} पूरे' },
     },
     progress: {
       header: { title: 'प्रगति', subtitle: 'आपके असली आंकड़े — स्ट्रीक, वॉच टाइम, कमजोर टॉपिक' },
@@ -5568,6 +5572,7 @@ export const translations: Record<Locale, TranslationShape> = {
           '\n\n*( The response was long and got cut off — try asking a shorter question instead of "Deep dive")*',
         network: 'A network error occurred. Please check your internet and try again.',
       },
+      ui: { wrong: 'Wrong', right: 'Right', why: 'Why', score: 'Score: {0} / {1}', stepsDone: '{0} of {1} done' },
     },
     progress: {
       header: { title: 'Progress', subtitle: 'Your real stats — streak, watch time, weak spots' },
