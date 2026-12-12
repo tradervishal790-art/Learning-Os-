@@ -11,6 +11,9 @@ const PAGE_H = 297;
 const MARGIN = 12;
 const CONTENT_W = PAGE_W - MARGIN * 2;
 const MAX_CANVAS_H = 14000; // keeps one drawing under the canvas limit of phones
+// html2canvas draws text a few pixels lower than the browser does. With nothing below a block's last line,
+// the tails of letters like g, y and the matras of Hindi were cut off. This empty strip gives them room.
+const BLOCK_SLACK_PX = 12;
 
 /** Cut a canvas strip [y, y+h) into its own canvas. */
 function strip(src: HTMLCanvasElement, y: number, h: number): HTMLCanvasElement {
@@ -64,7 +67,10 @@ export async function htmlToPdfBlob(title: string, html: string): Promise<Blob> 
     await new Promise<void>((resolve, reject) => {
       frame.onload = () => resolve();
       frame.onerror = () => reject(new Error('frame'));
-      frame.srcdoc = html.replace('</style>', 'body{margin:0!important;padding:24px!important;max-width:none!important;background:#fff}</style>');
+      frame.srcdoc = html.replace(
+        '</style>',
+        `body{margin:0!important;padding:24px!important;max-width:none!important;background:#fff}body>*{padding-bottom:${BLOCK_SLACK_PX}px!important}</style>`
+      );
     });
     const doc = frame.contentDocument;
     if (!doc) throw new Error('frame');

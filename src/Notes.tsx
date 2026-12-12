@@ -1,5 +1,5 @@
 /// <reference types="vite/client" />
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { FileText, PenLine, Lightbulb, Calculator, TriangleAlert, Globe, Rocket, Target, Sparkles, Loader2, CirclePlay, Download } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
@@ -11,6 +11,21 @@ import { buildPersonalityBrief } from './personalityBrief';
 import { extractYouTubeId } from './youtubeId';
 import RevisionAddButton from './RevisionAddButton';
 import { downloadAiNotesPdf } from './aiNotesPdf';
+import { NOTES_SCHEMA, planCachedNotes, sectionToPlainLines, type CardSection } from './deepNotesModel';
+
+// The interactive cards (tap-to-reveal myths and answers, step-by-step examples) are drawn with OpenUI; loaded
+// only when one of those sections is opened.
+const DeepNotesCards = lazy(() => import('./DeepNotesCards'));
+
+// Which tab shows which kind of card.
+const CARD_SECTION_BY_ID: Record<string, CardSection> = {
+  workedExamples: 'workedExamples',
+  misconceptions: 'misconceptions',
+  realworld: 'realWorldApps',
+  advanced: 'advancedConcepts',
+  practice: 'practice',
+  insights: 'keyInsights',
+};
 
 // Lightweight markdown renderer for myNotes (## headings, - bullets,
 // **bold**, blank-line paragraph breaks) — no react-markdown dependency
@@ -103,6 +118,9 @@ function topicCacheKey(topic: string): string {
 
 interface DeepNotesData {
   topic: string;
+  // 2 = workedExamples / misconceptions / practice are objects (see deepNotesModel.ts). Notes cached earlier have
+  // no `schema` and hold plain strings there; they still show, and are rebuilt the next time the student generates.
+  schema?: number;
   // Language the notes were written in. A cached copy in a different language is treated
   // as a miss (see isFreshForLocale) so switching language regenerates instead of
   // showing stale-language notes forever. Missing = written before this field = Hinglish.
@@ -114,11 +132,11 @@ interface DeepNotesData {
   // this video said", not an AI-style summary.
   myNotes: string;
   coreConcept: string;
-  workedExamples: string[];
-  misconceptions: string[];
+  workedExamples: unknown[];
+  misconceptions: unknown[];
   realWorldApps: string[];
   advancedConcepts: string[];
-  practice: string[];
+  practice: unknown[];
   // Still generated server-side and cached here — no longer shown as its
   // own tab, Revision.tsx now pulls the matching day's line straight from
   // this cache (see revisionData.ts's getTaskForTopic).
@@ -133,10 +151,6 @@ interface DeepNotesData {
 // videoContext (+ videoId, when known, so the server can ground notes in
 // the real transcript instead of generic title-based generation) and
 // gets the parsed notes object back.
-function isFreshForLocale(cached: { locale?: string } | null | undefined, locale: string): boolean {
-  return (cached?.locale ?? 'hinglish') === locale;
-}
-
 async function generateDeepNotes(topic: string, videoContext: string | undefined, videoId: string | undefined, locale: string): Promise<DeepNotesData> {
   const response = await authFetch('/api/generate-notes', {
     method: 'POST',
@@ -233,27 +247,33 @@ export default function Notes({ videoTitle, videoDescription, videoId }: { video
     if (!topic.trim()) return;
     setLoading(true);
     setError('');
+    let legacy: DeepNotesData | null = null;
 
     try {
       const cacheKey = topicCacheKey(topic);
       const cached = localStorage.getItem(cacheKey);
       if (cached) {
         const parsed = JSON.parse(cached) as DeepNotesData;
-        if (isFreshForLocale(parsed, locale)) {
+        const plan = planCachedNotes(parsed, locale);
+        if (plan.useCached) {
           setNotes(parsed);
           setLoading(false);
           return;
         }
+        // Notes from before the interactive cards: build them again once, and keep these if that fails.
+        legacy = plan.fallback;
       }
 
       const context = videoDescription ? `Title: ${videoTitle}\nDescription: ${videoDescription}` : '';
       const deepNotes = await generateDeepNotes(topic, context, videoId, locale);
       deepNotes.locale = locale;
+      deepNotes.schema = NOTES_SCHEMA;
       if (videoId) setCurrentVideoId(videoId);
       localStorage.setItem(cacheKey, JSON.stringify(deepNotes));
       setNotes(deepNotes);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.notes.genericGenerateError);
+      if (legacy) setNotes(legacy);
+      else setError(err instanceof Error ? err.message : t.notes.genericGenerateError);
     } finally {
       setLoading(false);
     }
@@ -269,27 +289,32 @@ export default function Notes({ videoTitle, videoDescription, videoId }: { video
     setLoading(true);
     setError('');
     setCurrentVideoId(videoId);
+    let legacy: DeepNotesData | null = null;
 
     try {
       const cached = localStorage.getItem(`deepnotes_v3_${videoId}`);
       if (cached) {
         const parsed = JSON.parse(cached) as DeepNotesData;
-        if (isFreshForLocale(parsed, locale)) {
+        const plan = planCachedNotes(parsed, locale);
+        if (plan.useCached) {
           setNotes(parsed);
           setLoading(false);
           return;
         }
+        legacy = plan.fallback; // same as above: rebuild once, keep these if that fails
       }
 
       const meta = await fetchVideoMeta(videoId);
       const context = `Title: ${meta.title}\nDescription: ${meta.description.slice(0, 500)}`;
       const deepNotes = await generateDeepNotes(meta.title, context, videoId, locale);
       deepNotes.locale = locale;
+      deepNotes.schema = NOTES_SCHEMA;
 
       localStorage.setItem(`deepnotes_v3_${videoId}`, JSON.stringify(deepNotes));
       setNotes(deepNotes);
     } catch (err) {
-      setError(err instanceof Error ? err.message : t.notes.genericVideoGenerateError);
+      if (legacy) setNotes(legacy);
+      else setError(err instanceof Error ? err.message : t.notes.genericVideoGenerateError);
     } finally {
       setLoading(false);
     }
@@ -325,7 +350,11 @@ export default function Notes({ videoTitle, videoDescription, videoId }: { video
     try {
       await downloadAiNotesPdf(
         notes.topic,
-        sections.map((sec) => ({ label: sec.label, content: (notes as any)[sec.key] }))
+        sections.map((sec) => {
+          const card = CARD_SECTION_BY_ID[sec.id];
+          const data = (notes as any)[sec.key];
+          return { label: sec.label, content: card ? sectionToPlainLines(card, data, t.notes.cards) : data };
+        })
       );
       setPdfState('idle');
     } catch {
@@ -360,6 +389,28 @@ export default function Notes({ videoTitle, videoDescription, videoId }: { video
       return <p className="text-gray-700 dark:text-white/80 leading-relaxed whitespace-pre-wrap">{data}</p>;
     }
     if (!Array.isArray(data)) return null;
+    const cardSection = CARD_SECTION_BY_ID[section.id];
+    if (cardSection) {
+      // Plain list: shown if the cards cannot be drawn, so the notes are never lost.
+      const lines = sectionToPlainLines(cardSection, data, t.notes.cards);
+      const plain =
+        lines.length === 0 ? (
+          <p className="text-gray-400 dark:text-white/40 text-sm">{t.notes.sectionUnavailable}</p>
+        ) : (
+          <ul className="space-y-3">
+            {lines.map((line, i) => (
+              <li key={i} className="text-gray-700 dark:text-white/80 leading-relaxed whitespace-pre-line">
+                • {line}
+              </li>
+            ))}
+          </ul>
+        );
+      return (
+        <Suspense fallback={<p className="text-gray-400 dark:text-white/40 text-sm">{t.notes.loadingCards}</p>}>
+          <DeepNotesCards section={cardSection} data={data} labels={t.notes.cards} fallback={plain} />
+        </Suspense>
+      );
+    }
     return (
       <ul className="space-y-3">
         {data.map((item: string, i: number) => (
@@ -470,28 +521,32 @@ export default function Notes({ videoTitle, videoDescription, videoId }: { video
             {notes.notesSource === 'metadata' && (
               <p className="text-xs text-gray-400 dark:text-white/40 mb-3">{t.notes.metadataSourceNote}</p>
             )}
-            <div className="mb-4 flex items-start justify-between gap-3">
-              <h2 className="text-xl md:text-2xl font-bold">
+            {/* Phone: the title gets its own row and the buttons sit below it (two buttons beside a long title
+                did not fit on a 360px screen). Wider screens: title left, buttons right, as before. */}
+            <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+              <h2 className="min-w-0 text-xl md:text-2xl font-bold">
                 {sections.find((s) => s.id === activeSection)?.label} — {notes.topic}
               </h2>
-              <button
-                onClick={() => void downloadPdf()}
-                disabled={pdfState === 'busy'}
-                title={pdfState === 'fail' ? t.notebook.dl.fail : `${t.notebook.dl.menu} PDF`}
-                aria-label={`${t.notebook.dl.menu} PDF`}
-                className={`flex-shrink-0 h-10 px-3 rounded-xl border text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-50 ${
-                  pdfState === 'fail' ? 'border-red-400 text-red-600 dark:text-red-300' : 'border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/10'
-                }`}
-              >
-                {pdfState === 'busy' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
-                PDF
-              </button>
-              <RevisionAddButton
-                kind="ai"
-                className="flex-shrink-0"
-                refId={localStorage.getItem(topicCacheKey(notes.topic)) || !currentVideoId ? topicCacheKey(notes.topic) : `deepnotes_v3_${currentVideoId}`}
-                title={notes.topic}
-              />
+              <div className="flex flex-shrink-0 flex-wrap items-center gap-2">
+                <button
+                  onClick={() => void downloadPdf()}
+                  disabled={pdfState === 'busy'}
+                  title={pdfState === 'fail' ? t.notebook.dl.fail : `${t.notebook.dl.menu} PDF`}
+                  aria-label={`${t.notebook.dl.menu} PDF`}
+                  className={`flex-shrink-0 h-10 px-3 rounded-xl border text-sm font-medium inline-flex items-center gap-1.5 disabled:opacity-50 ${
+                    pdfState === 'fail' ? 'border-red-400 text-red-600 dark:text-red-300' : 'border-gray-200 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-white/10'
+                  }`}
+                >
+                  {pdfState === 'busy' ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+                  PDF
+                </button>
+                <RevisionAddButton
+                  kind="ai"
+                  className="flex-shrink-0"
+                  refId={localStorage.getItem(topicCacheKey(notes.topic)) || !currentVideoId ? topicCacheKey(notes.topic) : `deepnotes_v3_${currentVideoId}`}
+                  title={notes.topic}
+                />
+              </div>
             </div>
             {renderContent()}
           </motion.div>

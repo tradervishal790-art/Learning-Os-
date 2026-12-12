@@ -669,6 +669,9 @@ export interface TranslationShape {
     sourceVideoLink: string;
     transcriptSourceNote: string;
     metadataSourceNote: string;
+    // words on the interactive cards (myth / practice / worked example) and in the PDF of these sections
+    cards: { myth: string; truth: string; why: string; exercise: string; think: string; answer: string; showAnswer: string; hideAnswer: string; takeaway: string };
+    loadingCards: string;
   };
   videos: {
     header: { title: string;};
@@ -2272,6 +2275,8 @@ export const translations: Record<Locale, TranslationShape> = {
       sourceVideoLink: 'Watch source video',
       transcriptSourceNote: 'Notes generated from the video transcript',
       metadataSourceNote: 'Transcript wasn\u2019t available — generated from title/description only',
+      cards: { myth: 'Myth', truth: 'Reality', why: 'Why people think so', exercise: 'Exercise', think: 'Think', answer: 'Answer', showAnswer: 'Show answer', hideAnswer: 'Hide answer', takeaway: 'Remember' },
+      loadingCards: 'Loading…',
     },
     videos: {
       header: { title: 'Videos',},
@@ -3881,6 +3886,8 @@ export const translations: Record<Locale, TranslationShape> = {
       sourceVideoLink: 'मूल वीडियो देखें',
       transcriptSourceNote: 'ये नोट्स वीडियो की ट्रांसक्रिप्ट से बनाए गए हैं',
       metadataSourceNote: 'ट्रांसक्रिप्ट उपलब्ध नहीं थी — सिर्फ टाइटल/डिस्क्रिप्शन से बनाए गए',
+      cards: { myth: 'भ्रम', truth: 'सच', why: 'लोग ऐसा क्यों मानते हैं', exercise: 'अभ्यास', think: 'सोचिए', answer: 'जवाब', showAnswer: 'जवाब देखें', hideAnswer: 'जवाब छिपाएँ', takeaway: 'याद रखें' },
+      loadingCards: 'लोड हो रहा है…',
     },
     videos: {
       header: { title: 'वीडियो',},
@@ -5492,6 +5499,8 @@ export const translations: Record<Locale, TranslationShape> = {
       sourceVideoLink: 'Watch source video',
       transcriptSourceNote: 'Notes generated from the video transcript',
       metadataSourceNote: 'Transcript wasn\u2019t available — generated from title/description only',
+      cards: { myth: 'Myth', truth: 'Reality', why: 'Why people think so', exercise: 'Exercise', think: 'Think', answer: 'Answer', showAnswer: 'Show answer', hideAnswer: 'Hide answer', takeaway: 'Remember' },
+      loadingCards: 'Loading…',
     },
     videos: {
       header: { title: 'Videos',},

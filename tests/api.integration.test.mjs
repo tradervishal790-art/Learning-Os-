@@ -49,6 +49,7 @@ function call(handler, { method = 'POST', token, body, ip = '1.1.1.1' } = {}) {
 
 const mentor = (await loadTs('api/mentor-chat.ts')).default;
 const expand = (await loadTs('api/expand-query.ts')).default;
+const genNotes = (await loadTs('api/generate-notes.ts')).default;
 const BLUEPRINT = { role: 'student', goal: 'exam', language: 'english', hours: 5, style: { pace: 5, practical: 5, depth: 5, structure: 5, storytelling: 5, languageComplexity: 5 } };
 
 // ================= AUTH =================
@@ -144,6 +145,58 @@ test('mentor: ui:true switches to the OpenUI prompt', async () => {
   await call(mentor, { token: USER(24), body: { userMessage: 'quiz me', ui: true } });
   const sys = gemCalls()[0].body.system_instruction.parts[0].text;
   assert.doesNotMatch(sys, /Maximum 120 words/);
+});
+
+// ================= DEEP NOTES =================
+const NOTES_JSON = JSON.stringify({
+  summary: 's', myNotes: 'n', coreConcept: 'c',
+  workedExamples: [{ title: 'T', steps: ['one', 'two'], takeaway: 'k' }],
+  misconceptions: [{ myth: 'm', why: 'w', truth: 't' }],
+  realWorldApps: ['a'], advancedConcepts: ['b'],
+  practice: [{ kind: 'think', prompt: 'p', answer: 'a' }],
+  learningPath: ['Day 1'], keyInsights: ['i'],
+});
+
+test('generate-notes: asks the model for structured examples, misconceptions and practice', async () => {
+  plan.gemini = () => gemOk(NOTES_JSON);
+  const r = await call(genNotes, { token: USER(80), body: { topic: 'Photosynthesis', locale: 'en' } });
+  assert.equal(r.status, 200);
+  const body = gemCalls()[0].body;
+  const schema = body.generationConfig.responseSchema;
+  assert.deepEqual(schema.properties.workedExamples.items.required.sort(), ['steps', 'takeaway', 'title']);
+  assert.equal(schema.properties.workedExamples.items.properties.steps.type, 'ARRAY');
+  assert.deepEqual(schema.properties.misconceptions.items.required.sort(), ['myth', 'truth', 'why']);
+  assert.deepEqual(schema.properties.practice.items.required.sort(), ['answer', 'kind', 'prompt']);
+  assert.deepEqual(schema.properties.practice.items.properties.kind.enum, ['exercise', 'think']);
+  const prompt = body.contents[0].parts[0].text;
+  assert.match(prompt, /STRUCTURE \(critical\)/);
+  assert.match(prompt, /"kind": "exercise"/);
+  assert.match(prompt, /"myth":/);
+});
+
+test('generate-notes: the sections Revision reads stay plain strings, and nothing was dropped from the schema', async () => {
+  plan.gemini = () => gemOk(NOTES_JSON);
+  await call(genNotes, { token: USER(81), body: { topic: 'Photosynthesis' } });
+  const schema = gemCalls()[0].body.generationConfig.responseSchema;
+  for (const k of ['summary', 'myNotes', 'coreConcept']) assert.equal(schema.properties[k].type, 'STRING', k);
+  assert.equal(schema.properties.learningPath.type, 'ARRAY');
+  assert.equal(schema.properties.learningPath.items.type, 'STRING');
+  assert.equal(schema.properties.keyInsights.items.type, 'STRING');
+  assert.equal(schema.properties.realWorldApps.items.type, 'STRING');
+  assert.equal(schema.properties.advancedConcepts.items.type, 'STRING');
+  assert.deepEqual(
+    [...schema.required].sort(),
+    ['advancedConcepts', 'coreConcept', 'keyInsights', 'learningPath', 'misconceptions', 'myNotes', 'practice', 'realWorldApps', 'summary', 'workedExamples']
+  );
+});
+
+test('generate-notes: the structured sections reach the client untouched', async () => {
+  plan.gemini = () => gemOk(NOTES_JSON);
+  const r = await call(genNotes, { token: USER(82), body: { topic: 'Photosynthesis' } });
+  assert.deepEqual(r.payload.practice, [{ kind: 'think', prompt: 'p', answer: 'a' }]);
+  assert.deepEqual(r.payload.workedExamples[0].steps, ['one', 'two']);
+  assert.equal(r.payload.topic, 'Photosynthesis');
+  assert.equal(r.payload.notesSource, 'topic-only');
 });
 
 test('mentor: uiKind picks the interactive prompt and adds that layout instruction', async () => {

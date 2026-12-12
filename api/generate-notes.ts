@@ -31,6 +31,16 @@
 // distinct job, instead of the same idea generated three slightly
 // different ways.
 // ─────────────────────────────────────────────────────────────────────────
+//
+// ── STRUCTURED SECTIONS (notes schema 2) ─────────────────────────────────
+// workedExamples / misconceptions / practice used to be long free-text
+// strings, so the app could only show them as bullets (no way to hide an
+// answer, no steps). They are now small objects, so Notes.tsx can show a
+// step-by-step example, a tap-to-reveal myth and a tap-to-reveal answer.
+// The client still accepts the old string shape (notes cached earlier) —
+// see src/deepNotesModel.ts. summary / coreConcept / keyInsights /
+// learningPath / myNotes are unchanged (Revision reads them).
+// ─────────────────────────────────────────────────────────────────────────
 
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { requireUser } from './_lib/auth.js';
@@ -60,6 +70,8 @@ ${
       : `GROUNDING: no video-specific information is available, so write general, accurate notes on the topic itself rather than inventing details as if they came from a specific video.`
 }
 
+STRUCTURE (critical): workedExamples, misconceptions and practice are lists of OBJECTS with exactly the fields shown (not plain strings). The student taps to reveal each "truth" and each "answer", so keep every field short and self-contained; "kind" is exactly "exercise" (do something) or "think" (reason about it). Every "answer" must be a real, correct answer, never "answers vary".
+
 ANTI-REPETITION (critical): each of the 10 JSON sections below must add a genuinely NEW angle — do not restate an earlier section in simpler words. If a section has nothing new to add, keep it short rather than padding it with a rephrase of another section.
 
 Return ONLY this JSON structure:
@@ -82,14 +94,14 @@ Cover the ENTIRE video start to end, following its own order — do NOT stop aft
   }",
   "coreConcept": "ONE cohesive explanation covering: WHY this concept exists (history, problem it solved), HOW experts mentally model it, AND a concrete analogy that makes it click — woven together as one flowing explanation, not three disconnected paragraphs",
   "workedExamples": [
-    "Step-by-step mechanism illustrated through a concrete example - how it actually works, walked through",
-    "A second example showing a different context or application of the same mechanism",
-    "An edge case or counterexample - where/how this breaks or behaves unexpectedly"
+    { "title": "Short name of the example (max 8 words)", "steps": ["Step 1 of the walkthrough (one sentence)", "Step 2", "Step 3 (3 to 5 steps in total)"], "takeaway": "One sentence: what to remember from this example" },
+    { "title": "A second example in a different context or application of the same mechanism", "steps": ["..."], "takeaway": "..." },
+    { "title": "An edge case or counterexample - where/how this breaks or behaves unexpectedly", "steps": ["..."], "takeaway": "..." }
   ],
   "misconceptions": [
-    "Common misconception 1 + WHY people think this + correct understanding",
-    "Misconception 2 + root cause of confusion + how to avoid",
-    "Misconception 3 + expert perspective"
+    { "myth": "A common wrong belief, worded the way a student would say it (one sentence)", "why": "Why people believe it - the root cause of the confusion (one sentence)", "truth": "The correct understanding (1-2 sentences)" },
+    { "myth": "Misconception 2", "why": "...", "truth": "..." },
+    { "myth": "Misconception 3", "why": "...", "truth": "..." }
   ],
   "realWorldApps": [
     "Application 1: Industry/context + exact use case + impact",
@@ -102,11 +114,11 @@ Cover the ENTIRE video start to end, following its own order — do NOT stop aft
     "Research frontier 3 + future directions"
   ],
   "practice": [
-    "Exercise: Apply the concept to a new, unseen problem",
-    "Exercise: Find a counterexample or breaking case",
-    "Question to wrestle with: a critical-thinking question that tests real understanding, not recall",
-    "Question to wrestle with: what would happen if this didn't exist, or what core assumption does it make",
-    "Exercise: Explain this to a 10-year-old, or compare/contrast it with a related concept"
+    { "kind": "exercise", "prompt": "Apply the concept to a new, unseen problem", "answer": "A model answer, or what a strong answer must cover (1-3 sentences)" },
+    { "kind": "exercise", "prompt": "Find a counterexample or breaking case", "answer": "..." },
+    { "kind": "think", "prompt": "A critical-thinking question that tests real understanding, not recall", "answer": "..." },
+    { "kind": "think", "prompt": "What would happen if this didn't exist, or what core assumption does it make", "answer": "..." },
+    { "kind": "exercise", "prompt": "Explain this to a 10-year-old, or compare/contrast it with a related concept", "answer": "..." }
   ],
   "learningPath": [
     "Day 1: Deep read - understand WHY (not just WHAT)",
@@ -128,11 +140,32 @@ const responseSchema = {
     summary: { type: 'STRING' },
     myNotes: { type: 'STRING' },
     coreConcept: { type: 'STRING' },
-    workedExamples: { type: 'ARRAY', items: { type: 'STRING' } },
-    misconceptions: { type: 'ARRAY', items: { type: 'STRING' } },
+    workedExamples: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: { title: { type: 'STRING' }, steps: { type: 'ARRAY', items: { type: 'STRING' } }, takeaway: { type: 'STRING' } },
+        required: ['title', 'steps', 'takeaway'],
+      },
+    },
+    misconceptions: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: { myth: { type: 'STRING' }, why: { type: 'STRING' }, truth: { type: 'STRING' } },
+        required: ['myth', 'why', 'truth'],
+      },
+    },
     realWorldApps: { type: 'ARRAY', items: { type: 'STRING' } },
     advancedConcepts: { type: 'ARRAY', items: { type: 'STRING' } },
-    practice: { type: 'ARRAY', items: { type: 'STRING' } },
+    practice: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: { kind: { type: 'STRING', enum: ['exercise', 'think'] }, prompt: { type: 'STRING' }, answer: { type: 'STRING' } },
+        required: ['kind', 'prompt', 'answer'],
+      },
+    },
     learningPath: { type: 'ARRAY', items: { type: 'STRING' } },
     keyInsights: { type: 'ARRAY', items: { type: 'STRING' } },
   },
